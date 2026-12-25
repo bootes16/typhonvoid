@@ -23,6 +23,9 @@ button[aria-pressed=true]{background:#234548;color:#6af3ce}
 #new{background:#59e4bd;color:#07241e;padding:13px 21px}
 #new:hover{background:#87f6d7}
 label{margin-left:auto;margin-right:14px;cursor:pointer}
+.sizes{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.sizes label{margin:0;gap:5px}
+@media(max-width:900px){.sizes{width:100%;order:1}}
 input{accent-color:#59e4bd;width:17px;height:17px;margin:0}
 .panel{background:#0d1b25;border:1px solid #2c424f;box-shadow:0 14px 40px #0003,inset 0 0 24px #0003;padding:1.6%;border-radius:18px;user-select:none;-webkit-touch-callout:none;position:relative}
 #board{width:100%;touch-action:manipulation}
@@ -59,6 +62,11 @@ label{margin-left:4px}.bar{margin-top:10px}footer{font-size:12px;gap:8px}.panel{
 </header>
 <div class="bar">
 <div class="levels"><button title="10% mines">Easy</button><button title="15% mines">Medium</button><button title="20% mines">Hard</button></div>
+<div class="sizes" role="radiogroup" aria-label="Board size">
+<label><input type="radio" name="size" value="standard" checked> Standard</label>
+<label><input type="radio" name="size" value="large"> Large</label>
+<label><input type="radio" name="size" value="extra-large"> Extra Large</label>
+</div>
 <label><input type="checkbox" id="auto" checked> Auto Reveal</label>
 <button id="new"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>New Game</button>
 </div>

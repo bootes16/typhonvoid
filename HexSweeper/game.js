@@ -1,20 +1,38 @@
 const byId = id => document.getElementById(id)
 const board = byId('board')
 const levels = [...document.querySelectorAll('.levels button')]
-const cols = innerWidth <= 680 ? 10 : 18
-const rows = cols === 10 ? 15 : 11
-const size = cols * rows
+const sizes = document.querySelectorAll('.sizes input')
+let cols, rows, size, trim
 const step = 30 * Math.sqrt(3)
 const colors = ['', '#71caff','#65e2b2','#ffad71','#c7a1ff','#ff778d','#ffdc75']
 let cells, difficulty = 0, mines, marked, ended, started, hold, held
-board.setAttribute('viewBox', '0 0 '+((cols+.5)*step)+' '+(rows*45+18))
+function setupGrid() {
+  const mobile = innerWidth <= 680
+  const selected = document.querySelector('.sizes input:checked').value
+  const standard = selected === 'standard'
+  const scale = selected === 'extra-large' ? 2 : 1
+  cols = standard ? (mobile ? 10 : 18) : (mobile ? 14 : 16)
+  const baseSize = (mobile ? 150 : 198) * (standard ? 1 : 2)
+  size = baseSize * scale
+  rows = Math.ceil(size / cols)
+  // Split unused positions between the first and last rows.
+  trim = (rows * cols - size) / 2
+  const width = (cols + .5) * step
+  const baseHeight = Math.ceil(baseSize / cols) * 45 + 18
+  const frame = standard ? width : baseHeight * 4 / 5
+  const height = baseHeight * scale
+  const top = (rows * 45 + 18 - height) / 2
+  board.setAttribute('viewBox', [(width-frame)/2, top, frame, height].join(' '))
+}
 
 function neighbors(i) {
+  i += trim
   const row = Math.floor(i/cols), col = i%cols, shift = row%2 ? 1 : -1
   return [[0,-1],[0,1],[-1,0],[-1,shift],[1,0],[1,shift]]
     .map(([r,c]) => [row+r,col+c])
     .filter(([r,c]) => r>=0 && r<rows && c>=0 && c<cols)
-    .map(([r,c]) => r*cols+c)
+    .map(([r,c]) => r*cols+c-trim)
+    .filter(index => index>=0 && index<size)
 }
 
 // Local file URLs often block fetch. Keep a playable copy for offline use.
@@ -82,6 +100,7 @@ const loss = byId('loss')
 loss.onclick = () => { loss.hidden = true }
 
 function newGame() {
+  setupGrid()
   loss.hidden = true
   clearTimeout(hold)
   started = null
@@ -145,8 +164,9 @@ function draw() {
   byId('total').textContent = '/ '+mines
   board.innerHTML = '<defs><linearGradient id="surface" x2="0" y2="1"><stop stop-color="#305967"/><stop offset="1" stop-color="#234452"/></linearGradient></defs>'
   + cells.map((c,i)=>{
-    const row = Math.floor(i/cols)
-    const x = step*(i%cols+.5+row%2*.5), y = 29+45*row
+    const position = i + trim
+    const row = Math.floor(position/cols)
+    const x = step*(position%cols+.5+row%2*.5), y = 29+45*row
     const shown = ended || c.open
     const wrong = ended && c.flag && !c.mine
     const bomb = shown && c.mine
@@ -186,6 +206,7 @@ board.onkeydown = e=>{
   }
 }
 levels.forEach((button,i)=>button.onclick=()=>{difficulty=i; newGame()})
+sizes.forEach(input => input.onchange = newGame)
 byId('new').onclick = newGame
 setInterval(()=>{
   if(started===null || ended) return
