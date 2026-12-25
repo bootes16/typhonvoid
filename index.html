@@ -19,11 +19,45 @@
 <style>
 :root { color-scheme: dark; background: #171719; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: clamp(16px, 4vw, 48px); }
-img { display: block; max-width: 100%; width: auto; height: auto; max-height: 90vh; max-height: 90svh; object-fit: contain; box-shadow: 0 12px 60px #0008; }
+body { margin: 0; padding: clamp(16px, 5vw, 64px); }
+main { max-width: 960px; margin: auto; }
+h1 {
+  margin: 0;
+  padding: clamp(32px, 6vw, 64px) 5%;
+  background: linear-gradient(90deg, #0c0814ed, #120e2277 52%, transparent 75%),
+              url("banner.jpg") center 13% / cover;
+  color: #fff5ec;
+  font: 400 clamp(24px, 6vw, 64px)/1.1 Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 8px #000;
+}
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 5%;
+  background: #222129;
+  color: #f4efff;
+  font: 600 20px system-ui, sans-serif;
+  text-decoration: none;
+}
+a:hover, a:focus-visible { background: #322b42; }
+svg { color: #c5acf7; }
+span { margin-left: auto; color: #c5acf7; font-size: 16px; }
 </style>
 </head>
 <body>
-<img src="typhon_void.png" alt="Typhon Void">
+<main>
+  <h1>Typhon Void</h1>
+  <a href="./HexSweeper/index.html">
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M13 1 23.4 7v12L13 25 2.6 19V7Z"/>
+      <circle cx="13" cy="13" r="3" fill="currentColor"/>
+    </svg>
+    HexSweeper
+    <span>Play →</span>
+  </a>
+</main>
 </body>
 </html>

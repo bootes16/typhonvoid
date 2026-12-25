@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HexSweeper</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#162631,transparent 75%),#091117;color:#eef6fa;font:15px system-ui,sans-serif}
+main{width:min(95%,990px,131vh);margin:clamp(16px,4vh,48px) auto}
+header,.bar,footer,label,button,.stat,h1,.levels{display:flex;align-items:center;gap:10px}
+header,.bar,footer{justify-content:space-between}
+h1{font-size:clamp(23px,4vw,34px);letter-spacing:-1.4px;margin:0 auto 0 0}
+svg{display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.stat+.stat{border-left:1px solid #33444e;padding-left:22px;margin-left:12px}
+small,footer,label{color:#abc0cd;font-size:14px;font-weight:500}
+.bar{margin:22px 0 14px;flex-wrap:wrap}
+button{cursor:pointer;color:#a6bbc8;background:transparent;border:0;font:600 14px system-ui;padding:10px 19px;border-radius:8px;justify-content:center}
+.levels{border:1px solid #2b414e;background:#0a151e;padding:4px;border-radius:11px;gap:3px}
+button:hover{color:white;background:#203540}
+button[aria-pressed=true]{background:#234548;color:#6af3ce}
+#new{background:#59e4bd;color:#07241e;padding:13px 21px}
+#new:hover{background:#87f6d7}
+label{margin-left:auto;margin-right:14px;cursor:pointer}
+input{accent-color:#59e4bd;width:17px;height:17px;margin:0}
+.panel{background:#0d1b25;border:1px solid #2c424f;box-shadow:0 14px 40px #0003,inset 0 0 24px #0003;padding:1.6%;border-radius:18px;user-select:none;-webkit-touch-callout:none;position:relative}
+#board{width:100%;touch-action:manipulation}
+.tile{cursor:pointer;outline:none}
+.cover{fill:url(#surface);stroke:#477683;stroke-width:1.2}
+.tile:hover .cover,.tile:focus-visible .cover{fill:#397783;stroke:#76e8d1}
+.tile:focus-visible polygon{stroke:white;stroke-width:3}
+.tile text{font:bold 24px system-ui;text-anchor:middle;pointer-events:none}
+footer{margin:16px 4px;gap:16px;flex-wrap:wrap}
+footer span{display:flex;gap:8px;align-items:center}
+#status{margin-left:auto;color:#64eac7;font-weight:650}
+.touch{display:none}
+@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+@media(max-width:680px){
+main{width:96%}header{flex-wrap:wrap;gap:6px}.stat{font-size:16px;gap:5px}.stat+.stat{padding-left:8px;margin-left:2px}
+h1 svg{width:30px}h1{gap:4px}.levels{width:100%}.levels button{flex:1;padding:9px}
+label{margin-left:4px}.bar{margin-top:10px}footer{font-size:12px;gap:8px}.panel{border-radius:10px}
+}
+#loss{position:absolute;inset:0;display:grid;place-items:center;background:#06111888;border-radius:inherit}
+#loss[hidden]{display:none}
+#quip{width:min(90%,520px);padding:clamp(16px,4vw,32px);background:#10232ef7;border:1px solid #477683;box-shadow:0 12px 40px #0008;color:#fff;font-size:clamp(20px,3vw,29px);line-height:1.3;flex-direction:column;text-align:center}
+#quip::before{content:"GAME OVER";color:#ff8989;font-size:14px;letter-spacing:2px}
+#quip::after{content:"Dismiss";color:#64eac7;font-size:14px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3M2 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path fill="currentColor" stroke="none" d="M5 3Q9 1 13 3T22 3V14Q18 16 13 14T5 14Z"/></symbol>
+<symbol id="mine" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 0v24M0 12h24M4 4l16 16M4 20L20 4"/><circle cx="12" cy="12" r="8" fill="currentColor"/><circle cx="10" cy="9" r="2" fill="#fff"/></symbol>
+</defs></svg>
+<main>
+<header>
+<h1><svg width="42" height="46" viewBox="0 0 42 46"><path fill="#59e4bd" d="M21 0L41 11.5V34.5L21 46 1 34.5V11.5Z"/><use href="#mine" x="9" y="11" width="24" height="24" color="#102a30"/></svg>HexSweeper</h1>
+<div class="stat" aria-label="Mines marked"><svg class="icon" style="color:#ffbf60"><use href="#flag"/></svg><span id="count"></span><small id="total"></small></div>
+<div class="stat"><svg class="icon"><circle cx="12" cy="13" r="9"/><path d="M12 8v6l3 2M10 1h4"/></svg><span id="time">00:00</span></div>
+</header>
+<div class="bar">
+<div class="levels"><button title="10% mines">Easy</button><button title="15% mines">Medium</button><button title="20% mines">Hard</button></div>
+<label><input type="checkbox" id="auto" checked> Auto Reveal</label>
+<button id="new"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>New Game</button>
+</div>
+<div class="panel"><svg id="board" aria-label="Hexagonal minefield"></svg><div id="loss" hidden><button id="quip" aria-live="polite" title="Dismiss"></button></div></div>
+<footer><span><svg class="icon"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 11h14M12 2v9"/><path fill="#59e4bd" stroke="none" d="M11 3Q6 4 6 10H11Z"/></svg><b class="mouse">Left click</b><b class="touch">Tap</b> to reveal</span>
+<span><svg class="icon" style="color:#ffbf60"><use href="#flag"/></svg><b class="mouse">Right click</b><b class="touch">Hold</b> to flag</span>
+<span id="status" role="status"></span></footer>
+</main>
+<script src="game.js"></script>
+</html>
