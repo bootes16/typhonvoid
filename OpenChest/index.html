@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Chest</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/chest-32.png">
+<link rel="apple-touch-icon" href="assets/chest-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#100f32">
+<meta property="og:title" content="Open Chest">
+<meta property="og:image" content="assets/banner.png">
+<meta property="og:image:alt" content="Open Chest — two treasure chests under a crescent moon">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100e26;color:#fff6e6;font:bold 16px 'Courier New',monospace}
+main{position:relative;height:100svh;min-height:540px;overflow:hidden;text-align:center;isolation:isolate}
+canvas{image-rendering:pixelated}
+#world{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header{display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,4vh,40px) 4vw}
+.panel{background:#16132e;box-shadow:0 0 0 3px #75619b,0 0 0 6px #0c0920,0 6px 0 6px #09071a;border-radius:4px;display:flex;align-items:center;padding:4px}
+.score{gap:10px;font-size:24px;padding:7px 16px;min-width:105px}
+#icon{width:34px}
+button{cursor:pointer;color:inherit;border:none;background:none;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid white}
+nav button{padding:10px 16px;color:#bdb2d8}
+[aria-pressed=true]{background:#ffc653;box-shadow:inset 0 3px #ffe998,inset 0 -4px #d0762e;color:#32192a;border-radius:2px}
+h1{position:absolute;top:17%;width:100%;margin:0}
+#logo{width:min(82vw,640px,78vh);display:block;margin:auto}
+#hint{position:absolute;top:33%;width:100%;font-size:clamp(16px,2vw,22px);text-shadow:0 3px #241336}
+#choices{position:absolute;bottom:29%;width:100%;display:flex;align-items:end;justify-content:center;gap:min(7vw,110px)}
+.chest{position:relative;width:min(43vw,345px,44vh);padding:0;transition:opacity .2s}
+.chest canvas{width:100%;display:block;transition:transform .15s}
+.chest:after{content:attr(data-name);position:absolute;top:104%;left:0;width:100%;font-size:clamp(13px,1.5vw,19px);text-shadow:0 2px #110b22}
+@media(hover:hover){.chest:hover:not(:disabled) canvas{transform:translateY(-7px);filter:brightness(1.13)}}
+.dim canvas{opacity:.5}
+button:disabled{cursor:default}
+#missed{position:absolute;top:15%;width:100%;font-size:clamp(16px,2vw,25px);color:#ffbea7;text-shadow:0 2px 3px #17091e,1px 0 4px #17091e;animation:fall 1.05s .55s both}
+@keyframes fall{0%{opacity:0}15%,55%{opacity:1;transform:translateY(0)}90%,100%{top:100%;transform:translateY(calc(-100% - 3vh))}90%{opacity:1}100%{opacity:0}}
+#controls{display:flex;align-items:center;justify-content:center;gap:24px;font-size:14px;margin-top:7px}
+#controls label,#reset{cursor:pointer;padding:6px}
+#reset{color:#ffda86;border:2px solid #786590;border-radius:4px;background:#231b3a}
+#stats{accent-color:#ffc653;vertical-align:middle;width:16px;height:16px}
+#summary{position:absolute;top:38%;width:100%;font-size:clamp(12px,1.5vw,16px);text-shadow:0 2px 3px #160d32}
+#hint.finished{background:#211535;color:#ffda75;border-block:3px solid #f3a636;padding:8px;font-size:clamp(16px,2.6vw,32px)}
+@media(prefers-reduced-motion:reduce){#missed,.win,#reward{animation:none!important}}
+
+.win{animation:bounce .35s}
+@keyframes bounce{50%{transform:translateY(-12px)}}
+#reward{position:absolute;bottom:53%;width:100%;font-size:clamp(24px,3vw,42px);color:#fff6af;text-shadow:0 3px #55213c,0 0 6px #160921;animation:rise 1s both}
+@keyframes rise{from{transform:translateY(22px)}to{transform:translateY(-10px)}}
+footer{position:absolute;bottom:2%;width:min(88%,520px);left:50%;transform:translateX(-50%);font-size:16px}
+.row{display:flex;justify-content:space-between;gap:8px}
+#level{color:#ffd071}
+#track{background:#100c22;padding:3px;border:2px solid #81699b;margin:10px 0;height:20px}
+#fill{height:100%;background:#39dfdc;box-shadow:inset 0 3px #acfdf2,inset 0 -3px #16829a;transition:width .25s}
+#next{color:#c8bcdf;font-size:14px}
+@media(max-width:600px){nav button{padding:10px 7px;font-size:13px}.score{padding:7px;min-width:auto;font-size:18px;gap:4px}#icon{width:25px}h1{top:23%}#choices{gap:3vw}footer{font-size:14px;bottom:2%}#hint{top:36%}#summary{top:42%}}
+@media(max-height:700px){
+ #track{margin:4px 0;height:14px}footer{bottom:1%;font-size:13px}#controls{margin-top:2px}
+ #hint{top:32%}#summary{top:37%}h1{top:17%}#logo{max-width:72vh}
+}
+#hint.finished + #summary{top:43%}
+@media(max-width:600px){#hint.finished + #summary{top:45%}}
+.autoplay #missed{animation-duration:.63s;animation-delay:.28s}
+@media(max-width:500px){
+ header{padding:12px 3vw;gap:14px}
+ nav button{padding:8px 4px;font-size:clamp(11px,3vw,13px)}
+ .score{font-size:14px;padding:6px 4px}
+ #icon{width:18px}
+}
+</style>
+<main>
+<canvas id="world"></canvas>
+<header><div class="panel score" aria-label="Gems"><canvas id="icon" width="16" height="14"></canvas><span id="total">0</span></div>
+<nav class="panel" aria-label="Difficulty"><button id="auto">Auto Story</button><button id="story">Story Mode</button><button id="normal">Normal</button></nav></header>
+<h1 aria-label="Open Chest"><canvas id="logo" width="161" height="25"></canvas></h1>
+<div id="hint" role="status"></div>
+<div id="summary" hidden></div>
+<section id="choices"><button class="chest"><canvas width="88" height="74"></canvas></button><button class="chest"><canvas width="88" height="74"></canvas></button></section>
+<footer><div class="row"><span id="level"></span><span id="count"></span></div><div id="track"><div id="fill"></div></div><div id="next"></div><div id="controls"><label><input type="checkbox" id="stats"> Stats</label><button id="reset">New Game</button></div></footer>
+</main>
+<script src="game.js"></script>
+</html>
