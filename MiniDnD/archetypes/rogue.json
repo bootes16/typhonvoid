@@ -1,0 +1,11 @@
+{
+  "name": "Rogue",
+  "priorities": ["DEX", "INT"],
+  "inventory": [
+    {"name": "Shadow hood", "type": "helm", "equip": "head"},
+    {"name": "Leather armour", "type": "body", "equip": "body"},
+    {"name": "Dagger", "type": "weapon", "equip": "left"},
+    {"name": "Short sword", "type": "weapon", "equip": "right"},
+    {"name": "Throwing knife", "type": "weapon"}
+  ]
+}

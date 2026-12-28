@@ -1,0 +1,11 @@
+{
+  "name": "Fighter",
+  "priorities": ["STR", "CON"],
+  "inventory": [
+    {"name": "Iron helm", "type": "helm", "equip": "head"},
+    {"name": "Chain mail", "type": "body", "equip": "body"},
+    {"name": "Hand axe", "type": "weapon", "equip": "left"},
+    {"name": "Longsword", "type": "weapon", "equip": "right"},
+    {"name": "War hammer", "type": "weapon"}
+  ]
+}

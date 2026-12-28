@@ -1,0 +1,19 @@
+# Editing archetypes
+
+Open index.html directly in a browser. The three default archetypes are
+embedded as JSON in index.html so the game can start offline.
+
+1. Edit a JSON file here or copy one and change its name field.
+2. On the Character tab, click Import and select one or more archetype files.
+3. Select the new archetype in the dropdown. Import the file again after edits.
+
+A matching name updates an existing archetype. Updating the active one
+asks before resetting stats and gear. Export your game first to keep a copy.
+The browser remembers imported definitions when local storage is available.
+On another device, import any custom archetype before loading its saved game.
+
+- Set priorities to two different stats from STR, CON, DEX and INT, highest first.
+- List up to eight items with a name and type. Omit equip for spare items.
+- Use helm for head, body for body, and weapon for left or right. Equip each slot once.
+- Saves reference the archetype name and validate stat priorities. Keep the original
+  JSON if you want to load older saves after changing these fields.

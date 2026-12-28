@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini DnD</title>
+<meta name="theme-color" content="#102b28">
+<meta name="apple-mobile-web-app-title" content="Mini DnD">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icons/d20.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<!-- Offline defaults. Import edited JSON files from the Character tab. -->
+<script type="application/json" id="defaults">
+[
+{
+  "name": "Fighter",
+  "priorities": ["STR", "CON"],
+  "inventory": [
+    {"name": "Iron helm", "type": "helm", "equip": "head"},
+    {"name": "Chain mail", "type": "body", "equip": "body"},
+    {"name": "Hand axe", "type": "weapon", "equip": "left"},
+    {"name": "Longsword", "type": "weapon", "equip": "right"},
+    {"name": "War hammer", "type": "weapon"}
+  ]
+},
+{
+  "name": "Mage",
+  "priorities": ["INT", "CON"],
+  "inventory": [
+    {"name": "Silk hood", "type": "helm", "equip": "head"},
+    {"name": "Arcane robes", "type": "body", "equip": "body"},
+    {"name": "Ash wand", "type": "weapon", "equip": "right"},
+    {"name": "Crystal dagger", "type": "weapon"}
+  ]
+},
+{
+  "name": "Rogue",
+  "priorities": ["DEX", "INT"],
+  "inventory": [
+    {"name": "Shadow hood", "type": "helm", "equip": "head"},
+    {"name": "Leather armour", "type": "body", "equip": "body"},
+    {"name": "Dagger", "type": "weapon", "equip": "left"},
+    {"name": "Short sword", "type": "weapon", "equip": "right"},
+    {"name": "Throwing knife", "type": "weapon"}
+  ]
+}
+]
+</script>
+<script defer src="map.js"></script>
+<script defer src="game.js"></script>
+<body>
+<main>
+<nav aria-label="Game pages">
+<button aria-pressed="true">Character</button>
+<button aria-pressed="false">Inventory</button>
+<button aria-pressed="false">Map</button>
+<button id="action-tab" aria-controls="action" aria-pressed="false">Action</button>
+</nav>
+<section id="sheet">
+<div class="fields">
+<label>Character name<input id="player" maxlength="60" placeholder="Enter your name" autocomplete="off"></label>
+<label>Archetype<select id="role"></select></label>
+</div>
+<h2>Attributes<span id="total"></span></h2>
+<div id="stats" class="grid" aria-live="polite"></div>
+<div class="actions"><button id="roll">Roll stats</button>
+<div id="hint"></div></div>
+<footer><button id="load" title="Open a saved game or import archetype JSON files">Import</button><button id="save">Export</button>
+<input type="file" id="file" multiple accept=".json,application/json" hidden>
+<output id="message" role="status"></output></footer>
+</section>
+<section id="pack" hidden>
+<h2>Inventory<span id="coins" data-icon="coin"></span></h2>
+<div id="items" class="grid"></div>
+<h2>Equipment</h2><div class="fields" id="equipment"></div>
+</section>
+<section id="map" hidden>
+<div class="map-bar">
+<label>Map #<input id="seed" type="number" min="0" max="4294967295" step="1" inputmode="numeric" required></label>
+</div>
+<svg id="world" viewBox="0 0 380 452" role="group" aria-label="World map"></svg>
+<div id="legend"></div>
+</section>
+<section id="action" aria-labelledby="action-tab" hidden>
+<h2 id="action-title"></h2>
+<p id="activity"></p>
+</section>
+</main>
+</body></html>

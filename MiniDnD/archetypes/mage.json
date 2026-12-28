@@ -1,0 +1,10 @@
+{
+  "name": "Mage",
+  "priorities": ["INT", "CON"],
+  "inventory": [
+    {"name": "Silk hood", "type": "helm", "equip": "head"},
+    {"name": "Arcane robes", "type": "body", "equip": "body"},
+    {"name": "Ash wand", "type": "weapon", "equip": "right"},
+    {"name": "Crystal dagger", "type": "weapon"}
+  ]
+}

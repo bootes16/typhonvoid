@@ -1,0 +1,111 @@
+'use strict';
+const worldMap=(()=>{
+ const columns=7, rows=10, count=columns*rows;
+ const terrain=['Water','Mountain','Forest','Plains','Desert'];
+ const glyphs={
+  Water:'M2 9q2.5-3 5 0t5 0 5 0 5 0M2 15q2.5-3 5 0t5 0 5 0 5 0',
+  Mountain:'M1 20 10 4l9 16ZM7 10l3 2 3-2m1 1 3-4 6 13h-4',
+  Forest:'M8 3 2 12h3l-4 6h14l-4-6h3ZM8 18v4m6-15 3-4 5 9h-3l4 6h-6m0 0v4',
+  Plains:'M3 19h18M5 11q4 1 5 5m2 0q-1-7 3-11m0 11q1-4 5-6',
+  Desert:'M12 20V4m0 9H8q-3 0-3-3V7m7 9h4q3 0 3-3V9M7 21h10',
+  City:'M3 21V5h3v4h4V5h4v4h4V5h3v16h-6v-5a3 3 0 0 0-6 0v5Z',
+  Cave:'M1 20 5 8l6-5 7 3 5 14h-6l-2-8-4-2-3 4-1 6Z',
+  Ruins:'M2 21h20M4 18V8h5v10m6 0v-7l5-2v9M2 5h10l-2-3H3Z'
+ };
+ const byId=id=>document.getElementById(id);
+ const board=byId('world'),seed=byId('seed');
+ const glyph=name=>`<path class="glyph ${name}" d="${glyphs[name]}"/>`;
+ byId('legend').innerHTML=Object.keys(glyphs).map(name=>
+  `<span><svg viewBox="0 0 24 24" aria-hidden="true">${glyph(name)}</svg>${name}</span>`).join('');
+
+ // Keep the map generator independent from character rolls.
+ function generate(seedNumber){
+  let state=seedNumber;
+  function random(){
+   state=(Math.imul(1664525,state)+1013904223)>>>0;
+   return state/4294967296;
+  }
+  const pick=list=>list[Math.floor(random()*list.length)];
+  const cells=Array.from({length:count},(_,id)=>{
+   const row=Math.floor(id/columns),col=id%columns;
+   return {id,x:27+50*col+25*(row%2),y:31+43.3*row,
+    code:String.fromCharCode(65+col)+(row+1)};
+  });
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  // Spread region centres apart, then roughen their borders.
+  const regions=[];
+  for(const type of [...terrain,...terrain,'Plains','Forest','Plains','Mountain']){
+   const available=cells.filter(c=>!c.type);
+   const score=c=>Math.min(...regions.map(r=>distance(c,r)))+random()*60;
+   const centre=regions.length ? available.map(c=>({c,s:score(c)})).sort((a,b)=>b.s-a.s)[0].c : pick(available);
+   centre.type=type;
+   regions.push(centre);
+  }
+  for(const cell of cells){
+   if(cell.type)continue;
+   let best=Infinity;
+   for(const region of regions){
+    const score=distance(cell,region)+random()*42;
+    if(score<best){cell.type=region.type;best=score;}
+   }
+  }
+  const land=cells.filter(c=>c.type!=='Water');
+  const city=pick(land.filter(c=>c.type==='Plains'));
+  city.site='City';
+  for(let i=0;i<Math.round(count*.1);i++){
+   const free=land.filter(c=>!c.site);
+   const spaced=free.filter(c=>cells.every(other=>!other.site||distance(c,other)>51));
+   pick(spaced.length?spaced:free).site=i%2?'Ruins':'Cave';
+  }
+  return cells;
+ }
+
+ let current,cells;
+ const describe=c=>[c.code,c.site,c.type].filter(Boolean).join(' · ');
+ function select(id){
+  current.selected=id;
+  for(const tile of board.children)tile.setAttribute('aria-pressed',Number(tile.dataset.id)===id);
+  const {site,type}=cells[id];
+  const title=site==='Ruins'?'Ruin':site||type;
+  byId('action-tab').textContent=title;
+  byId('action-title').textContent=title;
+  byId('activity').textContent=site==='City'?'Trading':site?'Dungeon exploration':'Chance of a monster encounter';
+ }
+ function draw(){
+  cells=generate(current.seed);
+  board.innerHTML=cells.map(c=>`<g class="hex ${c.type}" data-id="${c.id}" transform="translate(${c.x} ${c.y})"
+    role="button" tabindex="0" aria-label="${describe(c)}">
+    <polygon points="0,-28.87 25,-14.43 25,14.43 0,28.87 -25,14.43 -25,-14.43"/>
+    ${c.site?'<circle r="18"/>':''}
+    <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
+   </g>`).join('');
+  select(current.selected??cells.find(c=>c.site==='City').id);
+ }
+ board.onclick=e=>{
+  const tile=e.target.closest('.hex');
+  if(tile)select(Number(tile.dataset.id));
+ };
+ board.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault();
+   select(Number(e.target.dataset.id));
+  }
+ };
+ seed.oninput=()=>{
+  if(!seed.validity.valid || seed.valueAsNumber===current.seed)return;
+  current.seed=seed.valueAsNumber;
+  current.selected=null;
+  draw();
+ };
+ seed.onblur=()=>{seed.value=current.seed;};
+ return {
+  initial:()=>({seed:42,selected:null}),
+  valid:w=>Number.isInteger(w?.seed)&&w.seed>=0&&w.seed<=4294967295&&
+   Number.isInteger(w.selected)&&w.selected>=0&&w.selected<count,
+  show(world){
+   current=world;
+   seed.value=world.seed;
+   draw();
+  }
+ };
+})();
