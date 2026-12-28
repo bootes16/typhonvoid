@@ -48,6 +48,27 @@
 }
 ]
 </script>
+<!-- Balance settings. Each threshold is the total XP to enter that level.
+     Monster HP, damage and XP are per creature. -->
+<script type="application/json" id="balance">
+{
+  "levelXP": [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500],
+  "monsters": [
+    {"name":"Rat pack",     "count":"1–5", "ac":10, "hp":2,  "damage":"1",     "xp":5},
+    {"name":"Crows",        "count":"1–5", "ac":12, "hp":1,  "damage":"1",     "xp":5},
+    {"name":"Cave bat",     "count":"1–3", "ac":13, "hp":3,  "damage":"1d2",   "xp":10},
+    {"name":"Bog slime",    "count":"1",   "ac":8,  "hp":9,  "damage":"1d4",   "xp":15},
+    {"name":"Goblin",       "count":"1–2", "ac":12, "hp":6,  "damage":"1d4",   "xp":20},
+    {"name":"Wolf",         "count":"1–2", "ac":13, "hp":8,  "damage":"1d4+1", "xp":25},
+    {"name":"Skeleton",     "count":"1–3", "ac":13, "hp":9,  "damage":"1d6",   "xp":30},
+    {"name":"Giant spider", "count":"1",   "ac":14, "hp":12, "damage":"1d6+1", "xp":45},
+    {"name":"Orc raider",   "count":"1–2", "ac":14, "hp":16, "damage":"1d8+1", "xp":60},
+    {"name":"Stone golem",  "count":"1",   "ac":17, "hp":25, "damage":"2d4+1", "xp":110},
+    {"name":"Cave troll",   "count":"1",   "ac":15, "hp":38, "damage":"2d6+2", "xp":160},
+    {"name":"Fire drake",   "count":"1",   "ac":18, "hp":52, "damage":"2d8+3", "xp":250}
+  ]
+}
+</script>
 <script defer src="map.js"></script>
 <script defer src="game.js"></script>
 <body>
@@ -57,11 +78,17 @@
 <button aria-pressed="false">Inventory</button>
 <button aria-pressed="false">Map</button>
 <button id="action-tab" aria-controls="action" aria-pressed="false">Action</button>
+<button aria-pressed="false">Rules</button>
+<button aria-pressed="false">Bestiary</button>
 </nav>
 <section id="sheet">
 <div class="fields">
 <label>Character name<input id="player" maxlength="60" placeholder="Enter your name" autocomplete="off"></label>
 <label>Archetype<select id="role"></select></label>
+</div>
+<div class="experience">
+<strong id="level"></strong>
+<div><b id="xp"></b><div id="remaining"></div></div>
 </div>
 <h2>Attributes<span id="total"></span></h2>
 <div id="stats" class="grid" aria-live="polite"></div>
@@ -86,6 +113,23 @@
 <section id="action" aria-labelledby="action-tab" hidden>
 <h2 id="action-title"></h2>
 <p id="activity"></p>
+</section>
+<section id="rules" hidden>
+<h2>XP progression</h2>
+<p>Start at level 1 with 0 XP. Each defeated creature earns the XP listed in the Bestiary. Three rats are worth 15 XP.</p>
+<p>XP carries over when you level up. Reach the total shown below to enter each level.</p>
+<table>
+<thead><tr><th>Level</th><th>Total XP</th><th>XP to next level</th></tr></thead>
+<tbody id="levels"></tbody>
+</table>
+</section>
+<section id="bestiary" hidden>
+<h2>Bestiary</h2>
+<table>
+<thead><tr><th>Monster</th><th>Qty</th><th>AC</th><th>HP</th><th>Hit</th><th>XP</th></tr></thead>
+<tbody id="monsters"></tbody>
+</table>
+<p>Qty is the number encountered. Armour class (AC), hit points (HP), damage per hit and XP are per creature.</p>
 </section>
 </main>
 </body></html>

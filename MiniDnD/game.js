@@ -68,7 +68,7 @@ function startingPack(role){
 }
 
 const initialRole=archetypeData[0].name;
-let game={version:1,name:'',role:initialRole,stats:null,bronze:1203,...startingPack(initialRole)};
+let game={version:1,xp:0,name:'',role:initialRole,stats:null,bronze:1203,...startingPack(initialRole)};
 const keys=Object.keys(names);
 
 // ===== STAT GENERATION AND LIMITS =====
@@ -148,7 +148,7 @@ for(const [key,[title]] of Object.entries(slots)){
 const tabs=document.querySelectorAll('nav button');
 tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
- ['sheet','pack','map','action'].forEach((id,index)=>$(id).hidden=index!==i);
+ ['sheet','pack','map','action','rules','bestiary'].forEach((id,index)=>$(id).hidden=index!==i);
  $('message').textContent='';
 });
 $('player').oninput=e=>game.name=e.target.value;
@@ -165,6 +165,7 @@ $('roll').onclick=()=>{
  $('message').textContent='';
 };
 function valid(g){
+ if(g?.xp!==undefined && (!Number.isSafeInteger(g.xp)||g.xp<0))return false;
  if(g?.world!==undefined && !worldMap.valid(g.world))return false;
  if(g?.version!==1 || typeof g.name!=='string'||g.name.length>60 ||
  !archetypes.has(g.role)||!Number.isSafeInteger(g.bronze)||g.bronze<0||
@@ -257,7 +258,27 @@ $('file').onchange=async e=>{
   $('message').textContent=error instanceof SyntaxError?'Invalid JSON file.':error.message;
  }
 };
+// Level is derived from cumulative XP so saves cannot disagree with the rules.
+const {levelXP,monsters}=JSON.parse($('balance').textContent);
+const numberText=n=>n.toLocaleString('en-US');
+$('levels').innerHTML=levelXP.map((total,i)=>{
+ const gap=i+1<levelXP.length ? numberText(levelXP[i+1]-total) : 'Max';
+ return `<tr><th scope="row">${i+1}</th><td>${numberText(total)}</td><td>${gap}</td></tr>`;
+}).join('');
+$('monsters').innerHTML=monsters.map(m=>
+ `<tr><th scope="row">${m.name}</th><td>${m.count}</td><td>${m.ac}</td><td>${m.hp}</td><td>${m.damage}</td><td>${m.xp}</td></tr>`
+).join('');
+
+function renderXP(){
+ const next=levelXP.findIndex(total=>total>game.xp);
+ $('level').textContent='Level '+(next===-1?levelXP.length:next);
+ $('xp').textContent=numberText(game.xp)+' XP';
+ $('remaining').textContent=next===-1?'Maximum level':numberText(levelXP[next]-game.xp)+' XP to next level';
+}
+
 function render(){
+ game.xp ??= 0;
+ renderXP();
  game.world ??= worldMap.initial();
  worldMap.show(game.world);
  $('player').value=game.name;
