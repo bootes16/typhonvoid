@@ -127,6 +127,48 @@
 </section>
 <section id="action" aria-labelledby="action-tab" hidden>
 <h2 id="action-title"></h2>
+<svg id="landscape" viewBox="0 0 400 160" aria-hidden="true" hidden>
+<defs>
+ <path id="pine" d="M0 0l-13 28 6-2-14 24 10-3-16 27 23-4v15h8V70l23 4-16-27 10 3L7 26l6 2Z"/>
+ <path id="grass" d="M0 0q-2-17-15-27Q-3-22 2-9q-1-22 9-33L6-10q6-13 17-16Q10-14 8 0Z"/>
+ <path id="reed" stroke="currentColor" stroke-width="3" fill="none" d="M0 0v-39m-2 0v-16h4v16ZM-1-1q-3-17-14-24M2-4q1-13 12-27"/>
+</defs>
+<g id="scene-Plains">
+ <path opacity=".42" d="M0 92Q70 54 180 88T400 62V160H0Z"/>
+ <path opacity=".6" d="M0 80Q110 86 201 118T400 94V160H0Z"/>
+ <path d="M0 146Q83 113 200 135Q312 87 400 108V160H0Z"/>
+ <use href="#grass" transform="translate(38 140) scale(1.4)"/>
+ <use href="#grass" x="78" y="133"/><use href="#grass" x="347" y="115"/>
+ <path d="M257 54q13-3 20 5 6-11 21-11-15 4-20 17-9-9-21-11m-37 17q9-2 15 3 5-8 15-8-10 4-14 13-6-6-16-8"/>
+</g>
+<g id="scene-Mountain">
+ <path opacity=".5" d="M0 113 90 42 140 87 215 35 250 98 335 56 400 112V160H0Z"/>
+ <path fill-rule="evenodd" d="M0 145 63 90 82 99 166 22 226 96 280 48 400 143V160H0Z M118 75 166 31 206 84 172 61 165 74 149 56Z M252 82 280 55 319 88 281 71 275 83 270 73Z"/>
+ <use href="#pine" x="34" y="66"/><use href="#pine" x="370" y="78"/>
+</g>
+<g id="scene-Forest">
+ <path opacity=".4" d="M0 128 51 60 84 99 129 42 172 106 199 73 230 106 310 38 400 100V160H0Z"/>
+ <g opacity=".62"><use href="#pine" x="92" y="56"/><use href="#pine" x="163" y="73"/><use href="#pine" x="233" y="58"/><use href="#pine" x="372" y="49"/></g>
+ <path d="M0 122Q85 140 180 147Q311 113 400 130V160H0Z"/>
+ <use href="#pine" transform="translate(38 14) scale(1.55)"/><use href="#pine" x="121" y="65"/>
+ <use href="#pine" transform="translate(302 6) scale(1.6)"/><use href="#pine" x="346" y="61"/>
+</g>
+<g id="scene-Desert">
+ <circle cx="292" cy="58" r="35" opacity=".65"/>
+ <path opacity=".45" d="M0 80Q105 119 195 78Q244 58 400 116V160H0Z"/>
+ <path opacity=".65" d="M0 108Q75 74 164 111T400 97V160H0Z"/>
+ <path d="M0 146Q95 103 205 144Q338 90 400 113V160H0Z"/>
+ <path stroke="currentColor" stroke-width="12" stroke-linecap="round" fill="none" d="M91 133V43M91 100H74Q62 100 62 88V71M91 83h13q13 0 13-12V59"/>
+</g>
+<g id="scene-Swamp">
+ <path opacity=".38" d="M0 88Q92 66 197 93T400 84V160H0Z"/>
+ <path d="M0 87Q75 103 147 97L74 105 0 102ZM400 105 282 110 327 114 400 116ZM0 142Q98 122 182 142L87 146 139 150 0 153ZM400 132Q332 122 259 138L350 143 304 150 400 156Z"/>
+ <use href="#reed" x="40" y="97"/><use href="#reed" x="60" y="102"/>
+ <use href="#reed" transform="translate(336 135) scale(1.6)"/><use href="#reed" x="365" y="137"/>
+ <use href="#grass" x="98" y="137"/>
+ <path d="M156 118a30 4 0 1 0 0-2l-20 1ZM270 100a22 3 0 1 0 0-2l-17 1Z"/>
+</g>
+</svg>
 <p id="activity"></p>
 <div id="shop" hidden>
 <svg id="skyline" viewBox="0 0 400 225" aria-hidden="true"></svg>

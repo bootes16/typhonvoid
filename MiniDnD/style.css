@@ -107,3 +107,12 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #quick-choice{flex:1;min-width:0;margin:0}
 #pack-message:not(:empty),#buffs:not(:empty),#spellbook:not(:empty),#item-info{display:block;font:13px/1.4 system-ui;margin:7px 0;color:#234337}
 #pack .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Keep the parchment stripes translucent over the Rules artwork. */
+#rules table{background:url("icons/rules.svg") center bottom / 100% calc(100% - 33px) no-repeat}
+#rules tbody tr:nth-child(even){background:#99753619}
+
+/* Keep terrain art behind the activity text and clear of the market. */
+#action{position:relative;isolation:isolate;overflow:hidden}
+#landscape{position:absolute;bottom:0;left:0;width:100%;color:#514424;fill:currentColor;opacity:.15;pointer-events:none;z-index:-1}
+#landscape:not([hidden]) + #activity{min-height:132px}

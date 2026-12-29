@@ -87,6 +87,11 @@ const worldMap=(()=>{
   const title=site==='Ruins'?'Ruin':site||type;
   byId('action-tab').textContent=title;
   byId('action-title').textContent=title;
+  const landscape=byId('landscape');
+  landscape.toggleAttribute('hidden',Boolean(site));
+  for(const scene of landscape.querySelectorAll('g[id]')){
+   scene.style.display=scene.id==='scene-'+type?'':'none';
+  }
   byId('activity').hidden=site==='City';
   byId('shop').hidden=site!=='City';
   if(site==='City')showCity(current.seed);

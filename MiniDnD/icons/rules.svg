@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330">
+ <g fill="none" stroke="#543919" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".115">
+  <!-- Longsword -->
+  <g transform="translate(69 59) rotate(34)">
+   <path d="M0-52 8-35V17H-8V-35ZM0-33V13M-20 22l4-6 16 3 16-3 4 6M-4 20v20h8V20M-4 29l8-4m-8 12 8-4"/>
+   <circle cy="45" r="5"/>
+  </g>
+  <!-- Bat -->
+  <path d="M258 49l-4-12 10 7 10-7-4 12q23-24 51-9-16 3-15 23-15-9-21 9-13-7-21 10-8-17-21-10-6-18-21-9 1-20-15-23 28-15 51 9Z
+           M225 40q20 4 39 42 19-38 39-42M243 72q-3-16-11-25m53 25q3-16 11-25"/>
+  <!-- Dragon -->
+  <g transform="translate(176 165)">
+   <path d="M-46 51Q-21 26-34-3L-50 6l8-20-24 1 27-20-14-18 33 10 7-23 10 25q22 5 30 20l30 9 4 15-15 7-42-3 18 13 25-1-8 12-24 1-28-13 6 30Z"/>
+   <path d="M-39-33l19-8M-34-3l12-13-20 2m41-9 16 9-10 3ZM48-4l4 2M17 10l5 8 4-7m8 0 4 6 4-6M-13 21l-12 29m8-19-10-7m6 17-10-5"/>
+  </g>
+  <!-- Potion -->
+  <g transform="translate(67 266) rotate(-18)">
+   <path d="M-9-29v15a28 28 0 1 0 18 0v-15M-14-36h28v7h-28ZM-8-36l-2-10h20l-2 10M-27 7Q-14 0 0 7t27 0M-18 17q1 8 10 12"/>
+   <circle cx="9" cy="19" r="4"/><circle cx="-4" cy="-4" r="3"/>
+  </g>
+  <!-- Hilltop keep -->
+  <g transform="translate(274 269)">
+   <path d="M-56 43l18-13v-43h-4l13-27 13 27h-4V1h8v-26h-3L0-52l15 27h-3V1h8v-14h-4l13-27 13 27h-4v43l18 13M-38 30h29V19a9 9 0 0 1 18 0v11h29M-20 1v29M20 1v29M-29-6v9M29-6v9M0-17v8M-12-25h24M-38-13h18m40 0h18M0-52v-14l17 4-17 5"/>
+  </g>
+ </g>
+</svg>
