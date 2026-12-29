@@ -13,7 +13,9 @@ The browser remembers imported definitions when local storage is available.
 On another device, import any custom archetype before loading its saved game.
 
 - Set priorities to two different stats from STR, CON, DEX and INT, highest first.
-- List up to eight items with a name and type. Omit equip for spare items.
+- List up to twelve items with a name and type. Omit equip for spare items.
 - Use helm for head, body for body, and weapon for left or right. Equip each slot once.
 - Saves reference the archetype name and validate stat priorities. Keep the original
   JSON if you want to load older saves after changing these fields.
+
+For potions and scrolls use the matching name and type from trade.js. Leave equip out.

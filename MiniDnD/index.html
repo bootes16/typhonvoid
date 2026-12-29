@@ -70,6 +70,7 @@
 }
 </script>
 <script defer src="map.js"></script>
+<script defer src="trade.js"></script>
 <script defer src="game.js"></script>
 <body>
 <main>
@@ -92,6 +93,7 @@
 </div>
 <h2>Attributes<span id="total"></span></h2>
 <div id="stats" class="grid" aria-live="polite"></div>
+<output id="buffs"></output>
 <div class="actions"><button id="roll">Roll stats</button>
 <div id="hint"></div></div>
 <footer><button id="load" title="Open a saved game or import archetype JSON files">Import</button><button id="save">Export</button>
@@ -101,6 +103,19 @@
 <section id="pack" hidden>
 <h2>Inventory<span id="coins" data-icon="coin"></span></h2>
 <div id="items" class="grid"></div>
+<div id="item-tools" hidden>
+<div id="item-info"></div>
+<button id="consume">Use</button> <button id="learn">Learn</button>
+</div>
+<output id="pack-message" role="status"></output>
+<h2>Quick slots</h2>
+<div class="grid" id="quick"></div>
+<div id="quick-tools" hidden>
+<label id="quick-label" for="quick-choice"></label>
+<select id="quick-choice"></select>
+<button id="quick-use">Use</button>
+</div>
+<div id="spellbook"></div>
 <h2>Equipment</h2><div class="fields" id="equipment"></div>
 </section>
 <section id="map" hidden>
@@ -113,6 +128,16 @@
 <section id="action" aria-labelledby="action-tab" hidden>
 <h2 id="action-title"></h2>
 <p id="activity"></p>
+<div id="shop" hidden>
+<svg id="skyline" viewBox="0 0 400 225" aria-hidden="true"></svg>
+<div class="shop-tools">
+<button id="buy" aria-pressed="true">Buy</button>
+<button id="sell" aria-pressed="false">Sell</button>
+<b id="purse"></b>
+</div>
+<output id="receipt" role="status"></output>
+<div id="stock" tabindex="0" aria-label="Market goods"></div>
+</div>
 </section>
 <section id="rules" hidden>
 <h2>XP progression</h2>
@@ -122,6 +147,10 @@
 <thead><tr><th>Level</th><th>Total XP</th><th>XP to next level</th></tr></thead>
 <tbody id="levels"></tbody>
 </table>
+<h2>Market and magic</h2>
+<p>City merchants pay half price. Unequip gear before selling it. Matching potions and scrolls stack in groups of five.</p>
+<p>Tap a consumable to use it. Each effect adds to one attribute for the next encounter. Bonuses to different attributes can be combined. A stronger effect replaces a weaker one.</p>
+<p>Only Mages can learn spells. Each attempt consumes one scroll. Roll at least its difficulty on a d20 to learn it permanently. Assign learned spells or consumables to quick slots and tap a slot to use or change it.</p>
 </section>
 <section id="bestiary" hidden>
 <h2>Bestiary</h2>

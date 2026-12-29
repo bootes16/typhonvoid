@@ -19,15 +19,15 @@ const storageKey = 'mini-dnd.archetypes.v1';
 
 function checkArchetype(data){
  const goodName = n => typeof n==='string' && n.trim() && n.length<=60;
- if(!goodName(data?.name) || !Array.isArray(data.inventory) || data.inventory.length>8)
-  throw Error('Expected an archetype name and up to eight items.');
+ if(!goodName(data?.name) || !Array.isArray(data.inventory) || data.inventory.length>12)
+  throw Error('Expected an archetype name and up to twelve items.');
  const pair=data.priorities;
  if(!Array.isArray(pair) || pair.length!==2 || pair[0]===pair[1] ||
     !pair.every(k=>Object.keys(names).includes(k)))
   throw Error('Choose two different priorities from STR, CON, DEX and INT.');
  const used=new Set();
  for(const item of data.inventory){
-  if(!goodName(item?.name) || !Object.values(slots).some(([,type])=>type===item.type))
+  if(!goodName(item?.name) || !validItem(item))
    throw Error('Each item needs a name and a valid type.');
   if(item.equip===undefined)continue;
   if(!Object.keys(slots).includes(item.equip) || slots[item.equip][1]!==item.type || used.has(item.equip))
@@ -58,13 +58,13 @@ populateRoles();
 
 // Copy starter gear so changes during play never modify the definitions.
 function startingPack(role){
- const items=Array(8).fill(null);
+ const items=Array(12).fill(null);
  const equipped={head:null,body:null,left:null,right:null};
  archetypes.get(role).inventory.forEach(({name,type,equip},i)=>{
-  items[i]={name,type};
+  items[i]=isMagic({type})?{name,type,quantity:1}:{name,type};
   if(equip) equipped[equip]=i;
  });
- return {items,equipped};
+ return {items,equipped,quick:Array(4).fill(null),learned:[],effects:{}};
 }
 
 const initialRole=archetypeData[0].name;
@@ -101,27 +101,16 @@ function generate(role){
 // ===== END STAT GENERATION =====
 
 function renderStats(){
- $('stats').innerHTML=keys.map(k=>`<div class="stat">${icon(k)}<b>${k}</b><strong>${game.stats?.[k]??'–'}</strong><span>${names[k]}</span></div>`).join('');
+ $('stats').innerHTML=keys.map(k=>`<div class="stat">${icon(k)}<b>${k}</b><strong>${game.stats?game.stats[k]+(game.effects[k]||0):'–'}</strong><span>${names[k]}</span></div>`).join('');
  $('total').textContent=game.stats?'Total '+keys.reduce((s,k)=>s+game.stats[k],0):'3d6 per stat';
+ $('buffs').textContent=Object.entries(game.effects).map(([k,v])=>'+'+v+' '+k+' next encounter').join(' · ');
  $('hint').textContent='Human '+game.role+' • '+archetypes.get(game.role).priorities.map(k=>names[k]).join(' and ');
  $('roll').textContent=game.stats?'Reroll stats':'Roll stats';
 }
 function renderPack(){
  $('coins').innerHTML=icon('coin')+(game.bronze/1000).toFixed(3)+' gold';
  $('coins').title=Math.floor(game.bronze/1000)+' gold, '+Math.floor(game.bronze%1000/100)+' silver, '+game.bronze%100+' bronze';
- $('items').replaceChildren();
- game.items.forEach((item,i)=>{
-  const cell=document.createElement('div');
-  cell.className='slot';
-  cell.title='Slot '+(i+1);
-  if(item){
-   const slot=Object.keys(slots).find(k=>game.equipped[k]===i);
-   const detail=document.createElement('small');
-   detail.textContent=slot?'Equipped · '+slots[slot][0]:{helm:'Helm',body:'Clothing / armour',weapon:'Weapon'}[item.type];
-   cell.append(item.name,detail);
-  }
-  $('items').append(cell);
- });
+ renderItems();
  for(const [key,[label,type]] of Object.entries(slots)){
   const select=$(key);
   select.replaceChildren(new Option('Unequipped',''));
@@ -149,10 +138,15 @@ const tabs=document.querySelectorAll('nav button');
 tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
  ['sheet','pack','map','action','rules','bestiary'].forEach((id,index)=>$(id).hidden=index!==i);
+ if(i===3 && !$('shop').hidden)renderShop();
  $('message').textContent='';
 });
 $('player').oninput=e=>game.name=e.target.value;
 $('role').onchange=e=>{
+ if((game.learned.length || game.items.some(isMagic)) && !window.confirm('Changing archetype resets your inventory, spells and effects. Continue?')){
+  e.target.value=game.role;
+  return;
+ }
  game.role=e.target.value;
  game.stats=null;
  Object.assign(game,startingPack(game.role));
@@ -169,7 +163,7 @@ function valid(g){
  if(g?.world!==undefined && !worldMap.valid(g.world))return false;
  if(g?.version!==1 || typeof g.name!=='string'||g.name.length>60 ||
  !archetypes.has(g.role)||!Number.isSafeInteger(g.bronze)||g.bronze<0||
- !Array.isArray(g.items)||g.items.length!==8||!g.equipped)return false;
+ !Array.isArray(g.items)||![8,12].includes(g.items.length)||!g.equipped)return false;
  if(g.stats!==null){
   const v=keys.map(k=>g.stats?.[k]);
   if(!v.every(inStatRange))return false;
@@ -179,7 +173,7 @@ function valid(g){
   const legacyTotal=sum>=42 && sum<=47;
   if((!inRollRange(sum) && !legacyTotal)||archetypes.get(g.role).priorities.some((k,i)=>g.stats[k]!==v[i]))return false;
  }
- if(!g.items.every(it=>it===null||(typeof it?.name==='string'&&it.name.trim()&&it.name.length<=60&&['helm','body','weapon'].includes(it.type))))return false;
+ if(!validPack(g))return false;
  const used=new Set();
  for(const [k,[,type]] of Object.entries(slots)){
   const i=g.equipped[k];
@@ -277,6 +271,11 @@ function renderXP(){
 }
 
 function render(){
+ while(game.items.length<12)game.items.push(null);
+ game.quick??=Array(4).fill(null);
+ game.effects??={};
+ game.learned??=[];
+ resetTools();
  game.xp ??= 0;
  renderXP();
  game.world ??= worldMap.initial();

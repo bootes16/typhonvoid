@@ -34,7 +34,6 @@ body{padding:6px}
 section{padding:10px}
 .grid{gap:4px}
 .stat span,.slot small,#hint{font-size:11px}
-#items{grid-template-columns:1fr 1fr}
 }
 @media(max-width:380px){
 .stat .icon{display:none}
@@ -49,6 +48,8 @@ nav button{flex:1;padding-inline:4px}
 #activity{margin:0;font:14px Arial,sans-serif;color:#695d47}
 @media(max-width:370px){nav button{font-size:12px}}
 #world{display:block;width:100%;margin:12px auto;touch-action:manipulation}
+.hex.Water{cursor:default}
+.Swamp{--land:#9eac73;--ink:#3e4826}
 .Water{--land:#8abbd0;--ink:#205a76}
 .Mountain{--land:#bab2a6;--ink:#4b4843}
 .Forest{--land:#73a681;--ink:#174831}
@@ -63,7 +64,7 @@ nav button{flex:1;padding-inline:4px}
 .City{fill:#d76843}
 .hex[aria-pressed=true] polygon,.hex:focus-visible polygon{stroke:#182e2a;stroke-width:4;transform:scale(.91)}
 .hex:focus-visible polygon{stroke:#8b3214}
-#legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 2px;border-top:1px solid #c6b28b;padding-top:10px}
+#legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 2px;border-top:1px solid #c6b28b;padding-top:10px}
 #legend span{display:flex;align-items:center;gap:4px;font:12px Arial,sans-serif}
 #legend svg{width:18px;height:18px}
 #legend .glyph{--ink:#473d2a}
@@ -84,3 +85,25 @@ thead{color:#fff9ec;background:#244b41}
 tbody tr:nth-child(even){background:#e9ddc4}
 section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 @media(max-width:380px){table{font-size:12px}td,th{padding:8px 2px}}
+
+/* City market */
+#shop{position:relative;isolation:isolate}
+#skyline{position:absolute;bottom:0;left:0;width:100%;fill:#4b4028;opacity:.13;pointer-events:none;z-index:-1}
+.shop-tools,#quick-tools{display:flex;align-items:center;gap:6px}
+.shop-tools b{margin-left:auto;color:#775222}
+.shop-tools [aria-pressed=true]{font-weight:bold}
+#receipt{display:block;min-height:26px;padding-top:5px}
+#stock{max-height:min(59dvh,490px);overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+#stock h3{position:sticky;top:0;margin:0;background:#294a41;color:#fff9ec;font:600 13px system-ui;padding:6px 9px}
+.market-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-bottom:1px solid #7a663636;overflow-wrap:anywhere}
+.market-row button{min-width:98px;padding:7px}
+.market-row small{display:block;font:12px system-ui;color:#50432b}
+#items,#quick{gap:5px}
+#pack .slot{min-width:0;min-height:63px;padding:6px 3px;white-space:normal;font:14px Georgia;color:#302c20}
+#pack button.slot{background:#fff8e6}
+#pack .slot[aria-pressed=true]{outline:2px solid #215646;outline-offset:-2px}
+#pack .slot small{font:11px Arial}
+#quick-tools,#item-tools{margin-top:9px}
+#quick-choice{flex:1;min-width:0;margin:0}
+#pack-message:not(:empty),#buffs:not(:empty),#spellbook:not(:empty),#item-info{display:block;font:13px/1.4 system-ui;margin:7px 0;color:#234337}
+#pack .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
