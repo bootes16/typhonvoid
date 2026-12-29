@@ -115,4 +115,4 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 /* Keep terrain art behind the activity text and clear of the market. */
 #action{position:relative;isolation:isolate;overflow:hidden}
 #landscape{position:absolute;bottom:0;left:0;width:100%;color:#514424;fill:currentColor;opacity:.15;pointer-events:none;z-index:-1}
-#landscape:not([hidden]) + #activity{min-height:132px}
+#landscape:not([hidden]) + #activity{min-height:132px;font:italic 17px/1.5 Georgia,serif;color:#423b2d;padding-bottom:40px}

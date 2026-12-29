@@ -79,7 +79,7 @@ const worldMap=(()=>{
  const describe=c=>[c.code,c.site,c.type].filter(Boolean).join(' · ');
  // All land is selectable directly, including islands.
  const explorable=c=>c && c.type!=='Water';
- function select(id){
+ function select(id,revisit=true){
   if(!explorable(cells[id]))return;
   current.selected=id;
   for(const tile of board.children)if(explorable(cells[tile.dataset.id]))tile.setAttribute('aria-pressed',Number(tile.dataset.id)===id);
@@ -95,7 +95,8 @@ const worldMap=(()=>{
   byId('activity').hidden=site==='City';
   byId('shop').hidden=site!=='City';
   if(site==='City')showCity(current.seed);
-  byId('activity').textContent=site==='City'?'Trading':site?'Dungeon exploration':'Chance of a monster encounter';
+  if(site)delete current.visit;
+  byId('activity').textContent=site?'Dungeon exploration':travel.describe(current,type,revisit);
  }
  function draw(){
   cells=generate(current.seed);
@@ -105,7 +106,7 @@ const worldMap=(()=>{
     ${c.site?'<circle r="18"/>':''}
     <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
    </g>`).join('');
-  select(explorable(cells[current.selected])?current.selected:cells.find(c=>c.site==='City').id);
+  select(explorable(cells[current.selected])?current.selected:cells.find(c=>c.site==='City').id,false);
  }
  board.onclick=e=>{
   const tile=e.target.closest('.hex');
