@@ -1,6 +1,6 @@
 'use strict';
 const worldMap=(()=>{
- const columns=7, rows=10, count=columns*rows;
+ const columns=7, rows=12, count=columns*rows, originalCount=columns*10;
  const landTypes=['Mountain','Forest','Plains','Desert','Swamp'];
  const terrain=['Water',...landTypes];
  const glyphs={
@@ -28,17 +28,19 @@ const worldMap=(()=>{
    return state/4294967296;
   }
   const pick=list=>list[Math.floor(random()*list.length)];
-  const cells=Array.from({length:count},(_,id)=>{
+  function makeCell(id){
    const row=Math.floor(id/columns),col=id%columns;
    return {id,x:27+50*col+25*(row%2),y:31+43.3*row,
     code:String.fromCharCode(65+col)+(row+1)};
-  });
+  }
+  // Generate the original ten rows first so saved dungeon IDs stay valid.
+  const cells=Array.from({length:originalCount},(_,id)=>makeCell(id));
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   // Spread region centres apart, then roughen their borders.
   const regions=[];
   // Reserve plains for the city. Sample other biomes with replacement,
   // keeping enough land centres for every dungeon even on watery maps.
-  const dungeons=Math.round(count*.1);
+  const dungeons=Math.round(originalCount*.1);
   const types=['Plains'];
   let waterBudget=14-dungeons-1;
   while(types.length<14){
@@ -53,14 +55,15 @@ const worldMap=(()=>{
    centre.type=type;
    regions.push(centre);
   }
-  for(const cell of cells){
-   if(cell.type)continue;
+  function assignTerrain(cell){
+   if(cell.type)return;
    let best=Infinity;
    for(const region of regions){
     const score=distance(cell,region)+random()*42;
     if(score<best){cell.type=region.type;best=score;}
    }
   }
+  cells.forEach(assignTerrain);
   const land=cells.filter(c=>c.type!=='Water');
   const city=pick(land.filter(c=>c.type==='Plains'));
   city.site='City';
@@ -72,12 +75,45 @@ const worldMap=(()=>{
    const spaced=free.filter(c=>cells.every(other=>!other.site||distance(c,other)>51));
    pick(spaced.length?spaced:free).site=cave?'Cave':'Ruins';
   }
-  return cells;
+  // Extend the existing terrain around two new region centres.
+  const extra=Array.from({length:count-originalCount},(_,i)=>makeCell(originalCount+i));
+  const centre=pick(extra);
+  centre.type=pick(landTypes);
+  regions.push(centre);
+  const other=pick(extra.filter(c=>distance(c,centre)>100));
+  other.type=pick(terrain);
+  regions.push(other);
+  extra.forEach(assignTerrain);
+  const site=pick(extra.filter(c=>c.type!=='Water'));
+  site.site=['Mountain','Desert'].includes(site.type)&&random()<.5?'Cave':'Ruins';
+  return cells.concat(extra);
  }
 
  let current,cells;
  const describe=c=>[c.code,c.site,c.type].filter(Boolean).join(' · ');
- // All land is selectable directly, including islands.
+ // Convert odd-row offset coordinates to axial coordinates.
+ function hexDistance(a,b){
+  const ar=Math.floor(a/columns),br=Math.floor(b/columns);
+  const dq=a%columns-Math.floor(ar/2)-(b%columns-Math.floor(br/2));
+  const dr=ar-br;
+  return Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr));
+ }
+ function canMove(id){
+  return id!==current.selected&&explorable(cells[id])&&!inBattle()&&
+   (game.debug.range===0||hexDistance(current.selected,id)<=game.debug.range);
+ }
+ function refreshRange(){
+  for(const tile of board.children){
+   const id=Number(tile.dataset.id);
+   const selected=id===current.selected;
+   const reachable=canMove(id);
+   tile.setAttribute('data-reachable',String(reachable));
+   if(explorable(cells[id])||selected)tile.setAttribute('aria-pressed',String(selected));
+   if(reachable)tile.setAttribute('tabindex','0');
+   else tile.removeAttribute('tabindex');
+   tile.setAttribute('aria-disabled',String(!reachable));
+  }
+ }
  const closed=c=>dungeons.isSite(c.site)&&dungeons.cleared(current,c.id);
  const explorable=c=>c && c.type!=='Water'&&!closed(c);
  function markCleared(id){
@@ -89,9 +125,9 @@ const worldMap=(()=>{
   tile.setAttribute('aria-label',describe(cells[id])+' · Cleared');
  }
  function select(id,revisit=true){
-  if(!explorable(cells[id])||(revisit&&inBattle()))return;
+  if(revisit&&!canMove(id))return;
   current.selected=id;
-  for(const tile of board.children)if(explorable(cells[tile.dataset.id]))tile.setAttribute('aria-pressed',Number(tile.dataset.id)===id);
+  refreshRange();
   const {site,type}=cells[id];
   const title=site==='Ruins'?'Ruin':site||type;
   byId('action-tab').textContent=title;
@@ -104,7 +140,11 @@ const worldMap=(()=>{
   byId('activity').hidden=site==='City';
   byId('shop').hidden=site!=='City';
   if(site==='City')showCity(current.seed);
-  if(dungeons.isSite(site)){
+  if(closed(cells[id])){
+   delete current.visit;
+   byId('encounter').hidden=true;
+   byId('activity').textContent='Dungeon cleared.';
+  }else if(dungeons.isSite(site)){
    dungeons.enter(current,cells[id],revisit);
   }else if(site){
    delete current.visit;
@@ -124,7 +164,7 @@ const worldMap=(()=>{
     <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
    </g>`).join('');
   cells.filter(closed).forEach(c=>markCleared(c.id));
-  select(explorable(cells[current.selected])?current.selected:cells.find(c=>c.site==='City').id,false);
+  select(cells[current.selected]&&cells[current.selected].type!=='Water'?current.selected:cells.find(c=>c.site==='City').id,false);
  }
  board.onclick=e=>{
   const tile=e.target.closest('.hex');
@@ -145,12 +185,20 @@ const worldMap=(()=>{
  };
  seed.onblur=()=>{seed.value=current.seed;};
  return {
-  markCleared,
+  markCleared,count,refreshRange,
   siteAt:(seed,id)=>generate(seed)[id]?.site,
-  nextRoom(){select(current.selected);},
+  nextRoom(){
+   const cell=cells[current.selected];
+   if(!dungeons.isSite(cell.site)||closed(cell)||inBattle())return;
+   dungeons.enter(current,cell,true);
+   renderCombat();
+  },
   initial:()=>({seed:42,selected:null}),
   valid:w=>Number.isInteger(w?.seed)&&w.seed>=0&&w.seed<=4294967295&&
-   Number.isInteger(w.selected)&&w.selected>=0&&w.selected<count,
+   Number.isInteger(w.selected)&&w.selected>=0&&w.selected<count&&
+   (w.cleared===undefined||(w.cleared&&typeof w.cleared==='object'&&!Array.isArray(w.cleared)&&
+    Object.entries(w.cleared).every(([key,value])=>/^\d{1,10}-\d{1,2}$/.test(key)&&
+     Number(key.split('-')[1])<count&&value===true))),
   show(world){
    current=world;
    seed.value=world.seed;

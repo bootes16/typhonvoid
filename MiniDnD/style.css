@@ -118,7 +118,10 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #landscape{position:absolute;bottom:0;left:0;width:100%;color:#514424;fill:currentColor;opacity:.15;pointer-events:none;z-index:-1}
 #landscape:not([hidden]) + #activity{min-height:132px;font:italic 17px/1.5 Georgia,serif;color:#423b2d;padding-bottom:40px}
 
-#encounter{min-height:132px;padding-top:8px}
+#field-actions{padding-top:8px}
+#field-actions h3{font:16px Georgia;margin:12px 0 5px}
+#combat-items small{display:block;color:inherit;font:12px system-ui}
+#field-message:not(:empty){display:block;margin-top:8px;color:#193e36}
 .combat-xp{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:6px 10px;margin-bottom:15px;color:#193e36;font:14px system-ui}
 #combat-next{text-align:right;color:#615135;font-size:12px}
 #xp-gauge{grid-column:1/-1;appearance:none;width:100%;height:9px;border:0;border-radius:5px;overflow:hidden;background:#d6c6a6;accent-color:#23654e}
@@ -130,8 +133,8 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 
 #vitals,#hero-stats{font:600 15px system-ui;color:#193e36;margin-top:10px}
 #hero-stats{border-top:1px solid #b9a887;padding-top:10px}
-#combat-buttons,#combat-items{display:grid;gap:6px;margin-top:12px;grid-template-columns:1fr 1.3fr 1fr}
-#combat-items{grid-template-columns:1fr 1fr}
+#combat-buttons,#combat-items{display:grid;gap:6px;margin-top:12px;grid-template-columns:1fr 1fr}
+#combat-items{margin-top:0}
 #combat-buttons button,#combat-items button{white-space:normal;min-height:42px;padding:5px}
 #battle-log{margin:12px 0 0;padding:10px;background:#fff9ece0;font:14px/1.5 system-ui;border-left:3px solid #89522d}
 #map-lock{display:block;margin-top:8px}
@@ -145,15 +148,16 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #pack .relic small:last-child{color:#55366a;line-height:1.3}
 
 #points{color:#195346;font-weight:bold}
-#branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#branches h3{text-align:center;font:18px Georgia;margin:4px 0 10px}
-#branches button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:88px;padding:4px;white-space:normal;overflow-wrap:anywhere;border:1px solid #346250;border-radius:4px;background:#fff9ec;color:#183e33;font:13px/1.2 Arial}
-#branches button+button{margin-top:13px}
-#branches button+button:before{content:'';position:absolute;height:13px;width:2px;top:-14px;background:#a89470}
+#skill-help{font-size:13px;margin:4px 0 10px}
+#branches>div{display:flex;justify-content:center}
+#branches>div>div{display:grid;grid-template-columns:1fr 1fr;width:50%;padding:0 4px;gap:2px;text-align:center;font:12px/1.15 Arial;overflow-wrap:anywhere}
+#branches svg{display:block;width:100%;height:16px}
+#branches strong,#branches span,#branches b{grid-column:1/-1}
+#branches b{color:#79501f;font:700 11px Arial;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+#branches strong{font-size:13px}
+#branches button{min-height:32px;padding:2px;border:1px solid #346250;border-radius:4px;background:#fff9ec;color:#183e33;font:13px Arial}
 #branches button:disabled{color:#635d50;background:#e9dfc8;border-color:#b7a888;opacity:1}
-#branches button.learned{color:#fff9ec;background:#245346;border-color:#245346}
-#branches small{font:12px Arial}
-#skill-feedback{display:block;margin-top:8px}
+#branches button[aria-pressed=true]{color:#fff9ec;background:#245346;border-color:#245346}
 
 #difficulty{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:12px 0 0;padding:7px 0 0;border:0;min-width:0}
 #difficulty legend{padding:0;font:700 11px Arial;letter-spacing:1px;text-transform:uppercase;color:#564b36}
@@ -162,3 +166,13 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #difficulty label:last-child,#mode-hint{color:#86351f}
 #difficulty:disabled{opacity:.65}
 @media(max-width:370px){#difficulty label{font-size:12px}}
+
+#skills h2{gap:8px;flex-wrap:wrap}
+#debug .setting{display:flex;align-items:center;justify-content:space-between;gap:9px;font:15px system-ui;color:#193e36;text-transform:none;letter-spacing:0}
+#debug .setting input{width:85px;margin:0}
+#debug .check{justify-content:flex-start}
+#debug .check input{width:18px;height:18px;accent-color:#18483e}
+#debug p{color:#695d47;margin:6px 0 18px}
+.hex[data-reachable=false]{cursor:default}
+.hex[data-reachable=true] polygon{stroke:#406744;stroke-width:2.4;transform:scale(.94)}
+.hex[data-reachable=true]:focus-visible polygon{stroke:#8b3214;stroke-width:4}

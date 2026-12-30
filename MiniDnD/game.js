@@ -66,7 +66,7 @@ function startingPack(role){
   items[i]=isMagic({type})?{name,type,quantity:1}:{name,type};
   if(equip) equipped[equip]=i;
  });
- return {items,equipped,skills:[0,0],quick:Array(4).fill(null),learned:[],effects:{}};
+ return {items,equipped,skills:[],quick:Array(4).fill(null),learned:[],effects:{}};
 }
 
 const initialRole=archetypeData[0].name;
@@ -146,10 +146,11 @@ for(const [key,[title]] of Object.entries(slots)){
 const tabs=document.querySelectorAll('nav button');
 tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
- ['sheet','skills','pack','map','action','rules'].forEach((id,index)=>$(id).hidden=index!==i);
- if(i===1)renderSkills();
- if(i===4)renderCombat();
- if(i===4 && !$('shop').hidden)renderShop();
+ ['sheet','pack','map','action','rules','debug'].forEach((id,index)=>$(id).hidden=index!==i);
+ if(i===0)renderSkills();
+ if(i===2)worldMap.refreshRange();
+ if(i===3)renderCombat();
+ if(i===3 && !$('shop').hidden)renderShop();
  $('message').textContent='';
 });
 function showMode(){
@@ -212,7 +213,28 @@ $('roll').onclick=()=>{
  renderStats();
  $('message').textContent='';
 };
+const debugDefaults={chance:10,skipCleared:false,range:1};
+function validDebug(d){
+ return Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
+  typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
+}
+function showDebug(){
+ $('chance').value=game.debug.chance;
+ $('skip-cleared').checked=game.debug.skipCleared;
+ $('move-range').value=game.debug.range;
+}
+for(const [id,key] of [['chance','chance'],['move-range','range']]){
+ const input=$(id);
+ input.oninput=()=>{
+  if(!input.validity.valid)return;
+  game.debug[key]=input.valueAsNumber;
+  if(key==='range')worldMap.refreshRange();
+ };
+ input.onblur=showDebug;
+}
+$('skip-cleared').onchange=e=>game.debug.skipCleared=e.target.checked;
 function valid(g){
+ if(g?.debug!==undefined&&!validDebug(g.debug))return false;
  if(g?.difficulty!==undefined&&!Object.keys(difficultyRates).includes(g.difficulty))return false;
  if(g?.hardcore!==undefined&&typeof g.hardcore!=='boolean')return false;
  if(!validCombat(g))return false;
@@ -280,10 +302,12 @@ $('file').onchange=async e=>{
   const [next]=records;
   if(records.length===1 && next?.version!==undefined){
    if(!archetypes.has(next.role))throw Error('Import the missing archetype first.');
+   const retrain=oldSkills(next.skills);
+   if(retrain)next.skills=[];
    if(!valid(next))throw Error('Invalid Mini DnD save.');
    game=next;
    render();
-   $('message').textContent='Game loaded.';
+   $('message').textContent=retrain?'Game loaded. Your previous skill points are available in the new tree.':'Game loaded.';
    return;
   }
 
@@ -340,11 +364,13 @@ function renderXP(){
 }
 
 function render(){
+ game.debug??={...debugDefaults};
+ showDebug();
  game.difficulty??='normal';
  game.hardcore??=false;
  while(game.items.length<12)game.items.push(null);
  game.pendingLoot??=[];
- game.skills??=[0,0];
+ game.skills??=[];
  game.quick??=Array(4).fill(null);
  game.effects??={};
  game.learned??=[];
@@ -357,6 +383,7 @@ function render(){
  $('player').value=game.name;
  $('role').value=game.role;
  renderStats();
+ renderSkills();
  renderPack();
 }
 bindCombat();

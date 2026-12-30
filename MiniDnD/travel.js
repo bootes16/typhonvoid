@@ -1,7 +1,10 @@
 'use strict';
 const travel=(()=>{
- // Chance per deliberate visit to an ordinary land hex, from 0 to 1.
- const encounterChance=1; // 100% for testing
+ const hexKey=world=>world.seed+'-'+world.selected;
+ function clearHex(world){
+  world.cleared??={};
+  world.cleared[hexKey(world)]=true;
+ }
  const terrain={
   Plains:['the rolling grasslands','the wide fields of wild rye','the low, grassy hills','the meadows along the old drove road'],
   Mountain:['the jagged peaks','the high passes','the steep slopes of loose shale','the granite ridges'],
@@ -56,7 +59,8 @@ const travel=(()=>{
   let visit=world.visit;
   if(revisit||!visit||visit.type!==type||!inRange(visit.place,places)||
      !inRange(visit.weather,weather)||!inRange(visit.text,templates)){
-   visit=world.visit={type,encounter:Math.random()<encounterChance,
+   const skip=game.debug.skipCleared&&world.cleared?.[hexKey(world)];
+   visit=world.visit={type,encounter:!skip&&Math.random()*100<game.debug.chance,
     weather:roll(weather),place:roll(places),text:roll(templates)};
   }
   panel.hidden=!visit.encounter;
@@ -78,5 +82,5 @@ const travel=(()=>{
   }
 
  }
- return {show};
+ return {show,clearHex};
 })();

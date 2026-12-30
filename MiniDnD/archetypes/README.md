@@ -24,6 +24,9 @@ For potions and scrolls use the matching name and type from trade.js. Leave equi
 
 The optional branches array has two branches, each with a name and four
 nodes. Each node has a name, an effect from skillLabels in skills.js and
-an integer bonus from 1 to 20. Costs are 1, 1, 2 and 2 points in order.
-Custom archetypes without branches get general training. Saves record
-ranks by position, so reordering nodes changes the skills at those ranks.
+an integer bonus from 1 to 20. Each rank costs one point.
+The starting skill boosts the primary stat. Its first rank opens both specialisations.
+Choose one side for the first two nodes, then either side for the last two.
+Rank II increases the listed bonus by one. Custom archetypes without branches
+get general training. Saves use branch and node positions, so reordering nodes
+changes the skills at those positions.

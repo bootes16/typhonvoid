@@ -173,6 +173,7 @@ function takeTurn(action,slot){
    return;
   }
   if(f.status==='victory'){
+   if(!visit.site)travel.clearHex(game.world);
    const reward=m.xp*visit.count*bronzePerXP;
    game.bronze+=reward;
    messages.push('+'+gold(reward)+' gold.');
@@ -188,6 +189,29 @@ function takeTurn(action,slot){
  renderStats();
  renderPack();
 }
+function renderFieldSlots(fighting,canAct){
+ const panel=$('combat-items');
+ panel.replaceChildren();
+ game.quick.forEach((name,i)=>{
+  const button=document.createElement('button');
+  const magic=quickMagic(name);
+  const item=goods.find(g=>isMagic(g)&&g.name===name);
+  const quantity=game.learned.includes(name)?'': ' ×'+available(name);
+  button.textContent=(i+1)+'. '+(item?name+quantity:'Empty');
+  if(item){
+   const note=document.createElement('small');
+   note.textContent=item.spell&&!fighting?'Combat only':magicText(item);
+   button.append(note);
+  }
+  button.disabled=!magic||(fighting?!canAct:!!item.spell||!!(item.heal&&!game.stats));
+  button.onclick=()=>{
+   if(button.disabled)return;
+   if(fighting)takeTurn('quick',i);
+   else $('field-message').textContent=useMagic(magic.item,magic.index)||'';
+  };
+  panel.append(button);
+ });
+}
 function renderCombat(){
  showMode();
  const h=hero(),locked=inBattle();
@@ -196,10 +220,19 @@ function renderCombat(){
  $('roll').disabled=$('role').disabled=$('seed').disabled=locked;
  $('map-lock').hidden=!locked;
  $('rest').disabled=!h||!game.wounds||locked;
- $('combat-items').hidden=true;
- if($('encounter').hidden)return;
+ $('field-actions').hidden=!$('shop').hidden;
+ if($('field-actions').hidden)return;
  const v=game.world.visit;
- if(!v?.encounter)return;
+ const encounter=!!v?.encounter&&!$('encounter').hidden;
+ const fighting=encounter&&(!v.fight||locked);
+ const canAct=fighting&&!!h?.hp;
+ $('attack').disabled=$('flee').disabled=!canAct;
+ $('hero-stats').textContent='You · '+vitals+(h?' · 1d'+h.die+(h.damage>=0?'+':'')+h.damage+' damage':'');
+ $('field-message').textContent='';
+ renderFieldSlots(fighting,canAct);
+ $('battle-log').hidden=!encounter;
+ $('continue-room').hidden=true;
+ if(!encounter)return;
  const m=monsters.find(x=>x.name===v.monster);
  const f=v.fight;
  $('room').hidden=!v.site;
@@ -209,13 +242,10 @@ function renderCombat(){
  const name=m.name==='Rat pack'?'Rat':m.name==='Crows'?'Crow':m.name;
  $('enemy').textContent=left+' × '+name;
  $('enemy-stats').textContent=left?'Target HP '+(f?.hp??m.hp)+' / '+m.hp+' · AC '+m.ac+' · '+m.damage+' damage · '+m.xp+' XP each':'Group defeated';
- $('hero-stats').textContent='You · '+vitals+(h?' · 1d'+h.die+(h.damage>=0?'+':'')+h.damage+' damage':'');
- $('combat-buttons').hidden=!h?.hp||!!(f&&!locked);
- $('use-slot').disabled=!game.quick.some(quickMagic);
  const result={victory:'Victory',defeat:'Defeat',escaped:'Escaped'};
  $('battle-log').textContent=f?(result[f.status]||'Round '+f.round)+' · '+f.log:
   !h?'Roll stats on the Character tab to begin.':!h.hp?'Return to the City and rest.':
-  $('use-slot').disabled?'Your turn. Prepare a quick slot in Inventory before attacking.':'Your turn. Attack, use a prepared item or flee.';
+  'Your turn. Attack, use a prepared item or flee.';
 }
 function bindCombat(){
  $('continue-room').onclick=()=>{
@@ -223,19 +253,6 @@ function bindCombat(){
  };
  $('attack').onclick=()=>takeTurn('attack');
  $('flee').onclick=()=>takeTurn('flee');
- $('use-slot').onclick=()=>{
-  const panel=$('combat-items');
-  panel.hidden=!panel.hidden;
-  panel.replaceChildren();
-  game.quick.forEach((name,i)=>{
-   const b=document.createElement('button');
-   const magic=quickMagic(name);
-   b.disabled=!magic;
-   b.textContent=(i+1)+'. '+(name||'Empty')+(magic?' · '+magicText(magic.item):'');
-   b.onclick=()=>takeTurn('quick',i);
-   panel.append(b);
-  });
- };
  $('rest').onclick=()=>{
   if($('shop').hidden||inBattle())return;
   game.wounds=0;

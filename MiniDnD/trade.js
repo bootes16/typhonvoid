@@ -326,4 +326,5 @@ function useMagic(g,index){
  $('pack-message').textContent=message;
  renderStats();
  renderPack();
+ return message;
 }

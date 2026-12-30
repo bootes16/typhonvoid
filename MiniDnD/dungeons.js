@@ -50,7 +50,7 @@ const dungeons=(()=>{
   return Object.entries(data).every(([k,p])=>{
    if(!/^\d{1,10}-\d{1,2}$/.test(k)||!Number.isInteger(p?.room)||p.room<0||p.room>3)return false;
    const [seed,id]=k.split('-').map(Number);
-   if(seed>4294967295||id>=70)return false;
+   if(seed>4294967295||id>=worldMap.count)return false;
    const site=worldMap.siteAt(seed,id);
    if(!rooms[site])return false;
    return p.remaining===undefined||(p.room<3&&Number.isInteger(p.remaining)&&p.remaining>=1&&
