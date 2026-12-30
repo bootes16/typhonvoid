@@ -105,8 +105,13 @@ function generate(role){
 }
 // ===== END STAT GENERATION =====
 
+function statDisplay(key){
+ if(!game.stats)return '–';
+ const base=game.stats[key],bonus=effectiveStat(key)-base;
+ return base+(bonus?' <small class="boost">(+'+bonus+')</small>':'');
+}
 function renderStats(){
- $('stats').innerHTML=keys.map(k=>`<div class="stat">${icon(k)}<b>${k}</b><strong>${game.stats?effectiveStat(k):'–'}</strong><span>${names[k]}</span></div>`).join('');
+ $('stats').innerHTML=keys.map(k=>`<div class="stat">${icon(k)}<b>${k}</b><strong>${statDisplay(k)}</strong><span>${names[k]}</span></div>`).join('');
  $('total').textContent=game.stats?'Total '+keys.reduce((s,k)=>s+effectiveStat(k),0):'3d6 per stat';
  $('buffs').textContent=Object.entries(game.effects).map(([k,v])=>'+'+v+' '+k+' '+(inBattle()?'this encounter':'next encounter')).join(' · ');
  $('hint').textContent='Human '+game.role+' • '+archetypes.get(game.role).priorities.map(k=>names[k]).join(' and ');
@@ -131,6 +136,7 @@ function renderPack(){
   select.disabled=inBattle();
   select.value=game.equipped[key]??'';
  }
+ characterCache.save();
 }
 for(const [key,[title]] of Object.entries(slots)){
  const label=document.createElement('label'),select=document.createElement('select');
@@ -186,7 +192,10 @@ for(const mode of Object.keys(difficultyRates)){
  $(mode).onchange=()=>{if($(mode).checked)changeMode(mode,game.hardcore);};
 }
 $('hardcore').onchange=()=>changeMode(game.difficulty,$('hardcore').checked);
-$('player').oninput=e=>game.name=e.target.value;
+$('player').oninput=e=>{
+ game.name=e.target.value;
+ characterCache.save();
+};
 $('role').onchange=e=>{
  if(game.hardcore){
   if(confirmReset('Changing archetype and clearing base rolls'))resetRun('New archetype. Roll your stats.',{role:e.target.value,stats:null});
@@ -198,6 +207,7 @@ $('role').onchange=e=>{
   return;
  }
  game.wounds=0;
+ game.manaSpent=0;
  game.role=e.target.value;
  game.stats=null;
  Object.assign(game,startingPack(game.role));
@@ -211,14 +221,16 @@ $('roll').onclick=()=>{
  }
  game.stats=generate(game.role);
  renderStats();
+ characterCache.save();
  $('message').textContent='';
 };
-const debugDefaults={chance:10,skipCleared:false,range:1};
+const debugDefaults={fleeAttacks:true,chance:10,skipCleared:false,range:1};
 function validDebug(d){
- return Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
+ return (d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
   typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
 }
 function showDebug(){
+ $('flee-attacks').checked=game.debug.fleeAttacks;
  $('chance').value=game.debug.chance;
  $('skip-cleared').checked=game.debug.skipCleared;
  $('move-range').value=game.debug.range;
@@ -232,6 +244,7 @@ for(const [id,key] of [['chance','chance'],['move-range','range']]){
  };
  input.onblur=showDebug;
 }
+$('flee-attacks').onchange=e=>game.debug.fleeAttacks=e.target.checked;
 $('skip-cleared').onchange=e=>game.debug.skipCleared=e.target.checked;
 function valid(g){
  if(g?.debug!==undefined&&!validDebug(g.debug))return false;
@@ -364,7 +377,8 @@ function renderXP(){
 }
 
 function render(){
- game.debug??={...debugDefaults};
+ game.debug={...debugDefaults,...game.debug};
+ game.manaSpent??=0;
  showDebug();
  game.difficulty??='normal';
  game.hardcore??=false;
@@ -386,5 +400,72 @@ function render(){
  renderSkills();
  renderPack();
 }
+// Keep browser persistence separate from full game exports. Level is derived
+// from XP, and equipment and quick slots refer to the saved inventory.
+const characterCache=(()=>{
+ const key='miniDnDCharacter';
+ const toggle=$('remember'),status=$('storage-status');
+ const fields=['version','name','role','stats','xp','skills','items','equipped',
+  'quick','learned','pendingLoot','bronze'];
+ const snapshot=source=>Object.fromEntries(fields.map(k=>[k,source[k]]));
+ function cookie(){
+  try{
+   return document.cookie.split(/;\s*/).find(s=>s.startsWith(key+'='))?.slice(key.length+1);
+  }catch{return undefined;}
+ }
+ function clearCookie(){
+  try{document.cookie=key+'=; Max-Age=0; SameSite=Strict';}catch{}
+ }
+ function clearFallback(){
+  try{localStorage.removeItem(key);}catch{}
+ }
+ function save(){
+  if(!toggle.checked)return;
+  const json=JSON.stringify({enabled:true,...snapshot(game)});
+  const encoded=encodeURIComponent(json);
+  if(encoded.length<4000){
+   try{
+    document.cookie=key+'='+encoded+'; Max-Age=31536000; SameSite=Strict';
+    if(cookie()===encoded){
+     clearFallback();
+     status.textContent='Saved in a browser cookie.';
+     return;
+    }
+   }catch{}
+  }
+  // Local HTML pages often block cookies. Large inventories may also
+  // exceed the per-cookie limit.
+  try{
+   localStorage.setItem(key,json);
+   clearCookie();
+   status.textContent='Saved in local storage because the cookie was unavailable or too large.';
+  }catch{
+   status.textContent='Browser storage unavailable. Export your character to keep it.';
+  }
+ }
+ function restore(){
+  toggle.checked=false;
+  try{
+   const encoded=cookie();
+   const json=encoded?decodeURIComponent(encoded):localStorage.getItem(key);
+   if(!json)return;
+   const stored=JSON.parse(json);
+   const candidate=snapshot(stored);
+   if(stored.enabled!==true||!valid(candidate))throw Error();
+   game=candidate;
+   toggle.checked=true;
+  }catch{
+   status.textContent='Could not restore a saved character from this browser.';
+  }
+ }
+ toggle.onchange=()=>{
+  if(toggle.checked)return save();
+  clearCookie();
+  clearFallback();
+  status.textContent='Browser saving is off.';
+ };
+ return {save,restore};
+})();
+characterCache.restore();
 bindCombat();
 render();

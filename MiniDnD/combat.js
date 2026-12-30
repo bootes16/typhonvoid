@@ -45,13 +45,29 @@ function hero(){
  }
  const weapon=equipment('right')||equipment('left');
  const die=weapon?(relicFor(weapon)?.die||weaponDice.get(weapon.name)||6):3;
- const primary=mod(archetypes.get(game.role).priorities[0]);
+ const primaryKey=archetypes.get(game.role).priorities[0];
+ const primary=mod(primaryKey);
  const damage=primary+gearBonus('damage')+skillBonus('damage')+
   (equipment('left')&&equipment('right')?1+skillBonus('dual'):0);
- return {max,hp:Math.max(0,max-game.wounds),ac,die,damage,attack:2+primary+skillBonus('attack')};
+ const maxMana=effectiveStat('INT')+level-1;
+ const attack=2+primary+skillBonus('attack');
+ // Compare against the rolled character at this level, before equipment and skills.
+ const baseMod=k=>Math.floor((game.stats[k]-10)/2);
+ const boosts={
+  hp:max-(10+game.stats.CON+3*(level-1)),
+  mana:maxMana-(game.stats.INT+level-1),
+  ac:ac-(10+baseMod('DEX')),
+  attack:attack-(2+baseMod(primaryKey)),
+  damage:damage-baseMod(primaryKey)
+ };
+ return {maxMana,mana:Math.max(0,maxMana-game.manaSpent),max,hp:Math.max(0,max-game.wounds),ac,die,damage,attack,boosts};
+}
+function openingBonus(f,m){
+ return f.hp===m.hp?skillBonus('opening'):0;
 }
 const inBattle=()=>game.world?.visit?.fight?.status==='active';
 function validCombat(g){
+ if(g?.manaSpent!==undefined&&(!Number.isSafeInteger(g.manaSpent)||g.manaSpent<0))return false;
  if(!dungeons.valid(g?.world))return false;
  if(g?.wounds!==undefined&&(!Number.isSafeInteger(g.wounds)||g.wounds<0))return false;
  const visit=g?.world?.visit;
@@ -88,10 +104,12 @@ function rollDamage(formula){
  for(let i=0;i<Number(dice[1]);i++)total+=dieRoll(Number(dice[2]));
  return total;
 }
+const manaCost=item=>Math.ceil(item.dc/4);
 function quickMagic(name){
  const item=goods.find(g=>isMagic(g)&&g.name===name);
  if(!item)return null;
  const index=game.learned.includes(name)?null:game.items.findIndex(it=>definition(it)===item);
+ if(index===null&&(!hero()||hero().mana<manaCost(item)))return null;
  if(index===-1||(item.heal&&!game.wounds))return null;
  if(item.stat&&(game.effects[item.stat]||0)>=item.bonus)return null;
  return {item,index};
@@ -126,8 +144,8 @@ function takeTurn(action,slot){
  if(f.status!=='active')return;
  const messages=[];
  if(action==='flee'){
-  f.status='escaped';
-  messages.push('You escaped without taking another hit.');
+  if(!game.debug.fleeAttacks)f.status='escaped';
+  messages.push(game.debug.fleeAttacks?'You try to escape.':'You escaped safely.');
  }else if(action==='quick'){
   const magic=quickMagic(game.quick[slot]);
   if(!magic)return;
@@ -143,10 +161,11 @@ function takeTurn(action,slot){
    messages.push(item.name+' grants '+magicText(item)+'.');
   }
   if(index!==null)removeOne(index);
+  else game.manaSpent+=manaCost(item);
  }else if(action==='attack'){
   const h=hero(),roll=dieRoll(20);
   if(hits(roll,h.attack,m.ac,'player')){
-   const damage=Math.max(1,dieRoll(h.die)+h.damage+(f.hp===m.hp?skillBonus('opening'):0));
+   const damage=Math.max(1,dieRoll(h.die)+h.damage+openingBonus(f,m));
    messages.push('You rolled '+roll+' and hit for '+damage+'.');
    hurtEnemies(f,m,damage,messages);
   }else messages.push('You rolled '+roll+' and missed.');
@@ -165,6 +184,7 @@ function takeTurn(action,slot){
   game.wounds+=Math.min(h.hp,damage);
   messages.push(landed?landed+' enemy hit'+(landed===1?'':'s')+' for '+damage+' damage.':'All enemy attacks missed.');
   if(!hero().hp)f.status='defeat';
+  else if(action==='flee')f.status='escaped';
  }
  if(f.status!=='active'){
   game.effects={};
@@ -179,11 +199,12 @@ function takeTurn(action,slot){
    messages.push('+'+gold(reward)+' gold.');
   }
   if(visit.site)messages.push(dungeons.finish(game.world,visit,f));
-  else if(f.status==='victory')messages.push('Choose another hex on the map.');
+  else if(f.status==='victory')messages.push('Choose your next hex.');
   if(!hero().hp)messages.push('Return to the City and rest to recover.');
  }
  f.log=messages.join(' ');
  visit.fight=f;
+ worldMap.refreshRange();
  resetTools();
  renderXP();
  renderStats();
@@ -200,7 +221,8 @@ function renderFieldSlots(fighting,canAct){
   button.textContent=(i+1)+'. '+(item?name+quantity:'Empty');
   if(item){
    const note=document.createElement('small');
-   note.textContent=item.spell&&!fighting?'Combat only':magicText(item);
+   const cost=game.learned.includes(name)?' · '+manaCost(item)+' mana':'';
+   note.textContent=item.spell&&!fighting?'Combat only':magicText(item)+cost;
    button.append(note);
   }
   button.disabled=!magic||(fighting?!canAct:!!item.spell||!!(item.heal&&!game.stats));
@@ -212,28 +234,47 @@ function renderFieldSlots(fighting,canAct){
   panel.append(button);
  });
 }
+function boosted(value,bonus){
+ return bonus?`<span class="boost" title="+${bonus} included">${value}</span>`:value;
+}
+function resourceBar(id,value,max,bonus){
+ const bar=$(id+'-bar');
+ bar.max=max||1;
+ bar.value=value||0;
+ $(id+'-text').innerHTML=max?boosted(value+' / '+max,bonus):'–';
+}
 function renderCombat(){
  showMode();
  const h=hero(),locked=inBattle();
- const vitals=h?'HP '+h.hp+' / '+h.max+'   ·   AC '+h.ac:'HP –   ·   AC –';
- $('vitals').textContent=vitals;
+ const v=game.world.visit;
+ const target=v?.encounter?monsters.find(m=>m.name===v.monster):null;
+ const opening=target&&(!v.fight||locked)?openingBonus(v.fight||target,target):0;
+ const signed=n=>n>=0?'+'+n:String(n);
+ const ac=h?'AC '+boosted(h.ac,h.boosts.ac):'AC –';
+ const attack=h?'Hit '+boosted(signed(h.attack),h.boosts.attack):'Hit –';
+ const damage=h?'Damage '+boosted('1d'+h.die+signed(h.damage+opening),h.boosts.damage+opening):'Damage –';
+ $('vitals').innerHTML=h?'HP '+boosted(h.hp+' / '+h.max,h.boosts.hp)+' · Mana '+boosted(h.mana+' / '+h.maxMana,h.boosts.mana)+
+  '<br>'+ac+' · '+attack+' · '+damage:'HP – · Mana – · AC –';
+ resourceBar('hp',h?.hp,h?.max,h?.boosts.hp);
+ resourceBar('mana',h?.mana,h?.maxMana,h?.boosts.mana);
  $('roll').disabled=$('role').disabled=$('seed').disabled=locked;
  $('map-lock').hidden=!locked;
- $('rest').disabled=!h||!game.wounds||locked;
+ $('rest').disabled=!h||(!game.wounds&&!game.manaSpent)||locked;
  $('field-actions').hidden=!$('shop').hidden;
  if($('field-actions').hidden)return;
- const v=game.world.visit;
  const encounter=!!v?.encounter&&!$('encounter').hidden;
  const fighting=encounter&&(!v.fight||locked);
  const canAct=fighting&&!!h?.hp;
  $('attack').disabled=$('flee').disabled=!canAct;
- $('hero-stats').textContent='You · '+vitals+(h?' · 1d'+h.die+(h.damage>=0?'+':'')+h.damage+' damage':'');
+ $('hero-stats').innerHTML=ac+' · '+attack+' · '+damage;
+ $('combat-attributes').innerHTML=keys.map(k=>`<span>${k} ${statDisplay(k)}</span>`).join('');
  $('field-message').textContent='';
  renderFieldSlots(fighting,canAct);
  $('battle-log').hidden=!encounter;
  $('continue-room').hidden=true;
  if(!encounter)return;
- const m=monsters.find(x=>x.name===v.monster);
+ const m=target;
+ $('monster-art').setAttribute('d',monsterArt[m.name]);
  const f=v.fight;
  $('room').hidden=!v.site;
  $('room').textContent=v.site?'Encounter '+(v.room+1)+' of 3':'';
@@ -256,7 +297,8 @@ function bindCombat(){
  $('rest').onclick=()=>{
   if($('shop').hidden||inBattle())return;
   game.wounds=0;
+  game.manaSpent=0;
   renderCombat();
-  $('receipt').textContent='Rested. HP fully restored.';
+  $('receipt').textContent='Rested. HP and mana fully restored.';
  };
 }

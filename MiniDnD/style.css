@@ -140,7 +140,6 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #map-lock{display:block;margin-top:8px}
 @media(max-width:380px){.shop-tools button{padding:5px 7px}}
 
-.hex.cleared{filter:grayscale(1);opacity:.55;cursor:default}
 #room{font:600 13px system-ui;color:#695d47;margin-bottom:6px}
 #continue-room{margin-top:10px;min-height:40px}
 
@@ -176,3 +175,46 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 .hex[data-reachable=false]{cursor:default}
 .hex[data-reachable=true] polygon{stroke:#406744;stroke-width:2.4;transform:scale(.94)}
 .hex[data-reachable=true]:focus-visible polygon{stroke:#8b3214;stroke-width:4}
+
+/* Local travel and visited terrain */
+#local-travel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#local-map{width:44%;max-width:156px;flex:none;touch-action:manipulation}
+#local-travel h2{margin:0 0 5px}
+.travel-key{font:12px/1.4 Arial,sans-serif;color:#594b33;margin:7px 0}
+#crossings{display:flex;flex-wrap:wrap;gap:4px}
+#crossings button{font-size:12px;padding:6px;white-space:normal}
+/* Paint visited SVG shapes directly, keeping movement outlines at full contrast. */
+.hex.Forest[data-visited="true"] polygon{fill:#ced8cb}
+.hex.Swamp[data-visited="true"] polygon{fill:#d8d9c6}
+.hex.Plains[data-visited="true"] polygon{fill:#e3e4d1}
+.hex.Mountain[data-visited="true"] polygon{fill:#dedbd6}
+.hex.Desert[data-visited="true"] polygon{fill:#eee0ca}
+.hex[data-visited="true"] .glyph{stroke:#646960}
+.hex[data-visited="true"] circle{fill:#edeae1;stroke:#898579}
+.hex[data-visited="true"] :is(.City,.Cave,.Ruins){fill:#aaa397;stroke:#534f49}
+.hex.cleared[data-visited="true"] polygon{fill:#bdbdbd}
+.hex.cleared[data-visited="true"] :is(circle,.glyph){fill:#ddd;stroke:#777}
+
+#battle-panel{padding:10px;border:1px solid #c6b28b;border-radius:5px;background:#fff9ecbf}
+#encounter{display:grid;grid-template-columns:26% 1fr;align-items:center;gap:10px;border-bottom:1px solid #c6b28b;padding-bottom:6px;margin-bottom:7px}
+#encounter svg{width:100%;fill:none;stroke:#573823;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#enemy{font-size:20px}
+#enemy-stats{font-size:13px;margin-top:3px}
+#hero-stats{border:0;padding:0;margin:0;font-size:14px}
+.resource{display:grid;grid-template-columns:40px 1fr 60px;align-items:center;gap:6px;margin-top:6px;font:600 13px Arial;color:#30342e}
+.resource b{text-align:right;font-variant-numeric:tabular-nums}
+#hp-bar{--bar:#ad4535}
+#mana-bar{--bar:#34669c}
+.resource progress{appearance:none;width:100%;height:11px;border:none;border-radius:4px;overflow:hidden;background:#dcd2bb;accent-color:var(--bar)}
+.resource progress::-webkit-progress-bar{background:#dcd2bb}
+.resource progress::-webkit-progress-value{background:var(--bar)}
+.resource progress::-moz-progress-bar{background:var(--bar)}
+
+.formulas{list-style:none;margin:0;padding:0;font:13px/1.4 Arial,sans-serif}
+.formulas li{padding:5px 0;border-bottom:1px solid #d6c9ae}
+.boost{color:#006c42;background:#d6ead4;border-radius:3px;font-weight:700;padding:0 2px}
+.stat strong .boost,#combat-attributes .boost{font:700 12px Arial;white-space:nowrap}
+#combat-attributes{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;font:12px Arial;margin:6px 0}
+#combat-attributes>span{white-space:nowrap}
+#vitals{line-height:1.6}
+@media(max-width:370px){#combat-attributes{display:grid;grid-template-columns:1fr 1fr}.stat strong{font-size:23px}}

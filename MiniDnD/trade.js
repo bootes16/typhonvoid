@@ -271,6 +271,7 @@ function renderItems(){
  choice.value=selected||'';
  choice.onchange=()=>{
   game.quick[quickIndex]=choice.value||null;
+  characterCache.save();
   $('pack-message').textContent='';
   renderItems();
  };
@@ -306,6 +307,10 @@ function restoreHealth(item){
 function useMagic(g,index){
  if(inBattle()||g.spell)return;
  if(index===null&&!game.learned.includes(g.name))return;
+ if(index===null&&(!hero()||hero().mana<manaCost(g))){
+  $('pack-message').textContent='Not enough mana. Rest in the City.';
+  return;
+ }
  let message;
  if(g.heal){
   const amount=restoreHealth(g);
@@ -322,6 +327,7 @@ function useMagic(g,index){
   message=g.name+' · '+magicText(g)+' for the next encounter.';
  }
  if(index!==null)removeOne(index);
+ else game.manaSpent+=manaCost(g);
  resetTools();
  $('pack-message').textContent=message;
  renderStats();

@@ -15,7 +15,7 @@ const worldMap=(()=>{
   Ruins:'M2 21h20M4 18V8h5v10m6 0v-7l5-2v9M2 5h10l-2-3H3Z'
  };
  const byId=id=>document.getElementById(id);
- const board=byId('world'),seed=byId('seed');
+ const board=byId('world'),local=byId('local-map'),seed=byId('seed');
  const glyph=name=>`<path class="glyph ${name}" d="${glyphs[name]}"/>`;
  byId('legend').innerHTML=Object.keys(glyphs).map(name=>
   `<span><svg viewBox="0 0 24 24" aria-hidden="true">${glyph(name)}</svg>${name}</span>`).join('');
@@ -98,36 +98,86 @@ const worldMap=(()=>{
   const dr=ar-br;
   return Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr));
  }
- function canMove(id){
-  return id!==current.selected&&explorable(cells[id])&&!inBattle()&&
-   (game.debug.range===0||hexDistance(current.selected,id)<=game.debug.range);
+ // Look straight across adjacent water in each of the six axial directions.
+ // Water costs nothing, but each land hex uses one step of the movement range.
+ function crossings(from,range){
+  const targets=new Set();
+  const row=Math.floor(from/columns),q=from%columns-Math.floor(row/2);
+  for(const [dq,dr] of [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]]){
+   let steps=range;
+   for(let n=1;steps>0;n++){
+    const r=row+n*dr,col=q+n*dq+Math.floor(r/2);
+    if(r<0||r>=rows||col<0||col>=columns)break;
+    const id=r*columns+col;
+    if(cells[id].type==='Water')continue;
+    if(n===1)break;
+    targets.add(id);
+    steps--;
+   }
+  }
+  return targets;
  }
- function refreshRange(){
-  for(const tile of board.children){
-   const id=Number(tile.dataset.id);
+ const closed=c=>dungeons.isSite(c.site)&&dungeons.cleared(current,c.id);
+ const visitKey=id=>current.seed+'-'+id;
+ const visited=id=>current.visited?.[visitKey(id)]===true;
+ let acrossWater=new Set();
+ function canMove(id,localOnly=false){
+  if(!cells[id]||id===current.selected||cells[id].type==='Water'||inBattle())return false;
+  const distance=hexDistance(current.selected,id);
+  if(localOnly)return distance===1||acrossWater.has(id);
+  return visited(id)||!game.debug.range||distance<=game.debug.range||acrossWater.has(id);
+ }
+ function hex(c,x,y){
+  return `<g class="hex ${c.type}" data-id="${c.id}" transform="translate(${x} ${y})">
+   <polygon points="0,-28.87 25,-14.43 25,14.43 0,28.87 -25,14.43 -25,-14.43"/>
+   ${c.site?'<circle r="18"/>':''}
+   <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
+  </g>`;
+ }
+ function markCleared(id){
+  current.visited[visitKey(id)]=true;
+ }
+ function updateTiles(svg){
+  for(const tile of svg.children){
+   const id=Number(tile.dataset.id),c=cells[id];
    const selected=id===current.selected;
-   const reachable=canMove(id);
+   const reachable=canMove(id,svg===local);
+   tile.setAttribute('role',c.type==='Water'?'img':'button');
+   tile.setAttribute('data-visited',String(visited(id)));
    tile.setAttribute('data-reachable',String(reachable));
-   if(explorable(cells[id])||selected)tile.setAttribute('aria-pressed',String(selected));
+   tile.setAttribute('aria-label',describe(c)+(closed(c)?' · Cleared':'')+
+    (selected?' · Current location':visited(id)?' · Visited':''));
+   if(closed(c))tile.classList.add('cleared');
+   if(c.type!=='Water')tile.setAttribute('aria-pressed',String(selected));
    if(reachable)tile.setAttribute('tabindex','0');
    else tile.removeAttribute('tabindex');
    tile.setAttribute('aria-disabled',String(!reachable));
   }
  }
- const closed=c=>dungeons.isSite(c.site)&&dungeons.cleared(current,c.id);
- const explorable=c=>c && c.type!=='Water'&&!closed(c);
- function markCleared(id){
-  const tile=board.children[id];
-  tile.classList.add('cleared');
-  tile.removeAttribute('tabindex');
-  tile.removeAttribute('aria-pressed');
-  tile.setAttribute('role','img');
-  tile.setAttribute('aria-label',describe(cells[id])+' · Cleared');
+ function refreshRange(){
+  const here=cells[current.selected];
+  acrossWater=crossings(here.id,game.debug.range||1);
+  local.innerHTML=cells.filter(c=>hexDistance(here.id,c.id)<=1)
+   .map(c=>hex(c,c.x-here.x,c.y-here.y)).join('');
+  updateTiles(board);
+  updateTiles(local);
+  byId('travel-hint').textContent=inBattle()?'Travel locked during combat.':'Visited hexes have muted colours.';
+  const links=byId('crossings');
+  links.replaceChildren();
+  for(const id of crossings(here.id,1)){
+   if(!canMove(id,true))continue;
+   const c=cells[id],button=document.createElement('button');
+   const direction=(c.y<here.y?'N':c.y>here.y?'S':'')+(c.x<here.x?'W':'E');
+   button.textContent='Cross '+direction+' · '+(c.site||c.type);
+   button.onclick=()=>select(id,true,true);
+   links.append(button);
+  }
  }
- function select(id,revisit=true){
-  if(revisit&&!canMove(id))return;
+ function select(id,revisit=true,localOnly=false){
+  if(revisit&&!canMove(id,localOnly))return;
   current.selected=id;
-  refreshRange();
+  current.visited??={};
+  current.visited[visitKey(id)]=true;
   const {site,type}=cells[id];
   const title=site==='Ruins'?'Ruin':site||type;
   byId('action-tab').textContent=title;
@@ -154,28 +204,31 @@ const worldMap=(()=>{
    travel.show(current,type,revisit);
   }
   renderCombat();
+  refreshRange();
  }
  function draw(){
   cells=generate(current.seed);
-  board.innerHTML=cells.map(c=>`<g class="hex ${c.type}" data-id="${c.id}" transform="translate(${c.x} ${c.y})"
-    ${explorable(c)?'role="button" tabindex="0"':'role="img"'} aria-label="${describe(c)}">
-    <polygon points="0,-28.87 25,-14.43 25,14.43 0,28.87 -25,14.43 -25,-14.43"/>
-    ${c.site?'<circle r="18"/>':''}
-    <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
-   </g>`).join('');
-  cells.filter(closed).forEach(c=>markCleared(c.id));
+  board.innerHTML=cells.map(c=>hex(c,c.x,c.y)).join('');
+  current.visited??={};
+  // Older saves already contain evidence of visits to some locations.
+  for(const c of cells){
+   const key=visitKey(c.id);
+   if(c.site==='City'||current.dungeons?.[key]||current.cleared?.[key])current.visited[key]=true;
+  }
   select(cells[current.selected]&&cells[current.selected].type!=='Water'?current.selected:cells.find(c=>c.site==='City').id,false);
  }
- board.onclick=e=>{
-  const tile=e.target.closest('.hex');
-  if(tile)select(Number(tile.dataset.id));
- };
- board.onkeydown=e=>{
-  if(e.key==='Enter'||e.key===' '){
-   e.preventDefault();
-   select(Number(e.target.dataset.id));
-  }
- };
+ for(const svg of [board,local]){
+  svg.onclick=e=>{
+   const tile=e.target.closest('.hex');
+   if(tile)select(Number(tile.dataset.id),true,svg===local);
+  };
+  svg.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){
+    e.preventDefault();
+    select(Number(e.target.dataset.id),true,svg===local);
+   }
+  };
+ }
  seed.oninput=()=>{
   if(!seed.validity.valid || seed.valueAsNumber===current.seed)return;
   delete current.visit;
@@ -196,8 +249,8 @@ const worldMap=(()=>{
   initial:()=>({seed:42,selected:null}),
   valid:w=>Number.isInteger(w?.seed)&&w.seed>=0&&w.seed<=4294967295&&
    Number.isInteger(w.selected)&&w.selected>=0&&w.selected<count&&
-   (w.cleared===undefined||(w.cleared&&typeof w.cleared==='object'&&!Array.isArray(w.cleared)&&
-    Object.entries(w.cleared).every(([key,value])=>/^\d{1,10}-\d{1,2}$/.test(key)&&
+   [w.cleared,w.visited].every(data=>data===undefined||(data&&typeof data==='object'&&!Array.isArray(data)&&
+    Object.entries(data).every(([key,value])=>/^\d{1,10}-\d{1,2}$/.test(key)&&
      Number(key.split('-')[1])<count&&value===true))),
   show(world){
    current=world;
