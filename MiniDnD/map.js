@@ -78,9 +78,18 @@ const worldMap=(()=>{
  let current,cells;
  const describe=c=>[c.code,c.site,c.type].filter(Boolean).join(' · ');
  // All land is selectable directly, including islands.
- const explorable=c=>c && c.type!=='Water';
+ const closed=c=>dungeons.isSite(c.site)&&dungeons.cleared(current,c.id);
+ const explorable=c=>c && c.type!=='Water'&&!closed(c);
+ function markCleared(id){
+  const tile=board.children[id];
+  tile.classList.add('cleared');
+  tile.removeAttribute('tabindex');
+  tile.removeAttribute('aria-pressed');
+  tile.setAttribute('role','img');
+  tile.setAttribute('aria-label',describe(cells[id])+' · Cleared');
+ }
  function select(id,revisit=true){
-  if(!explorable(cells[id]))return;
+  if(!explorable(cells[id])||(revisit&&inBattle()))return;
   current.selected=id;
   for(const tile of board.children)if(explorable(cells[tile.dataset.id]))tile.setAttribute('aria-pressed',Number(tile.dataset.id)===id);
   const {site,type}=cells[id];
@@ -95,8 +104,16 @@ const worldMap=(()=>{
   byId('activity').hidden=site==='City';
   byId('shop').hidden=site!=='City';
   if(site==='City')showCity(current.seed);
-  if(site)delete current.visit;
-  byId('activity').textContent=site?'Dungeon exploration':travel.describe(current,type,revisit);
+  if(dungeons.isSite(site)){
+   dungeons.enter(current,cells[id],revisit);
+  }else if(site){
+   delete current.visit;
+   byId('encounter').hidden=true;
+   byId('activity').textContent='Dungeon exploration';
+  }else{
+   travel.show(current,type,revisit);
+  }
+  renderCombat();
  }
  function draw(){
   cells=generate(current.seed);
@@ -106,6 +123,7 @@ const worldMap=(()=>{
     ${c.site?'<circle r="18"/>':''}
     <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
    </g>`).join('');
+  cells.filter(closed).forEach(c=>markCleared(c.id));
   select(explorable(cells[current.selected])?current.selected:cells.find(c=>c.site==='City').id,false);
  }
  board.onclick=e=>{
@@ -120,12 +138,16 @@ const worldMap=(()=>{
  };
  seed.oninput=()=>{
   if(!seed.validity.valid || seed.valueAsNumber===current.seed)return;
+  delete current.visit;
   current.seed=seed.valueAsNumber;
   current.selected=null;
   draw();
  };
  seed.onblur=()=>{seed.value=current.seed;};
  return {
+  markCleared,
+  siteAt:(seed,id)=>generate(seed)[id]?.site,
+  nextRoom(){select(current.selected);},
   initial:()=>({seed:42,selected:null}),
   valid:w=>Number.isInteger(w?.seed)&&w.seed>=0&&w.seed<=4294967295&&
    Number.isInteger(w.selected)&&w.selected>=0&&w.selected<count,

@@ -1,6 +1,20 @@
 {
   "name": "Fighter",
   "priorities": ["STR", "CON"],
+  "branches": [
+    {"name": "Vanguard", "nodes": [
+      {"name": "Heavy blows", "effect": "damage", "bonus": 1},
+      {"name": "Sword drill", "effect": "attack", "bonus": 1},
+      {"name": "Might", "effect": "STR", "bonus": 2},
+      {"name": "Twin blades", "effect": "dual", "bonus": 3}
+    ]},
+    {"name": "Guardian", "nodes": [
+      {"name": "Endurance", "effect": "hp", "bonus": 4},
+      {"name": "Guard stance", "effect": "ac", "bonus": 1},
+      {"name": "Fortitude", "effect": "CON", "bonus": 2},
+      {"name": "Iron wall", "effect": "ac", "bonus": 2}
+    ]}
+  ],
   "inventory": [
     {"name": "Iron helm", "type": "helm", "equip": "head"},
     {"name": "Chain mail", "type": "body", "equip": "body"},

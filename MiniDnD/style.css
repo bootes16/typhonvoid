@@ -103,16 +103,62 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #pack button.slot{background:#fff8e6}
 #pack .slot[aria-pressed=true]{outline:2px solid #215646;outline-offset:-2px}
 #pack .slot small{font:11px Arial}
+#pack .slot .item-stats{font-weight:600;line-height:1.3;color:#215646;text-wrap:balance}
 #quick-tools,#item-tools{margin-top:9px}
 #quick-choice{flex:1;min-width:0;margin:0}
 #pack-message:not(:empty),#buffs:not(:empty),#spellbook:not(:empty),#item-info{display:block;font:13px/1.4 system-ui;margin:7px 0;color:#234337}
 #pack .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* Keep the parchment stripes translucent over the Rules artwork. */
-#rules table{background:url("icons/rules.svg") center bottom / 100% calc(100% - 33px) no-repeat}
+#rules table:first-of-type{background:url("icons/rules.svg") center bottom / 100% calc(100% - 33px) no-repeat}
 #rules tbody tr:nth-child(even){background:#99753619}
 
 /* Keep terrain art behind the activity text and clear of the market. */
 #action{position:relative;isolation:isolate;overflow:hidden}
 #landscape{position:absolute;bottom:0;left:0;width:100%;color:#514424;fill:currentColor;opacity:.15;pointer-events:none;z-index:-1}
 #landscape:not([hidden]) + #activity{min-height:132px;font:italic 17px/1.5 Georgia,serif;color:#423b2d;padding-bottom:40px}
+
+#encounter{min-height:132px;padding-top:8px}
+.combat-xp{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:6px 10px;margin-bottom:15px;color:#193e36;font:14px system-ui}
+#combat-next{text-align:right;color:#615135;font-size:12px}
+#xp-gauge{grid-column:1/-1;appearance:none;width:100%;height:9px;border:0;border-radius:5px;overflow:hidden;background:#d6c6a6;accent-color:#23654e}
+#xp-gauge::-webkit-progress-bar{background:#d6c6a6}
+#xp-gauge::-webkit-progress-value{background:#23654e}
+#xp-gauge::-moz-progress-bar{background:#23654e}
+#enemy{font: bold 23px Georgia;color:#74371f}
+#enemy-stats{font:14px/1.5 system-ui;margin-top:8px}
+
+#vitals,#hero-stats{font:600 15px system-ui;color:#193e36;margin-top:10px}
+#hero-stats{border-top:1px solid #b9a887;padding-top:10px}
+#combat-buttons,#combat-items{display:grid;gap:6px;margin-top:12px;grid-template-columns:1fr 1.3fr 1fr}
+#combat-items{grid-template-columns:1fr 1fr}
+#combat-buttons button,#combat-items button{white-space:normal;min-height:42px;padding:5px}
+#battle-log{margin:12px 0 0;padding:10px;background:#fff9ece0;font:14px/1.5 system-ui;border-left:3px solid #89522d}
+#map-lock{display:block;margin-top:8px}
+@media(max-width:380px){.shop-tools button{padding:5px 7px}}
+
+.hex.cleared{filter:grayscale(1);opacity:.55;cursor:default}
+#room{font:600 13px system-ui;color:#695d47;margin-bottom:6px}
+#continue-room{margin-top:10px;min-height:40px}
+
+#pack .relic{background:#e5dfed;border-color:#9473a5;color:#482e61}
+#pack .relic small:last-child{color:#55366a;line-height:1.3}
+
+#points{color:#195346;font-weight:bold}
+#branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#branches h3{text-align:center;font:18px Georgia;margin:4px 0 10px}
+#branches button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:88px;padding:4px;white-space:normal;overflow-wrap:anywhere;border:1px solid #346250;border-radius:4px;background:#fff9ec;color:#183e33;font:13px/1.2 Arial}
+#branches button+button{margin-top:13px}
+#branches button+button:before{content:'';position:absolute;height:13px;width:2px;top:-14px;background:#a89470}
+#branches button:disabled{color:#635d50;background:#e9dfc8;border-color:#b7a888;opacity:1}
+#branches button.learned{color:#fff9ec;background:#245346;border-color:#245346}
+#branches small{font:12px Arial}
+#skill-feedback{display:block;margin-top:8px}
+
+#difficulty{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:12px 0 0;padding:7px 0 0;border:0;min-width:0}
+#difficulty legend{padding:0;font:700 11px Arial;letter-spacing:1px;text-transform:uppercase;color:#564b36}
+#difficulty label{display:flex;align-items:center;gap:4px;min-height:28px;font:14px Arial;letter-spacing:0;text-transform:none;cursor:pointer}
+#difficulty input{margin:0;width:16px;height:16px;accent-color:#18483e}
+#difficulty label:last-child,#mode-hint{color:#86351f}
+#difficulty:disabled{opacity:.65}
+@media(max-width:370px){#difficulty label{font-size:12px}}

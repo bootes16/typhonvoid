@@ -1,6 +1,20 @@
 {
   "name": "Rogue",
   "priorities": ["DEX", "INT"],
+  "branches": [
+    {"name": "Ambush", "nodes": [
+      {"name": "Cheap shot", "effect": "opening", "bonus": 2},
+      {"name": "Keen eye", "effect": "attack", "bonus": 1},
+      {"name": "Finesse", "effect": "DEX", "bonus": 2},
+      {"name": "Backstab", "effect": "opening", "bonus": 4}
+    ]},
+    {"name": "Survival", "nodes": [
+      {"name": "Sidestep", "effect": "ac", "bonus": 1},
+      {"name": "Herbalism", "effect": "heal", "bonus": 3},
+      {"name": "Hardy", "effect": "hp", "bonus": 5},
+      {"name": "Evasion", "effect": "ac", "bonus": 2}
+    ]}
+  ],
   "inventory": [
     {"name": "Shadow hood", "type": "helm", "equip": "head"},
     {"name": "Leather armour", "type": "body", "equip": "body"},

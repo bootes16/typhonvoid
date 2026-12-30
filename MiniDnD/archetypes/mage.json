@@ -1,6 +1,20 @@
 {
   "name": "Mage",
   "priorities": ["INT", "CON"],
+  "branches": [
+    {"name": "Evocation", "nodes": [
+      {"name": "Kindle", "effect": "spell", "bonus": 2},
+      {"name": "Focus", "effect": "attack", "bonus": 1},
+      {"name": "Clarity", "effect": "INT", "bonus": 2},
+      {"name": "Overchannel", "effect": "spell", "bonus": 4}
+    ]},
+    {"name": "Mysticism", "nodes": [
+      {"name": "Runesight", "effect": "learn", "bonus": 2},
+      {"name": "Ward", "effect": "ac", "bonus": 1},
+      {"name": "Vitality", "effect": "hp", "bonus": 5},
+      {"name": "Arcane veil", "effect": "ac", "bonus": 2}
+    ]}
+  ],
   "inventory": [
     {"name": "Silk hood", "type": "helm", "equip": "head"},
     {"name": "Arcane robes", "type": "body", "equip": "body"},

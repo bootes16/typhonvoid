@@ -19,3 +19,11 @@ On another device, import any custom archetype before loading its saved game.
   JSON if you want to load older saves after changing these fields.
 
 For potions and scrolls use the matching name and type from trade.js. Leave equip out.
+
+## Skills
+
+The optional branches array has two branches, each with a name and four
+nodes. Each node has a name, an effect from skillLabels in skills.js and
+an integer bonus from 1 to 20. Costs are 1, 1, 2 and 2 points in order.
+Custom archetypes without branches get general training. Saves record
+ranks by position, so reordering nodes changes the skills at those ranks.

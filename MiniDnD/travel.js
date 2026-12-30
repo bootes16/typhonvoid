@@ -1,7 +1,7 @@
 'use strict';
 const travel=(()=>{
  // Chance per deliberate visit to an ordinary land hex, from 0 to 1.
- const encounterChance=0;
+ const encounterChance=1; // 100% for testing
  const terrain={
   Plains:['the rolling grasslands','the wide fields of wild rye','the low, grassy hills','the meadows along the old drove road'],
   Mountain:['the jagged peaks','the high passes','the steep slopes of loose shale','the granite ridges'],
@@ -49,7 +49,9 @@ const travel=(()=>{
  ];
  const roll=list=>Math.floor(Math.random()*list.length);
  const inRange=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length;
- function describe(world,type,revisit){
+ function show(world,type,revisit){
+  const panel=document.getElementById('encounter');
+  const activity=document.getElementById('activity');
   const places=terrain[type];
   let visit=world.visit;
   if(revisit||!visit||visit.type!==type||!inRange(visit.place,places)||
@@ -57,8 +59,24 @@ const travel=(()=>{
    visit=world.visit={type,encounter:Math.random()<encounterChance,
     weather:roll(weather),place:roll(places),text:roll(templates)};
   }
-  if(encounterChance>0&&visit.encounter)return 'A monster blocks your path.';
-  return templates[visit.text].replace('{terrain}',places[visit.place]).replace('{weather}',weather[visit.weather]);
+  panel.hidden=!visit.encounter;
+  activity.hidden=!!visit.encounter;
+  if(!visit.encounter){
+   activity.textContent=templates[visit.text].replace('{terrain}',places[visit.place]).replace('{weather}',weather[visit.weather]);
+   return;
+  }
+
+  // Reuse the Bestiary for habitats, group sizes and combat stats.
+  const pool=monsters.filter(m=>m.terrain.includes(type));
+  const monster=pool.find(m=>m.name===visit.monster) || pool[roll(pool)];
+  const [min,max=min]=monster.count.split(/[–-]/).map(Number);
+  if(visit.monster!==monster.name || !Number.isInteger(visit.count) ||
+     visit.count<min || visit.count>max){
+   delete visit.fight;
+   visit.monster=monster.name;
+   visit.count=min+Math.floor(Math.random()*(max-min+1));
+  }
+
  }
- return {describe};
+ return {show};
 })();

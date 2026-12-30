@@ -17,6 +17,20 @@
 {
   "name": "Fighter",
   "priorities": ["STR", "CON"],
+  "branches": [
+    {"name": "Vanguard", "nodes": [
+      {"name": "Heavy blows", "effect": "damage", "bonus": 1},
+      {"name": "Sword drill", "effect": "attack", "bonus": 1},
+      {"name": "Might", "effect": "STR", "bonus": 2},
+      {"name": "Twin blades", "effect": "dual", "bonus": 3}
+    ]},
+    {"name": "Guardian", "nodes": [
+      {"name": "Endurance", "effect": "hp", "bonus": 4},
+      {"name": "Guard stance", "effect": "ac", "bonus": 1},
+      {"name": "Fortitude", "effect": "CON", "bonus": 2},
+      {"name": "Iron wall", "effect": "ac", "bonus": 2}
+    ]}
+  ],
   "inventory": [
     {"name": "Iron helm", "type": "helm", "equip": "head"},
     {"name": "Chain mail", "type": "body", "equip": "body"},
@@ -28,6 +42,20 @@
 {
   "name": "Mage",
   "priorities": ["INT", "CON"],
+  "branches": [
+    {"name": "Evocation", "nodes": [
+      {"name": "Kindle", "effect": "spell", "bonus": 2},
+      {"name": "Focus", "effect": "attack", "bonus": 1},
+      {"name": "Clarity", "effect": "INT", "bonus": 2},
+      {"name": "Overchannel", "effect": "spell", "bonus": 4}
+    ]},
+    {"name": "Mysticism", "nodes": [
+      {"name": "Runesight", "effect": "learn", "bonus": 2},
+      {"name": "Ward", "effect": "ac", "bonus": 1},
+      {"name": "Vitality", "effect": "hp", "bonus": 5},
+      {"name": "Arcane veil", "effect": "ac", "bonus": 2}
+    ]}
+  ],
   "inventory": [
     {"name": "Silk hood", "type": "helm", "equip": "head"},
     {"name": "Arcane robes", "type": "body", "equip": "body"},
@@ -38,6 +66,20 @@
 {
   "name": "Rogue",
   "priorities": ["DEX", "INT"],
+  "branches": [
+    {"name": "Ambush", "nodes": [
+      {"name": "Cheap shot", "effect": "opening", "bonus": 2},
+      {"name": "Keen eye", "effect": "attack", "bonus": 1},
+      {"name": "Finesse", "effect": "DEX", "bonus": 2},
+      {"name": "Backstab", "effect": "opening", "bonus": 4}
+    ]},
+    {"name": "Survival", "nodes": [
+      {"name": "Sidestep", "effect": "ac", "bonus": 1},
+      {"name": "Herbalism", "effect": "heal", "bonus": 3},
+      {"name": "Hardy", "effect": "hp", "bonus": 5},
+      {"name": "Evasion", "effect": "ac", "bonus": 2}
+    ]}
+  ],
   "inventory": [
     {"name": "Shadow hood", "type": "helm", "equip": "head"},
     {"name": "Leather armour", "type": "body", "equip": "body"},
@@ -54,44 +96,56 @@
 {
   "levelXP": [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500],
   "monsters": [
-    {"name":"Rat pack",     "count":"1–5", "ac":10, "hp":2,  "damage":"1",     "xp":5},
-    {"name":"Crows",        "count":"1–5", "ac":12, "hp":1,  "damage":"1",     "xp":5},
-    {"name":"Cave bat",     "count":"1–3", "ac":13, "hp":3,  "damage":"1d2",   "xp":10},
-    {"name":"Bog slime",    "count":"1",   "ac":8,  "hp":9,  "damage":"1d4",   "xp":15},
-    {"name":"Goblin",       "count":"1–2", "ac":12, "hp":6,  "damage":"1d4",   "xp":20},
-    {"name":"Wolf",         "count":"1–2", "ac":13, "hp":8,  "damage":"1d4+1", "xp":25},
-    {"name":"Skeleton",     "count":"1–3", "ac":13, "hp":9,  "damage":"1d6",   "xp":30},
-    {"name":"Giant spider", "count":"1",   "ac":14, "hp":12, "damage":"1d6+1", "xp":45},
-    {"name":"Orc raider",   "count":"1–2", "ac":14, "hp":16, "damage":"1d8+1", "xp":60},
-    {"name":"Stone golem",  "count":"1",   "ac":17, "hp":25, "damage":"2d4+1", "xp":110},
-    {"name":"Cave troll",   "count":"1",   "ac":15, "hp":38, "damage":"2d6+2", "xp":160},
-    {"name":"Fire drake",   "count":"1",   "ac":18, "hp":52, "damage":"2d8+3", "xp":250}
+    {"name":"Rat pack",     "count":"1–5", "ac":10, "hp":2,  "damage":"1",     "xp":5, "terrain":["Plains", "Forest", "Swamp"]},
+    {"name":"Crows",        "count":"1–5", "ac":12, "hp":1,  "damage":"1",     "xp":5, "terrain":["Plains", "Forest", "Mountain"]},
+    {"name":"Cave bat",     "count":"1–3", "ac":13, "hp":3,  "damage":"1d2",   "xp":10, "terrain":["Mountain", "Desert"]},
+    {"name":"Bog slime",    "count":"1",   "ac":8,  "hp":9,  "damage":"1d4",   "xp":15, "terrain":["Swamp"]},
+    {"name":"Goblin",       "count":"1–2", "ac":12, "hp":6,  "damage":"1d4",   "xp":20, "terrain":["Forest", "Mountain", "Swamp"]},
+    {"name":"Wolf",         "count":"1–2", "ac":13, "hp":8,  "damage":"1d4+1", "xp":25, "terrain":["Forest", "Plains", "Mountain"]},
+    {"name":"Skeleton",     "count":"1–3", "ac":13, "hp":9,  "damage":"1d6",   "xp":30, "terrain":["Desert", "Swamp"]},
+    {"name":"Giant spider", "count":"1",   "ac":14, "hp":12, "damage":"1d6+1", "xp":45, "terrain":["Forest", "Swamp"]},
+    {"name":"Orc raider",   "count":"1–2", "ac":14, "hp":16, "damage":"1d8+1", "xp":60, "terrain":["Plains", "Desert", "Mountain"]},
+    {"name":"Stone golem",  "count":"1",   "ac":17, "hp":25, "damage":"2d4+1", "xp":110, "terrain":["Mountain", "Desert"]},
+    {"name":"Cave troll",   "count":"1",   "ac":15, "hp":38, "damage":"2d6+2", "xp":160, "terrain":["Mountain"]},
+    {"name":"Fire drake",   "count":"1",   "ac":18, "hp":52, "damage":"2d8+3", "xp":250, "terrain":["Desert", "Mountain"]}
   ]
 }
 </script>
 <script defer src="travel.js"></script>
+<script defer src="dungeons.js"></script>
 <script defer src="map.js"></script>
 <script defer src="trade.js"></script>
+<script defer src="combat.js"></script>
+<script defer src="skills.js"></script>
 <script defer src="game.js"></script>
 <body>
 <main>
 <nav aria-label="Game pages">
 <button aria-pressed="true">Character</button>
+<button aria-pressed="false">Skills</button>
 <button aria-pressed="false">Inventory</button>
 <button aria-pressed="false">Map</button>
 <button id="action-tab" aria-controls="action" aria-pressed="false">Action</button>
 <button aria-pressed="false">Rules</button>
-<button aria-pressed="false">Bestiary</button>
 </nav>
 <section id="sheet">
 <div class="fields">
 <label>Character name<input id="player" maxlength="60" placeholder="Enter your name" autocomplete="off"></label>
 <label>Archetype<select id="role"></select></label>
 </div>
+<fieldset id="difficulty">
+<legend>Difficulty</legend>
+<label><input type="radio" name="difficulty" id="easy" value="easy">Easy</label>
+<label><input type="radio" name="difficulty" id="normal" value="normal" checked>Normal</label>
+<label><input type="radio" name="difficulty" id="hard" value="hard">Hard</label>
+<label><input type="checkbox" id="hardcore">Hardcore</label>
+</fieldset>
+<output id="mode-hint"></output>
 <div class="experience">
 <strong id="level"></strong>
 <div><b id="xp"></b><div id="remaining"></div></div>
 </div>
+<div id="vitals"></div>
 <h2>Attributes<span id="total"></span></h2>
 <div id="stats" class="grid" aria-live="polite"></div>
 <output id="buffs"></output>
@@ -101,9 +155,16 @@
 <input type="file" id="file" multiple accept=".json,application/json" hidden>
 <output id="message" role="status"></output></footer>
 </section>
+<section id="skills" hidden>
+<h2><span id="skill-role"></span><output id="points"></output></h2>
+<p id="skill-help"></p>
+<div id="branches"></div>
+<output id="skill-feedback" role="status"></output>
+</section>
 <section id="pack" hidden>
 <h2>Inventory<span id="coins" data-icon="coin"></span></h2>
 <div id="items" class="grid"></div>
+<output id="pending-loot" role="status"></output>
 <div id="item-tools" hidden>
 <div id="item-info"></div>
 <button id="consume">Use</button> <button id="learn">Learn</button>
@@ -123,6 +184,7 @@
 <div class="map-bar">
 <label>Map #<input id="seed" type="number" min="0" max="4294967295" step="1" inputmode="numeric" required></label>
 </div>
+<output id="map-lock" hidden>Finish the fight or flee on the action tab before travelling.</output>
 <svg id="world" viewBox="0 0 380 452" role="group" aria-label="World map"></svg>
 <div id="legend"></div>
 </section>
@@ -171,9 +233,30 @@
 </g>
 </svg>
 <p id="activity"></p>
+<div id="encounter" hidden aria-live="polite">
+<div class="combat-xp">
+<strong id="combat-level"></strong>
+<span id="combat-xp"></span>
+<span id="combat-next"></span>
+<progress id="xp-gauge" aria-label="Progress to next level" value="0" max="100"></progress>
+</div>
+<div id="room" hidden></div>
+<strong id="enemy"></strong>
+<div id="enemy-stats"></div>
+<div id="hero-stats"></div>
+<div id="combat-buttons">
+<button id="attack">Attack</button>
+<button id="use-slot">Quick slot</button>
+<button id="flee">Flee</button>
+</div>
+<div id="combat-items" hidden></div>
+<div id="battle-log"></div>
+<button id="continue-room" hidden>Next encounter</button>
+</div>
 <div id="shop" hidden>
 <svg id="skyline" viewBox="0 0 400 225" aria-hidden="true"></svg>
 <div class="shop-tools">
+<button id="rest">Rest</button>
 <button id="buy" aria-pressed="true">Buy</button>
 <button id="sell" aria-pressed="false">Sell</button>
 <b id="purse"></b>
@@ -190,13 +273,27 @@
 <thead><tr><th>Level</th><th>Total XP</th><th>XP to next level</th></tr></thead>
 <tbody id="levels"></tbody>
 </table>
+<h2>Skills</h2>
+<p>You get one skill point at level 1 and one more each time you level up. Learn skills from top to bottom in either branch. Bonuses add together. Outside combat, tap the last learned skill in a branch to refund it.</p>
+<h2>Difficulty and Hardcore</h2>
+<p>Normal uses the standard d20 roll. Easy multiplies your chance to hit by 1.10 and enemy chances by 0.90. Hard multiplies yours by 0.90 and enemy chances by 1.05. Hit chances stay between 5% and 95%. Damage spells and skill checks are unaffected.</p>
+<p>Switching Hardcore on or off starts a fresh run. In Hardcore, death, a difficulty change or a new base stat roll also restarts the run. Your archetype, current rolls and mode stay. Everything else resets, including your name, XP, skills, equipment and map progress. Changing archetype requires new rolls. Skills and gear never count as rerolls.</p>
+<h2>Combat</h2>
+<p>Roll a character, then choose a land encounter. Attack the first enemy or use a quick slot. Each survivor strikes back. Fleeing ends the fight immediately. Earn XP for every kill. Victory pays two bronze per point of XP in the enemy group.</p>
+<p>Roll d20 + 2 + your primary stat modifier against AC. Each modifier is the stat minus 10, divided by two and rounded down. A natural 1 misses and 20 hits. Monster attack bonuses range from +2 to +6.</p>
+<p>Damage uses your right weapon, or left if alone, plus your primary modifier. A second weapon adds 1 damage. HP starts at 10 + CON, plus 3 per extra level and gear bonuses. AC is 10 + DEX modifier + gear bonuses.</p>
+<p>Equipment and travel lock after your first turn. Temporary bonuses expire when the fight ends. At zero HP, return to the City and rest for free.</p>
+<h2>Caves and ruins</h2>
+<p>Win three encounters to clear a dungeon and earn a random piece of gear, potion or scroll. If your pack is full, the reward moves into it automatically when space opens. You can leave between rooms to rest. If you flee or fall, defeated enemies stay down and survivors recover. Cleared sites turn grey and cannot be entered again on that map.</p>
+<h2>Enchanted equipment</h2>
+<p>Each cleared dungeon has a one-in-three chance to drop enchanted gear. Its bonuses apply while equipped, including weapon bonuses in either hand. Armour lists its full AC and HP bonuses. Merchants buy enchanted gear but never stock it.</p>
 <h2>Market and magic</h2>
 <p>City merchants pay half price. Unequip gear before selling it. Matching potions and scrolls stack in groups of five.</p>
-<p>Tap a consumable to use it. Each effect adds to one attribute for the next encounter. Bonuses to different attributes can be combined. A stronger effect replaces a weaker one.</p>
+<p>Healing potions restore up to 5, 12 or 24 HP. Drink one from Inventory between fights or use a quick slot during combat. Healing stops at maximum HP.</p>
+<p>Cast damage spells from combat quick slots. They always hit the first enemy. Chain lightning carries excess damage to the next enemy until spent. Surviving enemies strike back.</p>
+<p>Attribute potions and scrolls boost one stat for the next encounter. Bonuses to different attributes can be combined. A stronger effect replaces a weaker one.</p>
 <p>Only Mages can learn spells. Each attempt consumes one scroll. Roll at least its difficulty on a d20 to learn it permanently. Assign learned spells or consumables to quick slots and tap a slot to use or change it.</p>
-</section>
-<section id="bestiary" hidden>
-<h2>Bestiary</h2>
+<h2 id="bestiary">Bestiary</h2>
 <table>
 <thead><tr><th>Monster</th><th>Qty</th><th>AC</th><th>HP</th><th>Hit</th><th>XP</th></tr></thead>
 <tbody id="monsters"></tbody>

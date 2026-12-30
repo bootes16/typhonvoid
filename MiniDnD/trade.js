@@ -7,19 +7,50 @@ const goods=[
     .map(([name,price])=>({name,price,type:'weapon'})),
  ...[['Iron helm',220],['Silk hood',110],['Shadow hood',170]].map(([name,price])=>({name,price,type:'helm'})),
  ...[['Chain mail',650],['Arcane robes',410],['Leather armour',370]].map(([name,price])=>({name,price,type:'body'})),
+ {name:'Minor healing',type:'potion',price:40,heal:5},
+ {name:'Healing potion',type:'potion',price:85,heal:12},
+ {name:'Greater healing',type:'potion',price:150,heal:24},
  {name:'Might potion',type:'potion',price:50,stat:'STR',bonus:2},
  {name:'Ironbark potion',type:'potion',price:50,stat:'CON',bonus:2},
  {name:'Haste potion',type:'potion',price:60,stat:'DEX',bonus:2},
  {name:'Insight potion',type:'potion',price:60,stat:'INT',bonus:2},
+ {name:'Arc spark',type:'scroll',price:70,spell:'1d4+3',dc:6},
+ {name:'Frost lance',type:'scroll',price:130,spell:'2d6+2',dc:9},
+ {name:'Chain lightning',type:'scroll',price:210,spell:'3d4+2',chain:true,dc:13},
+ {name:'Meteor',type:'scroll',price:300,spell:'4d6+3',dc:16},
  {name:'Stone skin',type:'scroll',price:120,stat:'CON',bonus:3,dc:7},
  {name:'Wind step',type:'scroll',price:150,stat:'DEX',bonus:3,dc:9},
  {name:'Clear mind',type:'scroll',price:180,stat:'INT',bonus:4,dc:12},
  {name:'Titan grip',type:'scroll',price:220,stat:'STR',bonus:4,dc:14}
 ];
+// Exclusive dungeon rewards. Prices determine resale value only.
+// Armour AC and HP are totals. Weapon damage bonuses apply in either hand.
+const relicChance=1/3;
+const relics=[
+ {name:'Emberbrand',type:'weapon',price:900,die:8,damage:2},
+ {name:'Moonfang',type:'weapon',price:800,die:6,DEX:2,damage:1},
+ {name:'Starfall wand',type:'weapon',price:860,die:8,INT:2,damage:1},
+ {name:'Titan hammer',type:'weapon',price:980,die:10,STR:2},
+ {name:'Warden helm',type:'helm',price:700,ac:2,hp:2,CON:2},
+ {name:'Oracle hood',type:'helm',price:650,ac:1,hp:3,INT:2},
+ {name:'Dragon mail',type:'body',price:1200,ac:6,hp:4},
+ {name:'Mistweave',type:'body',price:1050,ac:4,hp:2,DEX:2}
+];
+const lootPool=[...goods,...relics];
+const relicFor=item=>item&&relics.find(r=>r.name===item.name&&r.type===item.type);
 const isMagic=item=>item?.type==='scroll'||item?.type==='potion';
-const definition=item=>item&&goods.find(g=>g.name===item.name&&g.type===item.type);
+const definition=item=>item&&lootPool.find(g=>g.name===item.name&&g.type===item.type);
 const gold=n=>(n/1000).toFixed(3);
-const effectText=g=>'+'+g.bonus+' '+g.stat+(g.dc?' · Learn '+g.dc+'+':'');
+function magicText(g){
+ if(g.heal)return 'Restore '+(g.heal+skillBonus('heal'))+' HP';
+ if(g.spell){
+  const [dice,flat=0]=g.spell.split('+');
+  const bonus=Number(flat)+skillBonus('spell');
+  return dice+(bonus?'+'+bonus:'')+' damage'+(g.chain?' · chains':'');
+ }
+ return '+'+g.bonus+' '+g.stat;
+}
+const effectText=g=>magicText(g)+(g.dc?' · Learn '+(g.dc-skillBonus('learn'))+'+':'');
 const available=name=>game.items.reduce((n,it)=>n+(isMagic(it)&&it.name===name?it.quantity:0),0);
 
 function validItem(it){
@@ -77,6 +108,27 @@ function destination(g){
  }
  return game.items.indexOf(null);
 }
+// Purchases and dungeon loot share the same five-item stack limit.
+function putInPack(g){
+ const dest=destination(g);
+ if(dest<0)return false;
+ if(game.items[dest])game.items[dest].quantity++;
+ else game.items[dest]={name:g.name,type:g.type,...(isMagic(g)?{quantity:1}:{})};
+ return true;
+}
+function dungeonLoot(){
+ const pool=Math.random()<relicChance?relics:goods;
+ const g=pool[Math.floor(Math.random()*pool.length)];
+ const packed=putInPack(g);
+ if(!packed)game.pendingLoot.push(g.name);
+ const label=relicFor(g)?g.name+' ('+gearText(g)+')':g.type==='scroll'?g.name+' scroll':g.name;
+ return 'Loot: '+label+(packed?'.':' (held until there is room).');
+}
+function collectPendingLoot(){
+ game.pendingLoot=game.pendingLoot.filter(name=>!putInPack(lootPool.find(g=>g.name===name)));
+ $('pending-loot').textContent=game.pendingLoot.length?
+  'Waiting for pack space · '+game.pendingLoot.join(', '):'';
+}
 function removeOne(index){
  const it=game.items[index];
  if(isMagic(it)&&--it.quantity>0)return;
@@ -94,10 +146,7 @@ function trade(g,index){
   removeOne(index);
   game.bronze+=price;
  }else{
-  const dest=destination(g);
-  if(dest<0||game.bronze<price)return;
-  if(game.items[dest])game.items[dest].quantity++;
-  else game.items[dest]={name:g.name,type:g.type,...(isMagic(g)?{quantity:1}:{})};
+  if(!goods.includes(g)||game.bronze<price||!putInPack(g))return;
   game.bronze-=price;
  }
  $('receipt').textContent=(selling?'Sold ':'Bought ')+g.name+' · '+gold(price)+' gold';
@@ -123,9 +172,9 @@ function renderShop(){
    const action=document.createElement('button');
    row.className='market-row';
    label.textContent=it.name+(selling&&isMagic(it)?' ×'+it.quantity:'');
-   if(isMagic(g)){
+   if(g){
     const note=document.createElement('small');
-    note.textContent=effectText(g);
+    note.textContent=isMagic(g)?effectText(g):gearText(g);
     label.append(note);
    }
    const equipped=selling&&Object.values(game.equipped).includes(i);
@@ -148,6 +197,12 @@ function resetTools(){
  quickIndex=null;
  $('pack-message').textContent='';
 }
+function itemStats(description){
+ const stats=document.createElement('small');
+ stats.className='item-stats';
+ stats.textContent=description;
+ return stats;
+}
 function renderItems(){
  $('items').replaceChildren();
  game.items.forEach((it,i)=>{
@@ -167,15 +222,19 @@ function renderItems(){
      renderItems();
     };
    }
-   cell.append(it.name,detail);
+   const description=isMagic(it)?effectText(definition(it)):gearText(it);
+   cell.append(it.name,detail,itemStats(description));
+   if(relicFor(it))cell.className+=' relic';
   }
   $('items').append(cell);
  });
  const item=game.items[picked];
  $('item-tools').hidden=!item;
  if(item){
+  $('learn').disabled=$('consume').disabled=inBattle();
   const g=definition(item);
-  $('item-info').textContent=g.name+' · '+effectText(g);
+  $('item-info').textContent=g.name+' · '+effectText(g)+(g.spell?' · Cast from a combat quick slot.':'');
+  $('consume').hidden=!!g.spell;
   $('learn').hidden=game.role!=='Mage'||!g.dc||game.learned.includes(g.name);
   $('learn').textContent='Learn · spend 1 scroll';
   $('learn').onclick=()=>learn(picked);
@@ -190,6 +249,7 @@ function renderItems(){
   const note=document.createElement('small');
   note.textContent=name?(game.learned.includes(name)?'Spell':'×'+available(name)):'Slot '+(i+1);
   cell.append(name||'+',note);
+  if(name)cell.append(itemStats(magicText(goods.find(g=>g.name===name))));
   cell.onclick=()=>{
    const open=quickIndex!==i;
    resetTools();
@@ -214,8 +274,10 @@ function renderItems(){
   $('pack-message').textContent='';
   renderItems();
  };
- $('quick-use').disabled=!selected;
- $('quick-use').textContent=game.learned.includes(selected)?'Cast':'Use';
+ choice.disabled=inBattle();
+ const offensive=goods.some(g=>g.name===selected&&g.spell);
+ $('quick-use').disabled=!selected||inBattle()||offensive;
+ $('quick-use').textContent=offensive?'Combat only':game.learned.includes(selected)?'Cast':'Use';
  $('quick-use').onclick=()=>{
   const g=goods.find(g=>isMagic(g)&&g.name===selected);
   const index=game.learned.includes(selected)?null:game.items.findIndex(it=>it&&definition(it)===g);
@@ -226,23 +288,42 @@ function learn(index){
  const g=definition(game.items[index]);
  if(!g.dc||game.role!=='Mage'||game.learned.includes(g.name))return;
  const roll=1+Math.floor(Math.random()*20);
- const success=roll>=g.dc;
+ const bonus=skillBonus('learn');
+ const success=roll+bonus>=g.dc;
  if(success)game.learned.push(g.name);
  removeOne(index);
  resetTools();
- $('pack-message').textContent='Rolled '+roll+' vs '+g.dc+' · '+(success?'Learned '+g.name:'Learning failed')+'. One scroll spent.';
+ $('pack-message').textContent='Rolled '+roll+(bonus?' + '+bonus:'')+' vs '+g.dc+' · '+(success?'Learned '+g.name:'Learning failed')+'. One scroll spent.';
  renderPack();
 }
+function restoreHealth(item){
+ const h=hero();
+ if(!h||!game.wounds)return 0;
+ const restored=Math.min(item.heal+skillBonus('heal'),h.max-h.hp);
+ game.wounds=h.max-h.hp-restored;
+ return restored;
+}
 function useMagic(g,index){
+ if(inBattle()||g.spell)return;
  if(index===null&&!game.learned.includes(g.name))return;
- if((game.effects[g.stat]||0)>=g.bonus){
+ let message;
+ if(g.heal){
+  const amount=restoreHealth(g);
+  if(!amount){
+   $('pack-message').textContent=game.stats?'Already at full HP.':'Roll your stats first.';
+   return;
+  }
+  message='Restored '+amount+' HP.';
+ }else if((game.effects[g.stat]||0)>=g.bonus){
   $('pack-message').textContent='An equal or stronger bonus is active. Nothing spent.';
   return;
+ }else{
+  game.effects[g.stat]=g.bonus;
+  message=g.name+' · '+magicText(g)+' for the next encounter.';
  }
- game.effects[g.stat]=g.bonus;
  if(index!==null)removeOne(index);
  resetTools();
- $('pack-message').textContent=g.name+' · +'+g.bonus+' '+g.stat+' for the next encounter.';
+ $('pack-message').textContent=message;
  renderStats();
  renderPack();
 }
