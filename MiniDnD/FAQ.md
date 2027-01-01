@@ -6,12 +6,20 @@ Mini DnD is a single-player, turn-based exploration game. Open [index.html](inde
 
 ## First game
 
-1. On **Character**, enter a name, choose a human archetype and press **Roll stats**. Normal is the default difficulty. Leave Hardcore off for a first game.
+1. On **Party**, enter a name, choose a human archetype and press **Roll stats**. Normal is the default difficulty. Leave Hardcore off for a first game.
 2. Spend your first skill point on the top skill. Your starter equipment is already fitted.
 3. Open **City**. Buy a healing potion and, if you want to pick locks, Lockpicks.
 4. On **Inventory**, select a quick slot and choose the potion. Equip Lockpicks in Tools.
 5. On **Map**, choose nearby land. Locations, monsters and treasure open the Action tab automatically. On a quiet hex you can open it yourself to read the travel description.
-6. Fight, explore or trade. Return to the City to rest for free. Use **Character → Export** to keep the whole adventure.
+6. Fight, explore or trade. Return to the City to rest for free. Use **Party → Export** to keep the whole adventure.
+
+### How do I build a party?
+
+The first slot starts with one unrolled character. Tap **+ Add** on an empty slot and choose **New character**. Enter a name, choose an archetype and roll stats for each recruit. Tap a member’s button on Party, Inventory or Action to inspect that character. The highlighted button follows you across tabs. Inventory, shopping, chest checks and equipment use the inspected character. Combat uses the highlighted actor.
+
+On Party, press **Change slot** to see available characters and assign a replacement. Choosing someone already in another slot swaps the occupants. Choose **Remove from party** to bench a member without deleting them. At least one slot must stay occupied. You may keep reserves beyond the three travelling members. The lineup cannot change during combat.
+
+The party shares one position, world, purse, difficulty and Hardcore setting. There is no separate movement for reserves. Each character has individual HP, mana, XP, skills, gear, inventory and quick slots. New recruits bring starter equipment but no extra gold. City rest restores all three active slots. A dungeon completion item goes to the member who lands the last blow. Chest items go to the inspected member.
 
 ### What is the goal?
 
@@ -25,14 +33,14 @@ Explore, earn XP, develop a character and clear caves and ruins. Each dungeon is
 
 | Tab | What you can do |
 | --- | --- |
-| Character | Enter a name of up to 60 characters, select archetype and mode, roll stats, inspect HP, mana, AC and XP, spend skill points, import or export JSON. |
+| Party | Select members, enter a name of up to 60 characters, select archetype and mode, roll stats, inspect HP, mana, AC and XP, spend skill points, import or export JSON. |
 | Inventory | Inspect item effects, equip gear, select consumables, learn scrolls, manage four quick slots and check gold or waiting loot. |
 | Map | Choose Map # 1–32, see the world and legend, move to reachable land or fast travel to visited land. |
-| Action | Use the local hex map, trade, rest, explore, open a chest or take a combat turn. Its tab label changes to the site or terrain, such as **City**, **Ruin** or **Forest**. The heading gives the individual place name where available. |
+| Action | Trade, rest, explore, open a chest or take a combat turn. Its tab label changes to the site or terrain, such as **City**, **Ruin** or **Forest**. The heading gives the individual place name where available. |
 | Rules | Read the in-game mechanics, XP thresholds and bestiary. |
 | Debug | Change browser storage, movement, encounter, fleeing, treasure and location generation settings. |
 
-Switching tabs does not spend a combat turn. Import and Export are on Character only.
+Switching tabs does not spend a combat turn. Import and Export are on Party only.
 
 ## Saving and restoring
 
@@ -40,9 +48,9 @@ Switching tabs does not spend a combat turn. Import and Export are on Character 
 
 **Export before closing the game if you want to return to the same position or fight.** Browser storage is a convenient way to bring a character into a fresh world.
 
-| Data | Character → Export | Debug → Keep character across reloads |
+| Data | Party → Export | Debug → Keep party across reloads |
 | --- | --- | --- |
-| Name, archetype, base stats, XP and skills | Yes | Yes |
+| Entire roster, lineup, selected slot, names, archetypes, base stats, XP and skills | Yes | Yes |
 | Inventory, equipped slots, quick slots and gold | Yes | Yes |
 | Learned spells and unclaimed item rewards | Yes | Yes |
 | Level and computed stats | Recalculated | Recalculated |
@@ -56,27 +64,28 @@ Switching tabs does not spend a combat turn. Import and Export are on Character 
 
 ### How do I transfer a complete game?
 
-1. Choose **Character → Export**. The suggested filename is your character name or `Mini DnD.json`. Depending on browser support, choose a destination or check Downloads.
+1. Choose **Party → Export**. The suggested filename is the inspected member’s name or `Mini DnD.json`. Depending on browser support, choose a destination or check Downloads.
 2. Keep copies of edited archetype and place files. The save refers to definitions by name and location.
-3. On the destination browser, load any required custom definitions first. Choose **Character → Import** and select the single game JSON file.
-4. Check the character, map number and Action tab. Import replaces the running game. If browser saving is enabled, the imported character becomes the browser copy too.
+3. On the destination browser, load any required custom definitions first. Choose **Party → Import** and select the single game JSON file.
+4. Check the character, map number and Action tab. Import replaces the running game. If browser saving is enabled, the imported party becomes the browser copy too.
 
-Export again after making progress. A previously exported file does not update automatically. The game remembers the current visit, including an active fight, but does not record future random rolls or which tab was open.
+Version 2 exports include all roster members, the active lineup, shared world, turns already taken and damage contributors for the current target. Older single-character saves open in slot one. Export again after making progress. A previously exported file does not update automatically. The game remembers the current visit, including an active fight, but does not record future random rolls or which tab was open.
 
 ### Exactly what goes into the cookie?
 
 Enabling the switch immediately saves a snapshot. Character changes and inventory updates refresh it. The key is `miniDnDCharacter`. The JSON fields are:
 
 ```text
-enabled, version, name, role, stats, xp, skills, items, equipped,
-quick, learned, pendingLoot, bronze
+enabled, version, bronze, lineup, selectedSlot, roster
+Each roster entry contains name, role, stats, xp, skills, items,
+equipped, quick, learned and pendingLoot
 ```
 
-Gold is stored as an integer number of bronze pieces. Level comes from XP. On reload the game checks the cookie first, then local storage if there is no cookie, and validates the character. A restored character starts in the City on Map 1 with fresh HP and mana, Normal difficulty, Hardcore off and default gameplay settings.
+Gold is stored as an integer number of bronze pieces. Level comes from XP. On reload the game checks the cookie first, then local storage if there is no cookie, and validates the roster. A restored party starts in the City on Map 1 with fresh HP and mana, Normal difficulty, Hardcore off and default gameplay settings.
 
 - The cookie holds URL-encoded JSON, uses `SameSite=Strict` and requests a lifetime of 31,536,000 seconds (365 days) on each write.
 - If the encoded value is 4,000 characters or longer, or the browser refuses the cookie, the game tries local storage under the same key. This is common when opening a local HTML file. Check the status beneath the switch.
-- Turning the switch off deletes both character copies for this browser context. It leaves the running character, exported files and separately imported definitions intact.
+- Turning the switch off deletes both party copies for this browser context. It leaves the running party, exported files and separately imported definitions intact.
 - Treat this as one browser save slot. Private browsing, clearing site data, changing browser profiles or moving the game can make it unavailable. If storage fails, export a file.
 
 ## Character generation
@@ -109,25 +118,25 @@ All three archetypes are human. A fresh run starts at level 1 with 0 XP, one ski
 | Die in Hardcore | Immediately starts a new run with the existing archetype, rolls, difficulty and Hardcore setting. |
 | Spend or refund skills, change gear or use a buff | Updates effective values without resetting the run. |
 
-A new run clears the name, XP, skill choices, acquired items, learned spells, pending rewards, temporary effects and world progress. It restores the starter pack, starting money and default Debug gameplay settings. Export beforehand if you want a separate record.
+Hardcore applies party-wide. One death resets everyone, including reserves. A new run keeps the lineup and each member’s archetype and rolls, except for the member being rerolled or reclassed. For every member it clears the name, XP, skill choices, acquired items, learned spells, pending rewards, temporary effects and world progress. It restores the starter pack, starting money and default Debug gameplay settings. Export beforehand if you want a separate record.
 
 ## Computed attributes
 
-### How are the numbers on Character and Action calculated?
+### How are the numbers on Party and Action calculated?
 
-An effective score is its base roll plus skills, equipped relics and the active temporary bonus for that stat. The bonus beside a score shows how much has been added. The primary stat is STR for Fighters, INT for Mages and DEX for Rogues.
+An effective score is its base roll plus skills, equipped relics, imbues and the active temporary bonus for that stat. The bonus beside a score shows how much has been added. The primary stat is STR for Fighters, INT for Mages and DEX for Rogues.
 
 | Value | Calculation |
 | --- | --- |
 | Stat modifier | `floor((effective score − 10) / 2)` |
 | Level | Number of XP thresholds reached, including zero |
-| Maximum HP | 10 + effective CON + 3 per level after first + skill HP + head and body HP |
+| Maximum HP | 10 + effective CON + 3 per level after first + skill HP + head and body HP + HP imbues |
 | Current HP | Maximum HP minus wounds, minimum zero |
-| Maximum mana | Effective INT + level − 1 |
+| Maximum mana | Effective INT + level − 1 + mana imbues |
 | Current mana | Maximum mana minus spent mana, minimum zero |
-| AC | 10 + DEX modifier + skill AC + head and body AC |
-| Weapon attack bonus | 2 + primary modifier + hit skills |
-| Weapon damage | Weapon die + primary modifier + relic and skill damage + applicable two-weapon and opening bonuses, minimum 1 on a hit |
+| AC | 10 + DEX modifier + skill AC + head and body AC + AC imbues |
+| Weapon attack bonus | 2 + primary modifier + hit skills + accuracy imbues |
+| Weapon damage | Weapon die + primary modifier + relic, imbue and skill damage + applicable two-weapon and opening bonuses, minimum 1 on a hit |
 | Enemy attack bonus | 2 + the smaller of 4 and `floor(enemy XP / 50)` |
 | Learned spell cost | `ceil(base learn DC / 4)` mana |
 | XP remaining | Next level threshold minus current XP |
@@ -142,7 +151,7 @@ DEX improves AC through its modifier. INT increases mana point for point. Increa
 
 ### When do I level up?
 
-XP is cumulative. Each kill awards XP immediately, even if you later flee. The combat gauge shows progress through the current level. Level 10 is the cap. Additional XP earns no further points.
+XP is cumulative. Each kill pays its contributors immediately, even if the party later flees. The combat gauge shows progress through the current level. Level 10 is the cap. Additional XP earns no further points.
 
 | Level | Total XP | To next level | Skill points earned |
 | --- | --- | --- | --- |
@@ -206,7 +215,7 @@ Changing Map # starts you in the chosen map’s City. Returning also starts at i
 ### Which hexes can I reach?
 
 - On **Map**, tap outlined land within range. Default range is one hex. Any previously visited land hex on this map is also available for fast travel. Muted colours mark visited land.
-- On **Action**, use the small hex map for adjacent land. Water cannot be selected. If water borders you, look straight across it to the next land in that direction. The crossing controls reach land beyond the small map. An island is a valid destination.
+- All world travel happens on **Map**. Water cannot be selected. If water borders you, select the first land hex straight across it.
 - With an extended range, the main map allows land within that hex distance. Straight crossings over adjacent water count land steps and skip water. Unlimited range applies to the main map.
 - Entering a location, wandering encounter or chest from Map opens Action. Tapping the current location again can reopen Action. Changing tabs alone does not move you or roll another encounter.
 
@@ -217,7 +226,7 @@ Changing Map # starts you in the chosen map’s City. Returning also starts at i
 | City | Plains | Read the arrival text, buy or sell, rest for free. |
 | Town | Any land | Read what the town is known for. No shop or rest service. |
 | Farm | Plains, Mountain | Discover local produce. No harvesting or trading. |
-| Mage tower | Forest, Swamp, Mountain | Meet the resident and buy that mage’s signature scroll. |
+| Mage tower | Forest, Swamp, Mountain | Buy a signature scroll and potions or imbue gear. |
 | Cave | Mountain, Desert | Explore a single floor with three fights and a chest. |
 | Ruin | Any land | Explore a ruined structure with the same dungeon rules. |
 | Open land | Plains, Forest, Swamp, Desert, Mountain | Risk a wandering group, find a chest or get a quiet travel description. |
@@ -234,15 +243,16 @@ Victory marks the hex cleared. By default another visit can still generate a gro
 
 ### What happens in a turn?
 
-You act first. The Action panel shows level and XP progress, player HP and mana, effective combat stats and the enemy group. **Target HP** is the current creature’s health, while the count includes all survivors.
+The party always acts first. The Action panel shows all three slots and their HP. Level, XP, mana, combat stats and quick slots follow the acting member. Inspecting a different party sheet cannot change the turn order. **Target HP** is the current creature’s health, while the count includes all survivors.
 
 | Action | Result |
 | --- | --- |
 | Attack | Roll against the first enemy’s AC. A hit deals weapon damage to that creature. Excess weapon damage is lost. |
 | Quick slot | Spend a turn using a potion, scroll or learned spell. Damage magic hits automatically. Chain damage can spill into later enemies. |
-| Flee | End the encounter. By default every survivor gets a final attack before you escape. Debug can disable this. |
+| Pass | Spend this member’s turn without attacking or using an item. The party stays in combat. |
+| Flee | Withdraw the entire party. By default the enemy gets one opportunity attack against a random member with positive HP. Debug can disable it. |
 
-After an attack or item use, each surviving enemy makes one attack until you fall or all have acted. Killing the last enemy prevents retaliation. Healing or boosting a stat in battle still gives survivors their turn.
+Every living, rolled member acts once in slot order. After the last member acts, the surviving enemy group makes one attack against a random living member. A new round then starts at the first eligible slot. Killing the last enemy prevents retaliation. Downed and unrolled members are skipped.
 
 In a dungeon, stepping onto a live monster with a ready character locks movement immediately. Outdoors the lock begins after your first turn if combat continues. While locked, you cannot move, switch maps, reroll, change archetype or difficulty, respec, equip gear or change quick slots. You can inspect other tabs. Return to Action to finish or flee.
 
@@ -260,15 +270,15 @@ Hit chances stay between 5% and 95%. Difficulty does not scale damage, spell acc
 
 ### How much do I earn? What if I lose?
 
-Each kill grants the creature’s XP immediately. **Victory** grants two bronze per point of XP represented by the group at the start of that fight. Three rats give 15 XP and 30 bronze (0.030 gold). No coins are paid for a retreat or defeat. A dungeon retry pays victory coins for the survivors in that retry.
+Each creature’s XP is shared equally by members who damaged that individual, including in earlier rounds. Leftover whole points go in first-hit order. For example, two contributors to a 25 XP wolf get 13 and 12 XP. A member who only passed, missed, healed or used a buff gets zero. Each new creature starts a fresh list. A chain spell can earn credit on several targets. **Victory** grants two bronze per point of XP represented by the group at the start of that fight. Three rats give 15 XP and 30 bronze (0.030 gold). No coins are paid for a retreat or defeat. A dungeon retry pays victory coins for the survivors in that retry.
 
-Outside Hardcore, defeat leaves the character at zero HP with progress intact. Fast travel to the City and choose **Rest** to clear wounds and mana expenditure. Rest costs nothing. Hardcore death resets the run. Temporary bonuses end on victory, escape or defeat.
+Outside Hardcore, battle continues until every eligible member falls. Defeat preserves progress. Fast travel to the City and choose **Rest** to clear wounds and mana expenditure. Rest costs nothing. In Hardcore a single death resets the party. Temporary bonuses end on victory, escape or defeat.
 
 ## Caves and ruins
 
 ### How do I explore a floor?
 
-The square map beside the local hex map is a single level drawn from six 8 × 4 layouts. The floor shape is visible from the start. Dark gaps are walls. Blank floor squares conceal their contents. You need rolled stats and positive HP to move.
+The square dungeon map on Action is a single level drawn from six 8 × 4 layouts. The floor shape is visible from the start. Dark gaps are walls. Blank floor squares conceal their contents. You need rolled stats and positive HP to move.
 
 | Mark | Meaning |
 | --- | --- |
@@ -337,9 +347,33 @@ The game accounts in bronze and displays three decimal places. **1 gold = 10 sil
 
 ### How do I buy or sell?
 
+Tap a member’s slot button directly in the City or mage tower. Empty slots are disabled. This also selects that character on Party and Inventory. Purchases use the shared purse and go into the selected pack.
+
 Open **City → Buy** or **Sell**. The market groups items by category. Each press trades one copy. City merchants pay half the base price rounded down to whole bronze. Unequip gear first. You can sell relics and signature scrolls in town, but they never enter the city’s purchase list. Learned spells cannot be sold.
 
-At a mage tower, the resident sells one signature scroll and shows your balance and carried quantity. Buying needs gold and either space in a matching stack or a free pack slot. Purchases cannot go into the waiting loot queue.
+At a mage tower, the resident sells one signature scroll and four potions. The shop shows your balance and carried quantity. Buying needs gold and either space in a matching stack or a free pack slot. Purchases cannot go into the waiting loot queue.
+
+### Which potions are always at a tower?
+
+Every mage sells a Healing potion (12 HP, 0.085 gold) and a Mana potion (8 mana, 0.090 gold), plus two choices from the other city potions. A Mana potion restores up to the missing amount. Use it from Inventory or a quick slot. Full mana blocks consumption. The city buys Mana potions for 0.045 gold but only towers stock them.
+
+### How do I imbue an item?
+
+At the tower, tap the intended member’s button, then select a weapon, helm or body item by pack slot, then press **Imbue** beside the desired effect. This spends shared gold immediately. Each item can take one permanent imbue, including a relic. There is no replacement or removal service. The bonus applies only while equipped, stacks across different items and adds nothing to the resale price.
+
+Each mage offers two or three of these nine effects. The mage’s `potions` and `imbues` lists in [places.json](places.json) keep those choices consistent across visits.
+
+| Bonus | Gold |
+| --- | --- |
+| +1 STR | 0.200 |
+| +1 CON | 0.180 |
+| +1 DEX | 0.220 |
+| +1 INT | 0.200 |
+| +3 maximum HP | 0.200 |
+| +3 maximum mana | 0.180 |
+| +1 AC | 0.290 |
+| +1 weapon attack roll | 0.270 |
+| +1 weapon damage | 0.250 |
 
 ## Equipment catalogue
 
@@ -418,34 +452,34 @@ All effects and learning DCs below are before skill bonuses. Mana applies only t
 
 ### Where can I buy each signature spell?
 
-Each mage has one exclusive scroll. **Bold map numbers** have a tower with default settings. Plain map numbers identify the assigned mage if a tower appears after changing Debug settings. To visit all 24, set Tower chance to 100% and apply locations. The table uses the shipped [places.json](places.json) assignments.
+Each mage has one exclusive scroll. Every map has exactly one mage tower. All 24 mages are available across the 32 maps. The table uses the shipped [places.json](places.json) assignments.
 
 | Mage | Map # | Signature scroll | Base effect | DC | Mana | Buy | Sell |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ilyra Cinder | 17 | Ember Drake | 3d6+4 damage | 13 | 4 | 0.250 | 0.125 |
 | Orren Glass | 14, 28 | Mirror Dance | +4 DEX | 11 | 3 | 0.200 | 0.100 |
-| Vessa Rime | **8** | Winter Rose | 2d8+4 damage | 12 | 3 | 0.225 | 0.112 |
-| Tobin Rook | **32** | Rook Swarm | 2d6+2 damage (chain) | 10 | 3 | 0.190 | 0.095 |
-| Neris Vale | **23** | Rising Spring | Heal 16 HP | 9 | 3 | 0.165 | 0.082 |
+| Vessa Rime | 8 | Winter Rose | 2d8+4 damage | 12 | 3 | 0.225 | 0.112 |
+| Tobin Rook | 32 | Rook Swarm | 2d6+2 damage (chain) | 10 | 3 | 0.190 | 0.095 |
+| Neris Vale | 23 | Rising Spring | Heal 16 HP | 9 | 3 | 0.165 | 0.082 |
 | Aldus Venn | 7 | Inkwell Sight | +5 INT | 14 | 4 | 0.245 | 0.122 |
 | Mira Bellweather | 5, 29 | Storm Peal | 4d6+1 damage (chain) | 17 | 5 | 0.330 | 0.165 |
-| Corvin Dusk | **13** | Grave Chorus | 3d6+2 damage (chain) | 14 | 4 | 0.265 | 0.132 |
+| Corvin Dusk | 13 | Grave Chorus | 3d6+2 damage (chain) | 14 | 4 | 0.265 | 0.132 |
 | Elowen Briar | 1 | Oakblood | +4 CON | 12 | 3 | 0.220 | 0.110 |
 | Jasper Quill | 18 | Living Script | 1d8+5 damage | 8 | 2 | 0.140 | 0.070 |
-| Sable Vey | **20** | Shadow Stitch | 2d4+7 damage | 11 | 3 | 0.210 | 0.105 |
-| Fenrick Moss | **10**, 30 | Knit Bone | Heal 28 HP | 14 | 4 | 0.260 | 0.130 |
-| Thalia Wren | **11** | Call of the Pack | 3d4+4 damage (chain) | 12 | 3 | 0.235 | 0.117 |
+| Sable Vey | 20 | Shadow Stitch | 2d4+7 damage | 11 | 3 | 0.210 | 0.105 |
+| Fenrick Moss | 10, 30 | Knit Bone | Heal 28 HP | 14 | 4 | 0.260 | 0.130 |
+| Thalia Wren | 11 | Call of the Pack | 3d4+4 damage (chain) | 12 | 3 | 0.235 | 0.117 |
 | Bram Flint | 9 | Basalt Hide | +6 CON | 16 | 4 | 0.300 | 0.150 |
-| Ysra Moonveil | **21** | Nightmare | 2d12+3 damage | 15 | 4 | 0.280 | 0.140 |
+| Ysra Moonveil | 21 | Nightmare | 2d12+3 damage | 15 | 4 | 0.280 | 0.140 |
 | Perrin Brass | 2, 25 | Golden Elixir | Heal 20 HP | 10 | 3 | 0.190 | 0.095 |
 | Maelis Thorn | 4, 19 | Chalk Ward | +5 CON | 14 | 4 | 0.250 | 0.125 |
 | Silas Greyhour | 3 | Borrowed Time | +6 DEX | 17 | 5 | 0.315 | 0.157 |
-| Anwen Starling | 26, **31** | Starlight Thread | Heal 24 HP | 13 | 4 | 0.235 | 0.117 |
-| Dorian Pike | **16** | Imp Ambush | 3d4+3 damage | 10 | 3 | 0.185 | 0.092 |
-| Liora Finch | **15**, 24 | Gale Stride | +5 DEX | 14 | 4 | 0.255 | 0.127 |
-| Caspar Knot | **27** | Rift Blade | 4d8+2 damage | 17 | 5 | 0.325 | 0.162 |
+| Anwen Starling | 26, 31 | Starlight Thread | Heal 24 HP | 13 | 4 | 0.235 | 0.117 |
+| Dorian Pike | 16 | Imp Ambush | 3d4+3 damage | 10 | 3 | 0.185 | 0.092 |
+| Liora Finch | 15, 24 | Gale Stride | +5 DEX | 14 | 4 | 0.255 | 0.127 |
+| Caspar Knot | 27 | Rift Blade | 4d8+2 damage | 17 | 5 | 0.325 | 0.162 |
 | Runa Ashmark | 12, 22 | Singing Steel | +5 STR | 15 | 4 | 0.285 | 0.142 |
-| Edrin Lark | **6** | Perfect Recall | +6 INT | 16 | 4 | 0.300 | 0.150 |
+| Edrin Lark | 6 | Perfect Recall | +6 INT | 16 | 4 | 0.300 | 0.150 |
 
 ## Bestiary
 
@@ -474,16 +508,16 @@ Group size is the number encountered. All other numbers are per creature on Norm
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| Keep character across reloads | Off | Saves the character snapshot described above. |
+| Keep party across reloads | Off | Saves the roster snapshot described above. |
 | Encounter chance | 10% | 0–100%. Applies to eligible open land on a new visit. |
 | Skip checks on cleared hexes | Off | Prevents repeat wandering groups after outdoor victories. |
-| Free monster attacks when fleeing | On | Turn off for a safe retreat. |
+| Free monster attack when fleeing | On | Turn off for a safe retreat. |
 | Chest on quiet land | 10% | 0–100%. Does not remove the guaranteed dungeon chest. |
 | Unlocked chest | 40% | 0–100%. Affects newly created chests. |
 | Base lockpick chance | 25% | 1–100% before training and penalties. |
 | Town | 2–3, 100% | Minimum and maximum each 0–6. |
 | Farm | 1–4, 100% | Minimum and maximum each 0–6, subject to available land and the combined site limit. |
-| Mage tower | 0–1, 40% | At most one tower per map. |
+| Mage tower | 1 | Guaranteed on every map. This is fixed. |
 | Maximum hexes per move | 1 | 0 for unlimited main-map range, otherwise 1–12. Water stays inaccessible. |
 
 Location chances are rolled once per map using the map number. They apply to the entire category. Six slots are shared among towers, towns and farms. The tower and towns have priority. The generator tries to reach at least four combined sites with farms when allowed. Terrain and configured limits can reduce that number.
@@ -499,6 +533,7 @@ Select **Apply locations** outside combat to regenerate the extra sites and retu
 | [places.json](places.json) | City and town names and descriptions, map assignments, farm produce, tower residents and scrolls, cave and ruin naming lists and sayings. |
 | [Archetype guide](archetypes/README.md) | Format and import instructions for [Fighter](archetypes/fighter.json), [Mage](archetypes/mage.json) and [Rogue](archetypes/rogue.json). |
 | [index.html](index.html) | Page layout, Rules, embedded offline definitions, XP and monster data in the `balance` JSON block. |
+| [party.js](party.js) | Roster, party slots, active member, turn order, snapshot fields and party save validation. |
 | [game.js](game.js) | Stat generation limits, game state, validation, save files and browser storage. |
 | [skills.js](skills.js) and [combat.js](combat.js) | Skill connections, derived attributes, weapon dice, armour, difficulty, combat and rewards. |
 | [trade.js](trade.js) | Prices in bronze, ordinary goods, relics, spell use and inventory. |
@@ -508,7 +543,7 @@ Select **Apply locations** outside combat to regenerate the extra sites and retu
 
 ### Why did my JSON edits not appear?
 
-When opened directly from disk, the game starts with embedded defaults. Use **Character → Import** to load an edited `places.json` by itself, or select one or more archetype JSON files together. Import again after further edits. On a hosted page the game fetches `places.json` on load, with built-in data as a fallback.
+When opened directly from disk, the game starts with embedded defaults. Use **Party → Import** to load an edited `places.json` by itself, or select one or more archetype JSON files together. Import again after further edits. On a hosted page the game fetches `places.json` on load, with built-in data as a fallback.
 
 Imported archetypes use the separate local storage key `mini-dnd.archetypes.v1`. A places file imported from disk can persist as `mini-dnd.places.v1`. On a hosted page an imported places file applies for that session. Keep the files themselves if local storage is blocked.
 

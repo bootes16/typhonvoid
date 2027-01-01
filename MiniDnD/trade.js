@@ -37,15 +37,32 @@ const relics=[
  {name:'Dragon mail',type:'body',price:1200,ac:6,hp:4},
  {name:'Mistweave',type:'body',price:1050,ac:4,hp:2,DEX:2}
 ];
+// Tower services stay separate from random drops and city stock.
+// An imbue stores just its effect key on the individual inventory item.
+const manaPotion={name:'Mana potion',type:'potion',price:90,mana:8};
+const towerBasics=[goods.find(g=>g.name==='Healing potion'),manaPotion];
+const imbues={
+ STR:{bonus:1,label:'+1 STR',price:200},
+ CON:{bonus:1,label:'+1 CON',price:180},
+ DEX:{bonus:1,label:'+1 DEX',price:220},
+ INT:{bonus:1,label:'+1 INT',price:200},
+ hp:{bonus:3,label:'+3 HP',price:200},
+ mana:{bonus:3,label:'+3 mana',price:180},
+ ac:{bonus:1,label:'+1 AC',price:290},
+ attack:{bonus:1,label:'+1 to hit',price:270},
+ damage:{bonus:1,label:'+1 weapon damage',price:250}
+};
+const canImbue=it=>['weapon','helm','body'].includes(it?.type)&&it.imbue===undefined;
 const lootPool=[...goods,...relics];
 const relicFor=item=>item&&relics.find(r=>r.name===item.name&&r.type===item.type);
 const isMagic=item=>item?.type==='scroll'||item?.type==='potion';
 // Tower scrolls are usable items but never enter the city or loot pools.
-const magicByName=name=>goods.find(g=>isMagic(g)&&g.name===name)||places.scrolls().find(g=>g.name===name);
+const magicByName=name=>name===manaPotion.name?manaPotion:goods.find(g=>isMagic(g)&&g.name===name)||places.scrolls().find(g=>g.name===name);
 const definition=item=>item&&(lootPool.find(g=>g.name===item.name&&g.type===item.type)||
- (item.type==='scroll'?magicByName(item.name):undefined));
+ (isMagic(item)&&magicByName(item.name)?.type===item.type?magicByName(item.name):undefined));
 const gold=n=>(n/1000).toFixed(3);
 function magicText(g){
+ if(g.mana)return 'Restore '+g.mana+' mana';
  if(g.heal)return 'Restore '+(g.heal+skillBonus('heal'))+' HP';
  if(g.spell){
   const [dice,flat=0]=g.spell.split('+');
@@ -59,6 +76,8 @@ const available=name=>game.items.reduce((n,it)=>n+(isMagic(it)&&it.name===name?i
 
 function validItem(it){
  if(typeof it?.name!=='string'||!it.name.trim()||it.name.length>60)return false;
+ if(it.imbue!==undefined&&(!['weapon','helm','body'].includes(it.type)||
+   typeof it.imbue!=='string'||!Object.hasOwn(imbues,it.imbue)))return false;
  if(it.type==='tool')return it.name==='Lockpicks';
  if(!isMagic(it))return ['weapon','helm','body'].includes(it.type);
  const n=it.quantity??1;
@@ -159,26 +178,72 @@ function trade(g,index){
  renderPack();
  renderShop();
 }
+function towerStock(mage){
+ return [mage.scroll,...towerBasics,...mage.potions.map(name=>magicByName(name))];
+}
+function towerRow(parent,title,detail,action,disabled,handler){
+ const row=document.createElement('div'),label=document.createElement('div');
+ const button=document.createElement('button');
+ row.className='market-row';
+ label.textContent=title;
+ if(detail){
+  const note=document.createElement('small');
+  note.textContent=detail;
+  label.append(note);
+ }
+ button.textContent=action;
+ button.disabled=disabled;
+ button.onclick=handler;
+ row.append(label,button);
+ parent.append(row);
+}
 function renderTower(){
  const active=worldMap.currentSite()==='Mage tower';
  $('tower-shop').hidden=!active;
  if(!active)return;
- const g=places.mage(game.world.seed).scroll;
- const button=$('tower-buy'),full=destination(g)<0;
- $('tower-scroll').textContent=g.name+' scroll';
- $('tower-effect').textContent=effectText(g);
- $('tower-wallet').textContent=gold(game.bronze)+' gold · '+available(g.name)+' carried'+
-  (game.learned.includes(g.name)?' · Learned':'')+(full?' · Pack full':'');
- button.textContent='Buy '+gold(g.price);
- button.disabled=full||game.bronze<g.price;
- button.onclick=()=>{
-  if(worldMap.currentSite()!=='Mage tower'||places.mage(game.world.seed).scroll!==g||
-     game.bronze<g.price||!putInPack(g))return;
-  game.bronze-=g.price;
-  resetTools();
-  renderPack();
-  renderTower();
+ const mage=places.mage(game.world.seed),owner=inspected();
+ const stock=$('tower-stock'),choice=$('imbue-item'),result=$('tower-result');
+ const here=()=>worldMap.currentSite()==='Mage tower'&&places.mage(game.world.seed)===mage&&inspected()===owner;
+ result.textContent='';
+ $('tower-wallet').textContent=gold(game.bronze)+' gold';
+ stock.replaceChildren();
+ for(const g of towerStock(mage)){
+  const full=destination(g)<0;
+  towerRow(stock,g.name+(g.type==='scroll'?' scroll':'')+' ×'+available(g.name),
+   effectText(g)+(game.learned.includes(g.name)?' · Learned':''),
+   full?'Pack full':'Buy '+gold(g.price),full||game.bronze<g.price,()=>{
+    if(!here()||game.bronze<g.price||!putInPack(g))return;
+    game.bronze-=g.price;
+    resetTools();
+    renderPack();
+    renderTower();
+   });
+ }
+ const offers=$('imbue-offers');
+ choice.replaceChildren();
+ choice.add(new Option('Choose equipment',''));
+ game.items.forEach((it,i)=>{
+  if(canImbue(it))choice.add(new Option((i+1)+'. '+it.name+
+    (Object.values(game.equipped).includes(i)?' (equipped)':''),String(i)));
+ });
+ choice.disabled=choice.options.length===1;
+ if(choice.disabled)choice.options[0].text='No eligible equipment';
+ choice.value='';
+ choice.onchange=()=>{
+  offers.replaceChildren();
+  const index=choice.value===''?-1:Number(choice.value),it=game.items[index];
+  for(const key of mage.imbues){
+   const effect=imbues[key];
+   towerRow(offers,effect.label,'','Imbue '+gold(effect.price),!canImbue(it)||game.bronze<effect.price,()=>{
+    if(!here()||choice.value!==String(index)||game.items[index]!==it||!canImbue(it)||game.bronze<effect.price)return;
+    it.imbue=key;
+    game.bronze-=effect.price;
+    refreshMember();
+    result.textContent=it.name+' · '+effect.label;
+   });
+  }
  };
+ choice.onchange();
 }
 function renderShop(){
  const list=$('stock'),top=list.scrollTop;
@@ -200,7 +265,7 @@ function renderShop(){
    label.textContent=it.name+(selling&&isMagic(it)?' ×'+it.quantity:'');
    if(g){
     const note=document.createElement('small');
-    note.textContent=isMagic(g)?effectText(g):gearText(g);
+    note.textContent=isMagic(g)?effectText(g):gearText(it);
     label.append(note);
    }
    const equipped=selling&&Object.values(game.equipped).includes(i);
@@ -250,7 +315,7 @@ function renderItems(){
    }
    const description=isMagic(it)?effectText(definition(it)):gearText(it);
    cell.append(it.name,detail,itemStats(description));
-   if(relicFor(it))cell.className+=' relic';
+   if(relicFor(it)||it.imbue)cell.className+=' relic';
   }
   $('items').append(cell);
  });
@@ -323,6 +388,13 @@ function learn(index){
  $('pack-message').textContent='Rolled '+roll+(bonus?' + '+bonus:'')+' vs '+g.dc+' · '+(success?'Learned '+g.name:'Learning failed')+'. One scroll spent.';
  renderPack();
 }
+function restoreMana(item){
+ const h=hero();
+ if(!h)return 0;
+ const amount=Math.min(item.mana,h.maxMana-h.mana);
+ if(amount)game.manaSpent=h.maxMana-h.mana-amount;
+ return amount;
+}
 function restoreHealth(item){
  const h=hero();
  if(!h||!game.wounds)return 0;
@@ -338,7 +410,14 @@ function useMagic(g,index){
   return;
  }
  let message;
- if(g.heal){
+ if(g.mana){
+  const amount=restoreMana(g);
+  if(!amount){
+   $('pack-message').textContent=game.stats?'Already at full mana.':'Roll your stats first.';
+   return;
+  }
+  message='Restored '+amount+' mana.';
+ }else if(g.heal){
   const amount=restoreHealth(g);
   if(!amount){
    $('pack-message').textContent=game.stats?'Already at full HP.':'Roll your stats first.';

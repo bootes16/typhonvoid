@@ -173,12 +173,7 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 .hex[data-reachable=true] polygon{stroke:#406744;stroke-width:2.4;transform:scale(.94)}
 .hex[data-reachable=true]:focus-visible polygon{stroke:#8b3214;stroke-width:4}
 
-/* Local travel and visited terrain */
-#local-travel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-#local-map{width:44%;max-width:156px;flex:none;touch-action:manipulation}
-#local-travel h2{margin:0 0 5px}
-#crossings{display:flex;flex-wrap:wrap;gap:4px}
-#crossings button{font-size:12px;padding:6px;white-space:normal}
+/* Visited terrain */
 /* Paint visited SVG shapes directly, keeping movement outlines at full contrast. */
 .hex.Forest[data-visited="true"] polygon{fill:#ced8cb}
 .hex.Swamp[data-visited="true"] polygon{fill:#d8d9c6}
@@ -235,7 +230,6 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 
 #world .hex[aria-pressed=true][aria-disabled=false]{cursor:pointer}
 #city-arrival{font-style:italic;line-height:1.35;margin:0 0 10px}
-#local-travel h2{overflow-wrap:anywhere}
 
 /* One compact, four-row floor. Empty grid spaces are solid rock. */
 #dungeon{padding:0;margin:0 auto 8px;max-width:288px}
@@ -246,18 +240,24 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #floor-grid button[aria-current]{background:#104e44;color:white}
 #floor-note{text-align:center;margin-top:4px;font:13px Arial,sans-serif;color:#58492e}
 
-/* Give the floor most of the width and keep the site name above both maps. */
-#local-travel:has(#dungeon:not([hidden])){
- display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:5px 7px;
- grid-template-areas:"name name" "floor hex" "links links"
-}
-#local-travel:has(#dungeon:not([hidden]))>div{display:contents}
-#local-travel:has(#dungeon:not([hidden])) h2{grid-area:name;margin:0;font-size:19px}
-#dungeon:not([hidden]){grid-area:floor;width:100%;margin:0 auto}
-#dungeon:not([hidden])+#local-map{grid-area:hex;width:100%;align-self:start}
-#crossings{grid-area:links}
-#crossings:empty{display:none}
-#local-travel:has(#dungeon:not([hidden])):has(#site-saying:not([hidden])){
- grid-template-areas:"name name" "lore lore" "floor hex" "links links"
-}
-#site-saying{grid-area:lore;margin:0 0 2px;color:#594b33;font:italic 14px/1.25 Georgia,serif}
+#action-title{margin:0 0 8px;overflow-wrap:anywhere;font-size:19px}
+#site-saying{margin:0 0 6px;color:#594b33;font:italic 14px/1.25 Georgia,serif}
+
+.party-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.party-row>div{min-width:0}
+.member-buttons button{min-width:0;padding:5px 3px;min-height:44px}
+.member-buttons button[aria-pressed=true],#combat-party [aria-current]{background:#174b40;color:#fff9ec}
+.member-buttons strong,.member-buttons small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#manage-slot{margin-bottom:8px;font-size:12px}
+#roster-options{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px}
+#roster-options button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#pack h2{margin-top:6px}
+#combat-party>div{padding:6px 3px;border:1px solid #b9a887;border-radius:4px;font:13px/1.4 system-ui;text-align:center}
+#combat-party strong,#combat-party span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#combat-party .down{opacity:.62}
+#combat-buttons{grid-template-columns:repeat(3,1fr)}
+#turn-name{overflow-wrap:anywhere;color:#215646;font:bold 14px system-ui}
+#tower-shop{margin-bottom:12px}
+#tower-wallet,#tower-result:not(:empty){display:block;color:#215646;overflow-wrap:anywhere;padding:5px 0}
+#tower-shop label{display:block;margin-top:10px}
+#tower-shop .market-row{padding:4px 0}

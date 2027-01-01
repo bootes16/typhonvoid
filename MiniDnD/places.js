@@ -34,9 +34,18 @@ const places=(()=>{
    if(!filled(data.townLore[id]))throw Error('Add a townLore description for town '+id+'.');
   }
   data.mages??=defaults.mages;
-  const namesInUse=new Set(lootPool.map(item=>item.name));
+  const namesInUse=new Set([...lootPool,manaPotion].map(item=>item.name));
   for(const [id,mage] of Object.entries(data.mages)){
    mage.scroll??=defaults.mages[id]?.scroll;
+   const fallback=defaults.mages[id]??defaults.mages[1];
+   mage.potions??=fallback.potions;
+   mage.imbues??=fallback.imbues;
+   if(!Array.isArray(mage.potions)||mage.potions.length!==2||new Set(mage.potions).size!==2||
+      mage.potions.some(n=>!goods.some(g=>g.name===n&&g.type==='potion'&&!towerBasics.includes(g)))||
+      !Array.isArray(mage.imbues)||![2,3].includes(mage.imbues.length)||
+      new Set(mage.imbues).size!==mage.imbues.length||
+      mage.imbues.some(k=>typeof k!=='string'||!Object.hasOwn(imbues,k)))
+    throw Error('Check potions and imbues for mage '+id+'.');
    const g=mage.scroll;
    const range=(n,max)=>Number.isInteger(n)&&n>0&&n<=max;
    if(g?.type!=='scroll'||!filled(g.name)||g.name.length>60||namesInUse.has(g.name)||
@@ -76,7 +85,7 @@ const places=(()=>{
  function apply(config){
   const old=data;
   data=config;
-  if(!validPack(game)){
+  if(!game.roster.every(validPack)){
    data=old;
    throw Error('The new file removes a spell this character uses.');
   }

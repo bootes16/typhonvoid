@@ -74,7 +74,7 @@ const initialRole=archetypeData[0].name;
 function freshGame(role,stats=null,difficulty='normal',hardcore=false){
  return {version:1,xp:0,name:'',role,stats,difficulty,hardcore,bronze:1203,...startingPack(role)};
 }
-let game=freshGame(initialRole);
+let game=partyGame(freshGame(initialRole));
 const keys=Object.keys(names);
 
 // ===== STAT GENERATION AND LIMITS =====
@@ -164,14 +164,18 @@ function showMode(){
  for(const mode of Object.keys(difficultyRates))$(mode).checked=game.difficulty===mode;
  $('hardcore').checked=game.hardcore;
  $('difficulty').disabled=inBattle();
- $('mode-hint').textContent=game.hardcore?'Permadeath on · Changing difficulty or base rolls resets this run.':'';
+ $('mode-hint').textContent=game.hardcore?'Hardcore · Any death, difficulty change or reroll resets the whole roster.':'';
 }
 function confirmReset(change){
- return window.confirm(change+' starts over at level 1 and clears your name, skills, gear, coins and map progress. Continue?');
+ return window.confirm(change+' resets the entire roster, names, skills, gear, coins and world progress. Continue?');
 }
 function resetRun(message,changes={}){
- const {role,stats,difficulty,hardcore}={...game,...changes};
- game=freshGame(role,stats,difficulty,hardcore);
+ const roster=game.roster.map((m,id)=>{
+  const {role,stats}=id===inspected()?{...m,...changes}:m;
+  return memberData(freshGame(role,stats));
+ });
+ game=partyGame({version:2,bronze:1203,roster,lineup:game.lineup,selectedSlot:game.selectedSlot,
+  difficulty:changes.difficulty??game.difficulty,hardcore:changes.hardcore??game.hardcore});
  render();
  tabs[0].click();
  $('message').textContent=message;
@@ -195,6 +199,7 @@ for(const mode of Object.keys(difficultyRates)){
 $('hardcore').onchange=()=>changeMode(game.difficulty,$('hardcore').checked);
 $('player').oninput=e=>{
  game.name=e.target.value;
+ renderParty();
  characterCache.save();
 };
 $('role').onchange=e=>{
@@ -344,12 +349,16 @@ $('file').onchange=async e=>{
    return;
   }
   if(records.length===1 && next?.version!==undefined){
-   if(!archetypes.has(next.role))throw Error('Import the missing archetype first.');
-   const retrain=oldSkills(next.skills);
-   if(retrain)next.skills=[];
-   const relocated=worldMap.migrate(next.world,{...debugDefaults,...next.debug});
-   if(!valid(next))throw Error('Invalid Mini DnD save.');
-   game=next;
+   if(![1,2].includes(next.version))throw Error('Unknown save version.');
+   const incoming=asParty(next);
+   let retrain=false;
+   for(const m of incoming.roster){
+    if(!archetypes.has(m.role))throw Error('Import the missing archetype first.');
+    if(oldSkills(m.skills)){m.skills=[];retrain=true;}
+   }
+   const relocated=worldMap.migrate(incoming.world,{...debugDefaults,...incoming.debug});
+   if(!validParty(incoming))throw Error('Invalid Mini DnD save.');
+   game=partyGame(incoming);
    render();
    $('message').textContent=retrain?'Game loaded. Your previous skill points are available in the new tree.':'Game loaded.';
    if(relocated)$('message').textContent+=' Previous map unavailable. Moved to Map 1.';
@@ -361,17 +370,17 @@ $('file').onchange=async e=>{
   records.forEach(checkArchetype);
   const incoming=new Set(records.map(data=>data.name));
   if(incoming.size!==records.length)throw Error('Choose one file per archetype name.');
-  const reset=incoming.has(game.role) &&
-   JSON.stringify(archetypes.get(game.role))!==JSON.stringify(records.find(d=>d.name===game.role));
-  if(reset && !(game.hardcore?confirmReset('Replacing the current archetype and clearing base rolls'):
-   window.confirm('Updating '+game.role+' will reset current stats, skills and gear. Continue?')))return;
+  const changed=game.roster.filter(m=>incoming.has(m.role)&&
+   JSON.stringify(archetypes.get(m.role))!==JSON.stringify(records.find(d=>d.name===m.role)));
+  if(changed.length&&!(game.hardcore?confirmReset('Replacing an archetype'):
+   window.confirm('Reset stats, skills and gear for all characters using the changed archetypes?')))return;
   for(const data of records){
    customRoles.set(data.name,data);
    archetypes.set(data.name,data);
   }
   populateRoles();
-  if(reset&&game.hardcore)game=freshGame(game.role,null,game.difficulty,true);
-  else if(reset)Object.assign(game,startingPack(game.role),{stats:null});
+  for(const m of changed)Object.assign(m,startingPack(m.role),{stats:null});
+  if(changed.length&&game.hardcore)resetRun('Archetypes updated.');
   render();
   $('message').textContent='Imported '+[...incoming].join(', ')+'.';
   try{
@@ -394,53 +403,39 @@ $('monsters').innerHTML=monsters.map(m=>
  `<tr><th scope="row">${m.name}</th><td>${m.count}</td><td>${m.ac}</td><td>${m.hp}</td><td>${m.damage}</td><td>${m.xp}</td></tr>`
 ).join('');
 
-function renderXP(){
+function renderXP(sheet=true){
  const next=levelXP.findIndex(total=>total>game.xp);
  const level=next===-1?levelXP.length:next;
- $('combat-level').textContent=$('level').textContent='Level '+level;
- $('combat-xp').textContent=$('xp').textContent=numberText(game.xp)+' XP';
- $('remaining').textContent=next===-1?'Maximum level':numberText(levelXP[next]-game.xp)+' XP to next level';
+ $('combat-level').textContent='Level '+level;
+ $('combat-xp').textContent=numberText(game.xp)+' XP';
+ const remaining=next===-1?'Maximum level':numberText(levelXP[next]-game.xp)+' XP to next level';
+ if(sheet){
+  $('level').textContent='Level '+level;
+  $('xp').textContent=numberText(game.xp)+' XP';
+  $('remaining').textContent=remaining;
+ }
  const gauge=$('xp-gauge');
  const start=levelXP[level-1];
  gauge.max=next===-1?1:levelXP[next]-start;
  gauge.value=next===-1?1:game.xp-start;
  $('combat-next').textContent=next===-1?'Max level':numberText(levelXP[next]-game.xp)+' XP to level '+(level+1);
- gauge.setAttribute('aria-valuetext',$('remaining').textContent);
+ gauge.setAttribute('aria-valuetext',remaining);
 }
 
 function render(){
  game.debug={...debugDefaults,...game.debug};
- game.manaSpent??=0;
  showDebug();
  game.difficulty??='normal';
  game.hardcore??=false;
- while(game.items.length<12)game.items.push(null);
- game.equipped.tool??=null;
- game.pendingLoot??=[];
- game.skills??=[];
- game.quick??=Array(4).fill(null);
- game.effects??={};
- game.learned??=[];
- resetTools();
- game.wounds ??= 0;
- game.xp ??= 0;
- renderXP();
- game.world ??= worldMap.initial();
+ game.world??=worldMap.initial();
  worldMap.show(game.world);
- $('player').value=game.name;
- $('role').value=game.role;
- renderStats();
- renderSkills();
- renderPack();
+ refreshMember();
 }
 // Keep browser persistence separate from full game exports. Level is derived
 // from XP, and equipment and quick slots refer to the saved inventory.
 const characterCache=(()=>{
  const key='miniDnDCharacter';
  const toggle=$('remember'),status=$('storage-status');
- const fields=['version','name','role','stats','xp','skills','items','equipped',
-  'quick','learned','pendingLoot','bronze'];
- const snapshot=source=>Object.fromEntries(fields.map(k=>[k,source[k]]));
  function cookie(){
   try{
    return document.cookie.split(/;\s*/).find(s=>s.startsWith(key+'='))?.slice(key.length+1);
@@ -454,7 +449,7 @@ const characterCache=(()=>{
  }
  function save(){
   if(!toggle.checked)return;
-  const json=JSON.stringify({enabled:true,...snapshot(game)});
+  const json=JSON.stringify(partySnapshot());
   const encoded=encodeURIComponent(json);
   if(encoded.length<4000){
    try{
@@ -473,7 +468,7 @@ const characterCache=(()=>{
    clearCookie();
    status.textContent='Saved in local storage because the cookie was unavailable or too large.';
   }catch{
-   status.textContent='Browser storage unavailable. Export your character to keep it.';
+   status.textContent='Browser storage unavailable. Export your party to keep it.';
   }
  }
  function restore(){
@@ -483,12 +478,12 @@ const characterCache=(()=>{
    const json=encoded?decodeURIComponent(encoded):localStorage.getItem(key);
    if(!json)return;
    const stored=JSON.parse(json);
-   const candidate=snapshot(stored);
-   if(stored.enabled!==true||!valid(candidate))throw Error();
-   game=candidate;
+   const candidate=asParty(stored);
+   if(stored.enabled!==true||!validParty(candidate))throw Error();
+   game=partyGame(candidate);
    toggle.checked=true;
   }catch{
-   status.textContent='Could not restore a saved character from this browser.';
+   status.textContent='Could not restore a saved party from this browser.';
   }
  }
  toggle.onchange=()=>{

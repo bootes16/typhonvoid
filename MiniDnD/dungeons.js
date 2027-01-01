@@ -59,7 +59,7 @@ const dungeons=(()=>{
  }
  function move(w,to){
   const id=w.selected,k=key(w,id),tiles=plan(w,id),p=w.dungeons[k];
-  if(!hero()?.hp||inBattle()||!reachable(p,to)||tiles[to]==='#')return;
+  if(!living().length||inBattle()||!reachable(p,to)||tiles[to]==='#')return;
   const from=p.pos;
   p.pos=to;
   if(!p.seen.includes(to))p.seen.push(to);
@@ -81,7 +81,7 @@ const dungeons=(()=>{
   const id=w.selected,k=key(w,id),tiles=plan(w,id),p=w.dungeons?.[k];
   if(!p?.groups)return;
   const grid=$('floor-grid'),locked=inBattle(),chest=w.chests?.[k];
-  const buttons=[],ready=!!hero()?.hp;
+  const buttons=[],ready=!!living().length;
   for(let i=0;i<tiles.length;i++){
    if(tiles[i]==='#')continue;
    const b=document.createElement('button'),here=i===p.pos,room=roomAt(tiles,i);

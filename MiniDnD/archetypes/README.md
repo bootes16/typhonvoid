@@ -4,10 +4,10 @@ Open index.html directly in a browser. The three default archetypes are
 embedded as JSON in index.html so the game can start offline.
 
 1. Edit a JSON file here or copy one and change its name field.
-2. On the Character tab, click Import and select one or more archetype files.
+2. On the Party tab, click Import and select one or more archetype files.
 3. Select the new archetype in the dropdown. Import the file again after edits.
 
-A matching name updates an existing archetype. Updating the active one
+A matching name updates an existing archetype. Updating one in the roster
 asks before resetting stats and gear. Export your game first to keep a copy.
 The browser remembers imported definitions when local storage is available.
 On another device, import any custom archetype before loading its saved game.

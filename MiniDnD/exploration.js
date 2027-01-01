@@ -1,6 +1,6 @@
 'use strict';
 // Only the new sites use these settings. Existing city and dungeon rolls stay fixed.
-const siteDefaults={townMin:2,townMax:3,townChance:100,farmMin:1,farmMax:4,farmChance:100,towerChance:40};
+const siteDefaults={townMin:2,townMax:3,townChance:100,farmMin:1,farmMax:4,farmChance:100};
 const treasureDefaults={chestChance:10,unlockedChance:40,pickChance:25};
 function validExplorationSettings(d){
  if(!d)return false;
@@ -13,21 +13,20 @@ function validExplorationSettings(d){
 function placeSites(cells,random,settings){
  const roll=(low,high)=>low+Math.floor(random()*(high-low+1));
  const chance=key=>random()*100<settings[key];
- const tower=chance('towerChance');
- const towns=chance('townChance')?Math.min(6-Number(tower),roll(settings.townMin,settings.townMax)):0;
- const used=towns+Number(tower);
+ random(); // Consume the former tower roll to preserve existing seeded layouts.
+ const towns=chance('townChance')?Math.min(5,roll(settings.townMin,settings.townMax)):0;
+ const used=towns+1;
  const max=Math.min(6-used,settings.farmMax);
  const min=Math.min(max,Math.max(settings.farmMin,4-used));
  const farms=chance('farmChance')?roll(min,max):0;
  const free=()=>cells.filter(c=>!c.site&&c.type!=='Water');
  const pick=list=>list[roll(0,list.length-1)];
- if(tower){
-  const choices=free().filter(c=>['Mountain','Forest','Swamp'].includes(c.type));
-  // Prefer non-farmland to preserve mountain space for farms.
-  const woods=choices.filter(c=>c.type!=='Mountain');
-  const cell=pick(woods.length?woods:choices);
-  if(cell)cell.site='Mage tower';
- }
+ // Reserve one site for the tower, preferring non-farmland.
+ const choices=free().filter(c=>['Mountain','Forest','Swamp'].includes(c.type));
+ const woods=choices.filter(c=>c.type!=='Mountain');
+ const tower=pick(woods.length?woods:choices.length?choices:free());
+ if(!choices.length)tower.type='Forest';
+ tower.site='Mage tower';
  for(let i=0;i<farms;i++){
   const fields=free().filter(c=>['Plains','Mountain'].includes(c.type));
   if(!fields.length)break;
