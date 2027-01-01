@@ -208,32 +208,34 @@ Rogues can also learn **Lockpicking** after Agility. It adds 20 percentage point
 
 ### What stays the same when I return to a map?
 
-Choose a **Seed** from 1 to 32 under **Debug → World map**. One seed determines both available chapters. Select either chapter freely outside combat. With the same seed and settings, geography, locations, names, tower offerings, dungeon layouts and dungeon groups repeat. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
+Choose a **Seed** from 1 to 32 under **Debug → World map**. One seed determines all three chapters. Select any chapter freely outside combat. With the same seed and settings, geography, locations, names, tower offerings, dungeon layouts and dungeon groups repeat. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
 
 ### How many locations should I expect per chapter?
 
 These are the generator’s default placement targets and limits. Each region covers 84 hexes, regardless of the window size selected in Debug.
 
-| Map feature | Chapter 1 | Chapter 2 |
-| --- | ---: | ---: |
-| World dimensions | 14 × 18 | 21 × 24 |
-| Default windows wide × high | 2 × 1½ | 3 × 2 |
-| Total hexes | 252 | 504 |
-| Regions | 3 | 6 |
-| Cities | 3 | 6 |
-| Mage towers | 3 | 6 |
-| Towns | 6–9 | 12–18 |
-| Farms | 3–9 | 6–18 |
-| Caves | 0–15 | 0–30 |
-| Ruins | 9–24 | 18–48 |
-| **Caves and ruins combined** | **24** | **48** |
-| **Total locations targeted** | **39–45** | **78–90** |
+| Map feature | Chapter 1 | Chapter 2 | Chapter 3 |
+| --- | ---: | ---: | ---: |
+| World dimensions | 14 × 18 | 21 × 24 | 21 × 24 |
+| Default windows wide × high | 2 × 1½ | 3 × 2 | 3 × 2 |
+| Total hexes | 252 | 504 | 504 |
+| Regions | 3 | 6 | 6 |
+| Cities | 3 | 6 | 6 |
+| Mage towers | 3 | 6 | 6 |
+| Towns | 6–9 | 12–18 | 12–18 |
+| Farms | 3–9 | 6–18 | 6–18 |
+| Caves | 0–15 | 0–30 | 0–30 |
+| Ruins | 9–24 | 18–48 | 18–48 |
+| **Caves and ruins combined** | **24** | **48** | **48** |
+| **Total locations targeted** | **39–45** | **78–90** | **78–90** |
+
+Chapter 3 uses Chapter 2’s size and location rules. Forests and plains have patchy snow, mountains are fully snow-covered and water is frozen. Ice follows normal water crossing rules. There are no swamps or deserts, so caves occur only in mountains.
 
 - **Dungeons.** Each region has eight dungeons. Up to five can be caves on Mountain or Desert hexes. The rest are ruins. Every additional cave replaces one ruin.
 - **Settlements.** Each region has one City and one mage tower. The tower, towns and farms share a six-site cap. Two towns leave room for up to three farms, while three towns leave room for two. A shortage of open Plains or Mountain hexes can reduce farms and total locations below the target.
 - **Totals.** The generator targets 13–15 locations per region. Count each dungeon once. Wandering monsters and treasure chests are encounters, not additional map locations.
 
-Each 84-hex region uses the original terrain and location rules. Chapter 1 keeps the original map in its upper left, adds a second region beside it and a 14 × 6 strip below both. Chapter 2 has two rows of three regions. You can walk across boundaries without loading another map.
+Each 84-hex region uses the original terrain and location rules. Chapter 1 keeps the original map in its upper left, adds a second region beside it and a 14 × 6 strip below both. Chapters 2 and 3 each have two rows of three regions. You can walk across boundaries without loading another map.
 
 Changing seed or chapter starts the party at the destination’s first City. The current visit ends, but visited land, cleared encounters, chests and dungeon progress stay separate for each seed and chapter. Export saves your current position and progress. Older saves without a chapter open in Chapter 1.
 
@@ -528,6 +530,8 @@ Each mage has one exclusive scroll. Each 84-hex region has one tower. The seed c
 
 ### What can I encounter on open land?
 
+Chapter 3 gives each creature a winter name in combat and the Bestiary. A Snow Wolf has the same stats and rewards as a Wolf.
+
 Group size is the number encountered. All other numbers are per creature on Normal. Attack is the bonus on its d20 roll. Damage is what one successful hit deals. A creature can also appear in a dungeon outside its outdoor habitat.
 
 | Creature | Group | AC | HP | Attack | Damage | XP | Outdoor terrain |
@@ -561,7 +565,7 @@ Group size is the number encountered. All other numbers are per creature on Norm
 | Town | 2–3, 100% | Minimum and maximum each 0–6. |
 | Farm | 1–4, 100% | Minimum and maximum each 0–6, subject to available land and the combined site limit. |
 | Mage tower | 1 | Guaranteed in every 84-hex region. |
-| Seed | 1 | 1–32. Sets the world for both chapters. |
+| Seed | 1 | 1–32. Sets the world for all three chapters. |
 | Map window | Device default | 4–14 columns and 5–18 rows. |
 | Maximum hexes per move | 1 | 0 for unlimited main-map range, otherwise 1–12. Water stays inaccessible. |
 

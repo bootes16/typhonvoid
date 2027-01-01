@@ -157,9 +157,9 @@ function enemyTurn(m,messages){
  if(hits(dieRoll(20),bonus,h.ac,'enemy')){
   const damage=Math.min(h.hp,rollDamage(m.damage));
   game.roster[id].wounds+=damage;
-  messages.push(m.name+' hits '+memberName(id)+' for '+damage+'.');
+  messages.push(monsterName(m.name,game.world.chapter)+' hits '+memberName(id)+' for '+damage+'.');
   if(damage===h.hp)messages.push(memberName(id)+' falls.');
- }else messages.push(m.name+' misses '+memberName(id)+'.');
+ }else messages.push(monsterName(m.name,game.world.chapter)+' misses '+memberName(id)+'.');
 }
 function memberTurn(action,slot,f,m,messages){
  if(action==='pass'){
@@ -224,7 +224,7 @@ function takeTurn(action,slot){
   f.contributors=[];
  }
  if(game.hardcore&&before.some(i=>!asMember(i,hero)?.hp)){
-  resetRun('Hardcore death against '+m.name+'. Party reset. Base rolls kept.');
+  resetRun('Hardcore death against '+monsterName(m.name,game.world.chapter)+'. Party reset. Base rolls kept.');
   return;
  }
  if(f.status!=='active'){
@@ -289,9 +289,9 @@ const quietLines={
 function sceneText(w){
  const v=w.visit,status=v?.fight?.status;
  if(status==='victory'){
-  return v.monster+' defeated. '+(v.site&&dungeons.cleared(w,w.selected)?'The dungeon falls silent.':'You move on.');
+  return monsterName(v.monster,w.chapter)+' defeated. '+(v.site&&dungeons.cleared(w,w.selected)?'The dungeon falls silent.':'You move on.');
  }
- if(status==='escaped')return 'You slip away from the '+v.monster.toLowerCase()+'.';
+ if(status==='escaped')return 'You slip away from the '+monsterName(v.monster,w.chapter).toLowerCase()+'.';
  if(status==='defeat')return 'The party falls. The fighting stops.';
  const k=worldMap.key(w),floor=w.dungeons?.[k];
  if(v?.chest)return w.chests[k].state==='broken'?'Splinters litter the ground.':'The chest lies empty.';
@@ -351,7 +351,7 @@ function renderActor(v,fighting){
  $('monster-art').setAttribute('d',monsterArt[m.name]);
  const f=v.fight;
  const left=f?.left??v.count;
- const name=m.name==='Rat pack'?'Rat':m.name==='Crows'?'Crow':m.name;
+ const name=monsterName(m.name,game.world.chapter,true);
  $('enemy').textContent=left+' × '+name;
  $('enemy-stats').textContent=left?'Target HP '+(f?.hp??m.hp)+' / '+m.hp+' · AC '+m.ac+' · '+m.damage+' damage · '+m.xp+' XP each':'Group defeated';
  const result={victory:'Victory',defeat:'Defeat',escaped:'Escaped'};

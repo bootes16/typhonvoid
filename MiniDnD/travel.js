@@ -13,7 +13,14 @@ const travel=(()=>{
   Swamp:['the flooded cypress groves','the reed beds','the misty fens','the blackwater marshes']
  };
  // Weather phrases follow "in". Terrain phrases include their own article.
- const weather=['clear morning light','a cool breeze','the still air of a hot afternoon',
+ const winterTerrain={
+  Plains:['the frost-speckled fields','the patchy snow on the grasslands','the frozen meadows','the windswept stubble'],
+  Forest:['the snow-dusted pines','the frosty woods','the birches under a dusting of snow','the ice-rimmed thickets'],
+  Mountain:['the snowbound pass','the white peaks','the deep drifts along the ridge','the snowfields above the tree line']
+ };
+ const winterWeather=['a light snowfall','a bitter north wind','the pale winter sun','a flurry of snow',
+  'the still air after a blizzard','a freezing fog','the blue light of dawn','the last light of a short day'];
+ const mildWeather=['clear morning light','a cool breeze','the still air of a hot afternoon',
   'a fine drizzle','a gusty west wind','the grey light of an overcast sky',
   'a thin morning haze','the first chill of evening'];
  const templates=[
@@ -59,7 +66,8 @@ const travel=(()=>{
    panel.hidden=activity.hidden=true;
    return;
   }
-  const places=terrain[type];
+  const weather=world.chapter===3?winterWeather:mildWeather;
+  const places=world.chapter===3?winterTerrain[type]:terrain[type];
   let visit=world.visit;
   if(revisit||!visit||visit.type!==type||!inRange(visit.place,places)||
      !inRange(visit.weather,weather)||!inRange(visit.text,templates)){

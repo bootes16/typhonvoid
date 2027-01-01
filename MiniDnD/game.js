@@ -419,9 +419,11 @@ $('levels').innerHTML=levelXP.map((total,i)=>{
  const gap=i+1<levelXP.length ? numberText(levelXP[i+1]-total) : 'Max';
  return `<tr><th scope="row">${i+1}</th><td>${numberText(total)}</td><td>${gap}</td></tr>`;
 }).join('');
-$('monsters').innerHTML=monsters.map(m=>
- `<tr><th scope="row">${m.name}</th><td>${m.count}</td><td>${m.ac}</td><td>${m.hp}</td><td>${m.damage}</td><td>${m.xp}</td></tr>`
-).join('');
+function renderBestiary(chapter){
+ $('monsters').innerHTML=monsters.map(m=>
+  `<tr><th scope="row">${monsterName(m.name,chapter)}</th><td>${m.count}</td><td>${m.ac}</td><td>${m.hp}</td><td>${m.damage}</td><td>${m.xp}</td></tr>`
+ ).join('');
+}
 
 function renderXP(sheet=true){
  const next=levelXP.findIndex(total=>total>game.xp);

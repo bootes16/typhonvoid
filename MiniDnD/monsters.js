@@ -1,4 +1,16 @@
 'use strict';
+// Display aliases only. Saves, encounter tables and artwork use the original names.
+const winterMonsters={
+ 'Rat pack':'Snow Rat Pack', Crows:'Winter Crows', 'Cave bat':'Frost Bat',
+ 'Bog slime':'Slush Slime', Goblin:'Tundra Goblin', Wolf:'Snow Wolf',
+ Skeleton:'Icebound Skeleton', 'Giant spider':'Giant Frost Spider', 'Orc raider':'Northwind Orc Raider',
+ 'Stone golem':'Glacier Golem', 'Cave troll':'Frost Troll', 'Fire drake':'Ice Drake'
+};
+function monsterName(base,chapter,single=false){
+ const name=chapter===3?winterMonsters[base]??base:base;
+ return single?name.replace(/ pack$/i,'').replace(/Crows$/,'Crow'):name;
+}
+
 // Original 96 × 96 pen drawings, keyed by Bestiary name.
 const monsterArt={
  'Rat pack':`M28 68C4 66 5 40 18 41S28 57 16 56M30 71C12 56 35 25 54 41Q58 24 69 31L70 44 88 60Q77 70 57 67L53 75H41L46 66M32 71L44 76H27M46 64Q50 49 39 51M58 46Q44 38 51 30T63 39M69 51h2M82 59l5 1M72 59l18-6m-18 9 19 4M8 35Q10 22 22 26Q24 13 31 21L40 34Q28 39 20 34m10-5h1`,

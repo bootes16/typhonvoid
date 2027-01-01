@@ -1,9 +1,11 @@
 'use strict';
 const worldMap=(()=>{
  // World dimensions use the original 7 × 12 region, independent of zoom.
+ const largeMap={columns:21,rows:24,regions:[[0,0],[7,0],[14,0],[0,12],[7,12],[14,12]]};
  const chapters={
   1:{columns:14,rows:18,regions:[[0,0],[7,0],[0,12,14]]},
-  2:{columns:21,rows:24,regions:[[0,0],[7,0],[14,0],[0,12],[7,12],[14,12]]}
+  2:largeMap,
+  3:{...largeMap,winter:true}
  };
  const regionSize=84;
  const chapterOf=w=>w.chapter??1;
@@ -18,9 +20,10 @@ const worldMap=(()=>{
  }
  let columns,rows,grid;
  const chapter=document.getElementById('chapter');
- const landTypes=['Mountain','Forest','Plains','Desert','Swamp'];
- const terrain=['Water',...landTypes];
+ const winterNames={Water:'Frozen water',Mountain:'Snow-covered mountain',Forest:'Snow-dusted forest',Plains:'Snow-dusted plains'};
+ const terrainName=c=>c.winter?winterNames[c.type]:c.type;
  const glyphs={
+  Ice:'M12 2V22M3.34 7L20.66 17M3.34 17L20.66 7M9 5L12 8 15 5M9 19L12 16 15 19M4.5 11L8.5 10 7.5 6M16.5 18L15.5 14 19.5 13M4.5 13L8.5 14 7.5 18M16.5 6L15.5 10 19.5 11',
   Water:'M2 9q2.5-3 5 0t5 0 5 0 5 0M2 15q2.5-3 5 0t5 0 5 0 5 0',
   Mountain:'M1 20 10 4l9 16ZM7 10l3 2 3-2m1 1 3-4 6 13h-4',
   Forest:'M8 3 2 12h3l-4 6h14l-4-6h3ZM8 18v4m6-15 3-4 5 9h-3l4 6h-6m0 0v4',
@@ -42,6 +45,9 @@ const worldMap=(()=>{
 
  // Keep the map generator independent from character rolls.
  function region(seedNumber,settings,chapterNumber,index){
+  const winter=!!chapters[chapterNumber].winter;
+  const landTypes=winter?['Mountain','Forest','Plains']:['Mountain','Forest','Plains','Desert','Swamp'];
+  const terrain=['Water',...landTypes];
   const [left,top,columns=7]=chapters[chapterNumber].regions[index];
   const count=regionSize,originalCount=70;
   const offset=(chapterNumber-1)*8+index;
@@ -53,7 +59,7 @@ const worldMap=(()=>{
   const pick=list=>list[Math.floor(random()*list.length)];
   function makeCell(id){
    const row=top+Math.floor(id/columns),col=left+id%columns;
-   return {id:index*regionSize+id,row,col,region:index,x:27+50*col+25*(row%2),y:31+43.3*row,
+   return {id:index*regionSize+id,row,col,winter,region:index,x:27+50*col+25*(row%2),y:31+43.3*row,
     code:String.fromCharCode(65+col)+(row+1)};
   }
   // Generate the original ten rows first so saved dungeon IDs stay valid.
@@ -141,7 +147,7 @@ const worldMap=(()=>{
   if(c.site==='Town')return c.town.name;
   return '';
  }
- const describe=c=>[c.code,placeName(c),c.site,c.type].filter(Boolean).join(' · ');
+ const describe=c=>[c.code,placeName(c),c.site,terrainName(c)].filter(Boolean).join(' · ');
  // Convert odd-row offset coordinates to axial coordinates.
  function hexDistance(a,b){
   const ar=cells[a].row,br=cells[b].row;
@@ -178,10 +184,13 @@ const worldMap=(()=>{
   return visited(id)||!game.debug.range||distance<=game.debug.range||acrossWater.has(id);
  }
  function hex(c,x,y){
-  return `<g class="hex ${c.type}" data-id="${c.id}" transform="translate(${x} ${y})">
+  const snow=c.winter&&(c.type==='Forest'||c.type==='Plains');
+  const icon=c.site||(c.winter&&c.type==='Water'?'Ice':c.type);
+  return `<g class="hex ${c.type}${c.winter?' winter':''}" data-id="${c.id}" transform="translate(${x} ${y})">
    <polygon points="0,-28.87 25,-14.43 25,14.43 0,28.87 -25,14.43 -25,-14.43"/>
+   ${snow?'<path class="snow" d="M-22 7Q-16 4 -6 10T22 6L22 12 0 25 -22 12ZM-18 -14L0 -25 13 -17Q4 -18 -3 -14T-18 -14Z"/>':''}
    ${c.site?'<circle r="18"/>':''}
-   <g transform="translate(-12 -12)">${glyph(c.site||c.type)}</g>
+   <g transform="translate(-12 -12)">${glyph(icon)}</g>
   </g>`;
  }
  function markCleared(id){
@@ -236,7 +245,7 @@ const worldMap=(()=>{
   const title=site==='Ruins'?'Ruin':site||type;
   byId('action-tab').textContent=site==='Mage tower'?'Tower':title;
   byId('action-tab').title=title;
-  byId('action-title').textContent=title;
+  byId('action-title').textContent=site?title:terrainName(cells[id]);
   const landscape=byId('landscape');
   landscape.toggleAttribute('hidden',Boolean(site));
   for(const scene of landscape.querySelectorAll('g[id]')){
@@ -272,6 +281,7 @@ const worldMap=(()=>{
  function draw(){
   current.chapter??=1;
   chapter.value=String(current.chapter);
+  renderBestiary(current.chapter);
   ({columns,rows}=chapters[current.chapter]);
   cells=generate(current.seed,game.debug,current.chapter);
   grid=[];
