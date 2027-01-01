@@ -303,7 +303,7 @@ function renderActor(v,fighting){
  const damage=h?'Damage '+boosted('1d'+h.die+signed(h.damage+opening),h.boosts.damage+opening):'Damage –';
  resourceBar('hp',h?.hp,h?.max,h?.boosts.hp);
  resourceBar('mana',h?.mana,h?.maxMana,h?.boosts.mana);
- $('roll').disabled=$('role').disabled=$('seed').disabled=locked;
+ $('roll').disabled=$('role').disabled=$('seed').disabled=$('chapter').disabled=locked;
  $('rest').disabled=locked||!members().some(id=>game.roster[id].wounds||game.roster[id].manaSpent);
  $('field-actions').hidden=!$('shop').hidden;
  if($('field-actions').hidden)return;

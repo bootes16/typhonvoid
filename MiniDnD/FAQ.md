@@ -35,10 +35,10 @@ Explore, earn XP, develop a character and clear caves and ruins. Each dungeon is
 | --- | --- |
 | Party | Select members, enter a name of up to 60 characters, select archetype and mode, roll stats, inspect HP, mana, AC and XP, spend skill points, import or export JSON. |
 | Inventory | Inspect item effects, equip gear, select consumables, learn scrolls, manage four quick slots and check gold or waiting loot. |
-| Map | Choose Map # 1–32, see the world and legend, move to reachable land or fast travel to visited land. |
+| Map | Choose a chapter, drag the map, find the party, move to reachable land or fast travel to visited land. |
 | Action | Trade, rest, explore, open a chest or take a combat turn. Its tab label changes to the site or terrain, such as **City**, **Ruin** or **Forest**. The heading gives the individual place name where available. |
-| Rules | Read the in-game mechanics, XP thresholds and bestiary. |
-| Debug | Change browser storage, movement, encounter, fleeing, treasure and location generation settings. |
+| Rules | Read the map key, in-game mechanics, XP thresholds and bestiary. |
+| Debug | Change the world seed, browser storage, movement, encounter, fleeing, treasure and location generation settings. |
 
 Switching tabs does not spend a combat turn. Import and Export are on Party only.
 
@@ -56,7 +56,7 @@ Switching tabs does not spend a combat turn. Import and Export are on Party only
 | Level and computed stats | Recalculated | Recalculated |
 | Wounds, spent mana and temporary effects | Yes | No |
 | Difficulty and Hardcore | Yes | No |
-| Map number, position, visits, cleared hexes and chests | Yes | No |
+| Seed, chapter, position, visits, cleared hexes and chests | Yes | No |
 | Dungeon discoveries, surviving groups and current encounter | Yes | No |
 | Debug gameplay settings | Yes | No |
 | Browser storage switch | Separate browser preference | Enabled flag saved |
@@ -67,7 +67,7 @@ Switching tabs does not spend a combat turn. Import and Export are on Party only
 1. Choose **Party → Export**. The suggested filename is the inspected member’s name or `Mini DnD.json`. Depending on browser support, choose a destination or check Downloads.
 2. Keep copies of edited archetype and place files. The save refers to definitions by name and location.
 3. On the destination browser, load any required custom definitions first. Choose **Party → Import** and select the single game JSON file.
-4. Check the character, map number and Action tab. Import replaces the running game. If browser saving is enabled, the imported party becomes the browser copy too.
+4. Check the party, seed, chapter and Action tab. Import replaces the running game. If browser saving is enabled, the imported party becomes the browser copy too.
 
 Version 2 exports include all roster members, the active lineup, shared world, turns already taken and damage contributors for the current target. Older single-character saves open in slot one. Export again after making progress. A previously exported file does not update automatically. The game remembers the current visit, including an active fight, but does not record future random rolls or which tab was open.
 
@@ -208,9 +208,22 @@ Rogues can also learn **Lockpicking** after Agility. It adds 20 percentage point
 
 ### What stays the same when I return to a map?
 
-Each of the 32 map numbers selects a 7 × 12 world of 84 hexes. With the same configuration, terrain, locations, names, dungeon layouts and dungeon groups repeat. Each map has one City and eight caves or ruins combined. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
+Choose a **Seed** from 1 to 32 under **Debug → World map**. One seed determines both available chapters. Select either chapter freely outside combat. With the same seed and settings, geography, locations, names, tower offerings, dungeon layouts and dungeon groups repeat. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
 
-Changing Map # starts you in the chosen map’s City. Returning also starts at its City. The running game keeps visited hexes, cleared wilderness encounters, chests and dungeon progress separately by map and hex. Switching maps discards the current visit. A full export preserves world progress.
+| Chapter | World dimensions | Hexes | Default windows | Cities | Mage towers | Caves and ruins combined |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 14 × 18 | 252 | 2 wide × 1½ high | 3 | 3 | 24 |
+| 2 | 21 × 24 | 504 | 3 wide × 2 high | 6 | 6 | 48 |
+
+Each 84-hex region uses the original terrain and location rules. Chapter 1 keeps the original map in its upper left, adds a second region beside it and a 14 × 6 strip below both. Chapter 2 has two rows of three regions. You can walk across boundaries without loading another map.
+
+Changing seed or chapter starts the party at the destination’s first City. The current visit ends, but visited land, cleared encounters, chests and dungeon progress stay separate for each seed and chapter. Export saves your current position and progress. Older saves without a chapter open in Chapter 1.
+
+### How do I move the view without moving the party?
+
+Drag with a finger or mouse. The view stops at the world boundary. **Find party** brings your position back into view. The map follows the party near an edge whenever there is more terrain to show. Dragging alone never triggers encounters.
+
+**Debug → Map window** shows the current window and chapter dimensions. Adjust columns and rows independently or reset to 7 × 12. This changes only the visible area. World size, encounters, site density and progress stay the same.
 
 ### Which hexes can I reach?
 
@@ -458,9 +471,9 @@ All effects and learning DCs below are before skill bonuses. Mana applies only t
 
 ### Where can I buy each signature spell?
 
-Each mage has one exclusive scroll. Every map has exactly one mage tower. All 24 mages are available across the 32 maps. The table uses the shipped [places.json](places.json) assignments.
+Each mage has one exclusive scroll. Each 84-hex region has one tower. The seed column identifies the starting region in Chapter 1. Other regions have their own assigned mages. The table uses the shipped [places.json](places.json) assignments.
 
-| Mage | Map # | Signature scroll | Base effect | DC | Mana | Buy | Sell |
+| Mage | Chapter 1 starting seed | Signature scroll | Base effect | DC | Mana | Buy | Sell |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ilyra Cinder | 17 | Ember Drake | 3d6+4 damage | 13 | 4 | 0.250 | 0.125 |
 | Orren Glass | 14, 28 | Mirror Dance | +4 DEX | 11 | 3 | 0.200 | 0.100 |
@@ -523,10 +536,12 @@ Group size is the number encountered. All other numbers are per creature on Norm
 | Base lockpick chance | 25% | 1–100% before training and penalties. |
 | Town | 2–3, 100% | Minimum and maximum each 0–6. |
 | Farm | 1–4, 100% | Minimum and maximum each 0–6, subject to available land and the combined site limit. |
-| Mage tower | 1 | Guaranteed on every map. This is fixed. |
+| Mage tower | 1 | Guaranteed in every 84-hex region. |
+| Seed | 1 | 1–32. Sets the world for both chapters. |
+| Map window | 7 × 12 | 4–14 columns and 5–18 rows. |
 | Maximum hexes per move | 1 | 0 for unlimited main-map range, otherwise 1–12. Water stays inaccessible. |
 
-Location chances are rolled once per map using the map number. They apply to the entire category. Six slots are shared among towers, towns and farms. The tower and towns have priority. The generator tries to reach at least four combined sites with farms when allowed. Terrain and configured limits can reduce that number.
+Location chances are rolled once per 84-hex region using the seed and chapter. They apply to the entire category. Six slots are shared among towers, towns and farms. The tower and towns have priority. The generator tries to reach at least four combined sites with farms when allowed. Terrain and configured limits can reduce that number.
 
 Select **Apply locations** outside combat to regenerate the extra sites and return to the City. Minimum counts cannot exceed maximums. Changing site settings can move locations relative to previously explored hexes. Export first if you wish to preserve the old configuration.
 
@@ -557,7 +572,7 @@ Imported archetypes use the separate local storage key `mini-dnd.archetypes.v1`.
 
 Use distinct stat priorities and no more than 12 starting items. Dungeon relics and signature scrolls are excluded from starter gear. New ordinary weapon names default to 1d6. Unrecognised armour defaults to +1 AC and 0 HP. A matching archetype name replaces its definition. Updating the active archetype can reset rolls and gear.
 
-Keep one city and six distinct town slots per map in the places file. Town slots follow hex order. Assign each ruin type to one lore class, supply sayings for each cave descriptor, and keep signature scroll names unique. Renaming a spell referenced by a character can prevent loading. Back up saves and matching configuration files together.
+Keep one city and six distinct town slots per regional assignment in the places file. Town slots follow hex order. Assign each ruin type to one lore class, supply sayings for each cave descriptor, and keep signature scroll names unique. Renaming a spell referenced by a character can prevent loading. Back up saves and matching configuration files together.
 
 ### Why was a save rejected or moved to Map 1?
 

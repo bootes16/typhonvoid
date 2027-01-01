@@ -1,6 +1,6 @@
 'use strict';
 const travel=(()=>{
- const hexKey=world=>world.seed+'-'+world.selected;
+ const hexKey=world=>worldMap.key(world);
  function clearHex(world){
   world.cleared??={};
   world.cleared[hexKey(world)]=true;

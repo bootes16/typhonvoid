@@ -787,10 +787,10 @@
 </section>
 <section id="map" hidden>
 <div class="map-bar">
-<label>Map # (1–32)<input id="seed" type="number" min="1" max="32" step="1" inputmode="numeric" required></label>
+<label>Chapter<select id="chapter"><option value="1">1</option><option value="2">2</option></select></label>
+<button id="locate-party" type="button">Find party</button>
 </div>
 <svg id="world" viewBox="0 0 380 539" role="group" aria-label="World map"></svg>
-<div id="legend"></div>
 </section>
 <section id="action" aria-labelledby="action-tab" hidden>
 <h2 id="action-title"></h2>
@@ -951,8 +951,10 @@
 <h2>Difficulty and Hardcore</h2>
 <p>Normal uses the standard d20 roll. Easy multiplies your chance to hit by 1.10 and enemy chances by 0.90. Hard multiplies yours by 0.90 and enemy chances by 1.05. Hit chances stay between 5% and 95%. Damage spells and skill checks are unaffected.</p>
 <p>Switching Hardcore on or off starts a fresh run. In Hardcore, the death of any member, a difficulty change or a new base stat roll also restarts the run. The entire roster resets, keeping archetypes, current rolls and mode. Everything else resets, including your name, XP, skills, equipment and map progress. Changing archetype requires new rolls. Skills and gear never count as rerolls.</p>
+<h2>Map key</h2>
+<div id="legend"></div>
 <h2>Travel</h2>
-<p>Choose a map from 1 to 32. Start in the City. Use Map for all world travel. Tap nearby land or fast travel to a visited hex. Locations, treasure and wandering monsters open Action automatically. Empty hexes keep you on Map. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 10% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
+<p>The seed in Debug generates both chapters. Chapter 1 is 14 × 18 hexes. Chapter 2 is 21 × 24. Each starts in a City. Drag to pan, or use Find party to centre the view. The window follows movement near its edges. Use Map for all world travel. Tap nearby land or fast travel to a visited hex. Locations, treasure and wandering monsters open Action automatically. Empty hexes keep you on Map. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 10% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
 <h2>Combat</h2>
 <p>The party acts first in slot order. Each living member may attack, use a quick slot or pass. Unrolled and fallen members skip their turns. After the party acts, the enemy group makes one attack against a random living member.</p>
 <p>Flee withdraws everyone immediately. The enemy gets one attack against a random living member unless disabled in Debug. The party loses if nobody remains standing.</p>
@@ -973,7 +975,7 @@
 <p>Healing potions restore up to 5, 12 or 24 HP. Drink one from Inventory or a quick slot between fights. Using a quick slot during combat takes a turn. Healing stops at maximum HP.</p>
 <p>Cast damage spells from combat quick slots. They always hit the first enemy. Chain lightning carries excess damage to the next enemy until spent.</p>
 <p>Attribute potions and scrolls boost one stat for the next encounter. Bonuses to different attributes can be combined. A stronger effect replaces a weaker one.</p>
-<p>Every map has one mage tower. Each tower mage sells one signature scroll. Only that mage stocks it. Anyone can cast a scroll once.</p>
+<p>Every 84-hex region has one mage tower. Each tower mage sells one signature scroll. Only that mage stocks it. Anyone can cast a scroll once.</p>
 <p>Every tower stocks Healing and Mana potions plus two local choices. Mana potions restore up to 8 mana. Use them from Inventory or a quick slot.</p>
 <p>Each mage offers two or three imbues. Pick a weapon, helm or body item in the inspected member’s pack. A single permanent imbue can be added to each item, including relics. Its bonus applies while equipped. The city pays the original resale value.</p>
 <p>Only Mages can learn spells. Each attempt consumes one scroll. Roll at least its difficulty on a d20 to learn it permanently. Assign learned spells or consumables to quick slots and tap a slot to use or change it.</p>
@@ -1000,7 +1002,16 @@
 <label class="setting">Chest on quiet land (%)<input id="chestChance" type="number" min="0" max="100" required></label>
 <label class="setting">Unlocked chest (%)<input id="unlockedChance" type="number" min="0" max="100" required></label>
 <label class="setting">Base lockpick chance (%)<input id="pickChance" type="number" min="1" max="100" required></label>
-<h2>Map locations</h2>
+<h2>World map</h2>
+<label class="setting">Seed (1–32)<input id="seed" title="World seed (1–32)" type="number" min="1" max="32" step="1" inputmode="numeric" required></label>
+<h2>Map window</h2>
+<p>Current view <strong id="view-size"></strong> · Chapter size <strong id="world-size"></strong></p>
+<div class="fields">
+<label>Columns<input id="view-columns" type="number" min="4" max="14" required></label>
+<label>Rows<input id="view-rows" type="number" min="5" max="18" required></label>
+</div>
+<button id="reset-view" type="button">Reset to 7 × 12</button>
+<h2>Map locations per region</h2>
 <form id="sites">
 <div class="site-inputs"><span>Location</span><span>Min</span><span>Max</span><span>Chance %</span>
 <span>Town</span>
@@ -1012,7 +1023,7 @@
 <input aria-label="Maximum farms" id="farmMax" type="number" min="0" max="6" required>
 <input aria-label="Farm chance" id="farmChance" type="number" min="0" max="100" required>
 </div>
-<p>Every map has one mage tower. Towns and farms share up to five more sites. Towns take priority. Each chance is rolled once per map. Applying changes returns you to the City.</p>
+<p>Every 84-hex region has one mage tower. Towns and farms share up to five more sites. Towns take priority. Each chance is rolled once per region. Applying changes returns you to the City.</p>
 <button id="apply-sites" type="submit">Apply locations</button>
 <output id="site-result" role="status"></output>
 </form>

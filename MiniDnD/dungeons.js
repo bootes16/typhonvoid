@@ -5,7 +5,7 @@ const dungeons=(()=>{
   Cave:[['Cave bat','Rat pack'],['Goblin','Giant spider'],['Cave troll','Orc raider']],
   Ruins:[['Rat pack','Goblin'],['Skeleton','Giant spider'],['Stone golem','Orc raider']]
  };
- const key=(world,id)=>world.seed+'-'+id;
+ const key=(world,id)=>worldMap.key(world,id);
  // Eight columns, four rows. Walls, entrance, three encounters and treasure.
  const plans=[
   ['S..#..T#','##a#.#.#','....b#..','.###..c#'],
@@ -15,7 +15,7 @@ const dungeons=(()=>{
   ['#S#...#T','...a#...','.#.#b##.','...#..c.'],
   ['S...#..c','##a.#.#.','T.#..b#.','.....#..']
  ].map(rows=>rows.join(''));
- const plan=(w,id)=>plans[(w.seed*5+id*7)%plans.length];
+ const plan=(w,id)=>plans[(worldMap.areaSeed(w)*5+id*7)%plans.length];
  const cleared=(w,id)=>{
   const p=w.dungeons?.[key(w,id)];
   return p?.room===3||p?.groups?.every(n=>n===0);
@@ -27,7 +27,7 @@ const dungeons=(()=>{
 
  function group(world,id,site,room){
   const choices=rooms[site][room];
-  let state=(world.seed^Math.imul(id+1,2654435761)^Math.imul(room+1,2246822519))>>>0;
+  let state=(worldMap.areaSeed(world)^Math.imul(id+1,2654435761)^Math.imul(room+1,2246822519))>>>0;
   state=Math.imul(state^(state>>>16),0x45d9f3b)>>>0;
   const monster=choices[state%choices.length];
   const m=monsters.find(m=>m.name===monster);
@@ -66,7 +66,7 @@ const dungeons=(()=>{
   delete w.visit;
   const room=roomAt(tiles,to);
   if(room>=0&&p.groups[room]!==0){
-   const site=worldMap.siteAt(w.seed,id);
+   const site=worldMap.siteAt(w,id);
    const {monster,count}=group(w,id,site,room);
    w.visit={site,room,from,type:site,monster,count:p.groups[room]??count,encounter:true};
   }else if(tiles[to]==='T'){
@@ -128,15 +128,15 @@ const dungeons=(()=>{
   if(data===undefined)return true;
   if(!data||typeof data!=='object'||Array.isArray(data))return false;
   return Object.entries(data).every(([k,p])=>{
-   if(!/^\d{1,10}-\d{1,2}$/.test(k)||!p)return false;
-   const [seed,id]=k.split('-').map(Number);
-   if(!places.validNumber(seed)||id>=worldMap.count)return false;
-   const site=worldMap.siteAt(seed,id);
+   const location=worldMap.parseKey(k);
+   if(!location||!p)return false;
+   const {id}=location;
+   const site=worldMap.siteAt(location,id);
    if(!rooms[site])return false;
-   const remaining=(n,r)=>Number.isInteger(n)&&n>=0&&n<=group({seed},id,site,r).count;
+   const remaining=(n,r)=>Number.isInteger(n)&&n>=0&&n<=group(location,id,site,r).count;
    if(p.groups===undefined)return Number.isInteger(p.room)&&p.room>=0&&p.room<=3&&
     (p.remaining===undefined||(p.room<3&&p.remaining>0&&remaining(p.remaining,p.room)));
-   const tiles=plan({seed},id);
+   const tiles=plan(location,id);
    return Array.isArray(p.groups)&&p.groups.length===3&&p.groups.every((n,r)=>n===null||remaining(n,r))&&
     Array.isArray(p.seen)&&p.seen.length<=32&&p.seen.includes(p.pos)&&
     p.seen.every(i=>Number.isInteger(i)&&i>=0&&i<32&&tiles[i]!=='#');

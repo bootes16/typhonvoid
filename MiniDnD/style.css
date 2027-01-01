@@ -44,10 +44,15 @@ section{padding:10px}
 /* Phone-sized world map */
 nav button{flex:1;padding-inline:4px}
 .map-bar label{display:flex;align-items:center;gap:10px;text-transform:none}
-#seed{width:145px;margin:0}
+.map-bar{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.map-bar label{gap:4px;letter-spacing:0}
+#chapter{width:56px;margin:0;padding:5px}
+#locate-party{padding:6px}
+#reset-view{margin-top:8px}
 #activity{margin:0;font:14px Arial,sans-serif;color:#695d47}
 @media(max-width:370px){nav button{font-size:12px}}
-#world{display:block;width:100%;margin:12px auto;touch-action:manipulation}
+#world{display:block;width:100%;margin:12px auto;touch-action:none;user-select:none;overflow:hidden;cursor:grab}
+#world[data-panning] .hex{cursor:grabbing}
 .hex.Water{cursor:default}
 .Swamp{--land:#9eac73;--ink:#3e4826}
 .Water{--land:#8abbd0;--ink:#205a76}

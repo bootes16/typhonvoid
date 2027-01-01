@@ -60,12 +60,12 @@ const treasure=(()=>{
   iron:{name:'Ironbound chest',penalty:0,locked:true},
   vault:{name:'Runed coffer',penalty:10,locked:true}
  };
- const key=w=>w.seed+'-'+w.selected;
+ const key=w=>worldMap.key(w);
  const get=w=>w.chests?.[key(w)];
  function valid(w){
   if(w?.chests===undefined)return true;
   return w.chests&&typeof w.chests==='object'&&!Array.isArray(w.chests)&&
-   Object.entries(w.chests).every(([k,c])=>/^\d{1,10}-\d{1,2}$/.test(k)&&Number(k.split('-')[1])<worldMap.count&&
+   Object.entries(w.chests).every(([k,c])=>worldMap.parseKey(k)&&
     c&&Object.hasOwn(kinds,c.kind)&&['closed','opened','broken'].includes(c.state)&&
     Array.isArray(c.items)&&c.items.length===2&&c.items.every(name=>goods.some(g=>g.name===name))&&
     Number.isInteger(c.coins)&&c.coins>=0&&c.coins<=500);

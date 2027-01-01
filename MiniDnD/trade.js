@@ -201,9 +201,9 @@ function renderTower(){
  const active=worldMap.currentSite()==='Mage tower';
  $('tower-shop').hidden=!active;
  if(!active)return;
- const mage=places.mage(game.world.seed),owner=inspected();
+ const mage=worldMap.currentMage(),owner=inspected();
  const stock=$('tower-stock'),choice=$('imbue-item'),result=$('tower-result');
- const here=()=>worldMap.currentSite()==='Mage tower'&&places.mage(game.world.seed)===mage&&inspected()===owner;
+ const here=()=>worldMap.currentSite()==='Mage tower'&&worldMap.currentMage()===mage&&inspected()===owner;
  result.textContent='';
  $('tower-wallet').textContent=gold(game.bronze)+' gold';
  stock.replaceChildren();

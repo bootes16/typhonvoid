@@ -89,7 +89,7 @@ const places=(()=>{
    data=old;
    throw Error('The new file removes a spell this character uses.');
   }
-  worldMap.refreshRange();
+  worldMap.refreshNames();
   renderPack();
   renderCombat();
  }
@@ -148,7 +148,14 @@ const places=(()=>{
   scrolls:()=>Object.values(data.mages).map(m=>m.scroll),
   mage:n=>data.mages[data.maps[n].mage],
   city:n=>data.cities[data.maps[n].city],
-  town:(n,index)=>data.towns[data.maps[n].towns[index]],
-  townLore:(n,index)=>data.townLore[data.maps[n].towns[index]]
+  townRecord(n,index,used){
+   const preferred=data.maps[n].towns[index];
+   const ids=Object.keys(data.towns),start=ids.indexOf(String(preferred));
+   for(let i=0;i<ids.length;i++){
+    const id=ids[(start+i)%ids.length];
+    if(!used.has(data.towns[id]))return {name:data.towns[id],text:data.townLore[id]};
+   }
+   return {name:data.towns[preferred],text:data.townLore[preferred]};
+  }
  };
 })();
