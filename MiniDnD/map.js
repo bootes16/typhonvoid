@@ -234,7 +234,8 @@ const worldMap=(()=>{
   current.visited[visitKey(id)]=true;
   const {site,type}=cells[id];
   const title=site==='Ruins'?'Ruin':site||type;
-  byId('action-tab').textContent=title;
+  byId('action-tab').textContent=site==='Mage tower'?'Tower':title;
+  byId('action-tab').title=title;
   byId('action-title').textContent=title;
   const landscape=byId('landscape');
   landscape.toggleAttribute('hidden',Boolean(site));
@@ -311,6 +312,51 @@ const worldMap=(()=>{
   if(cells[current.selected])follow(cells[current.selected],true);
  }
  byId('locate-party').onclick=()=>follow(cells[current.selected],true);
+ // Paint the whole live SVG in world coordinates. Removing the board's
+ // screen transform cancels both the current pan and the viewport scale.
+ function mapCanvas(){
+  const scale=2,canvas=document.createElement('canvas');
+  canvas.width=widthOf(columns)*scale;
+  canvas.height=heightOf(rows)*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=getComputedStyle(byId('map')).backgroundColor;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  const toWorld=board.getScreenCTM().inverse();
+  for(const shape of board.querySelectorAll('polygon,circle,path')){
+   const style=getComputedStyle(shape);
+   ctx.setTransform(scale,0,0,scale,0,0);
+   const {a,b,c,d,e,f}=toWorld.multiply(shape.getScreenCTM());
+   ctx.transform(a,b,c,d,e,f);
+   const path=new Path2D(shape.getAttribute('d')||'');
+   if(shape.localName==='polygon'){
+    for(const point of shape.points)path.lineTo(point.x,point.y);
+    path.closePath();
+   }else if(shape.localName==='circle'){
+    path.arc(shape.cx.baseVal.value,shape.cy.baseVal.value,shape.r.baseVal.value,0,2*Math.PI);
+   }
+   ctx.lineJoin=style.strokeLinejoin;
+   ctx.lineCap=style.strokeLinecap;
+   ctx.lineWidth=parseFloat(style.strokeWidth);
+   if(style.fill!=='none'){ctx.fillStyle=style.fill;ctx.fill(path);}
+   if(style.stroke!=='none'){ctx.strokeStyle=style.stroke;ctx.stroke(path);}
+  }
+  return canvas;
+ }
+ byId('export-map').onclick=async()=>{
+  const button=byId('export-map'),status=byId('map-export-status');
+  const name='Mini-DnD-seed-'+current.seed+'-chapter-'+current.chapter+'.png';
+  button.disabled=true;
+  status.textContent='';
+  try{
+   const png=await new Promise(resolve=>mapCanvas().toBlob(resolve,'image/png'));
+   if(!png)throw Error();
+   downloadSave(png,name);
+  }catch{
+   status.textContent='Could not export the map. Try again in another browser.';
+  }finally{
+   button.disabled=false;
+  }
+ };
  let drag=null,suppressClick=false;
  board.onpointerdown=e=>{
   if(e.button!==0||drag)return;

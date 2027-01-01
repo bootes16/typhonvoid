@@ -151,7 +151,6 @@ for(const [key,[title]] of Object.entries(slots)){
  $('equipment').append(label);
 }
 const tabs=document.querySelectorAll('nav button');
-$('player-inventory').onclick=()=>tabs[1].click();
 tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
  ['sheet','pack','map','action','rules','debug'].forEach((id,index)=>$(id).hidden=index!==i);
@@ -231,7 +230,7 @@ $('roll').onclick=()=>{
  characterCache.save();
  $('message').textContent='';
 };
-const debugDefaults={viewColumns:7,viewRows:12,...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:10,skipCleared:false,range:1};
+const debugDefaults={viewColumns:7,viewRows:12,...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:30,skipCleared:false,range:1};
 function validDebug(d){
  const sizeOK=(n,min,max)=>n===undefined||(Number.isInteger(n)&&n>=min&&n<=max);
  return sizeOK(d?.viewColumns,4,14)&&sizeOK(d?.viewRows,5,18)&&validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&

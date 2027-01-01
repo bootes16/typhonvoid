@@ -274,6 +274,37 @@ function resourceBar(id,value,max,bonus){
  bar.value=value||0;
  $(id+'-text').innerHTML=max?boosted(value+' / '+max,bonus):'–';
 }
+// Keep the same line when a player inspects another member or changes tabs.
+const quietLines={
+ Cave:['It’s a little too quiet.','A pebble rattles down a distant shaft.','Cold air seeps through a crack in the rock.','Your footsteps echo once too often.','A drop of water rings like a tiny bell.','Something stirs beyond the torchlight.'],
+ Ruins:['Dust drifts through a broken arch.','A loose tile rocks beneath your boot.','Ivy rustles in a window without glass.','The faded faces on the wall seem to watch you.','A stone shifts somewhere overhead.','A mouse vanishes into the crumbling mortar.'],
+ City:['A hawker calls out the price of bread.','A cart rattles across the cobbles.'],
+ Town:['A shutter clicks shut above the lane.','You catch a whiff of woodsmoke.'],
+ Farm:['A gate creaks on a rusty hinge.','A sleepy dog raises its head.'],
+ 'Mage tower':['A faint hum rises from the stones.','A blue spark skips across the threshold.'],
+ Forest:['The birds have fallen silent.'],Plains:['The grass ripples in the breeze.'],
+ Mountain:['A hawk circles high above the pass.'],Swamp:['Bubbles break the still water.'],
+ Desert:['The wind brushes away your tracks.']
+};
+function sceneText(w){
+ const v=w.visit,status=v?.fight?.status;
+ if(status==='victory'){
+  return v.monster+' defeated. '+(v.site&&dungeons.cleared(w,w.selected)?'The dungeon falls silent.':'You move on.');
+ }
+ if(status==='escaped')return 'You slip away from the '+v.monster.toLowerCase()+'.';
+ if(status==='defeat')return 'The party falls. The fighting stops.';
+ const k=worldMap.key(w),floor=w.dungeons?.[k];
+ if(v?.chest)return w.chests[k].state==='broken'?'Splinters litter the ground.':'The chest lies empty.';
+ const lines=quietLines[worldMap.currentSite()||v?.type]??['It’s a little too quiet.'];
+ return lines[(worldMap.areaSeed(w)+w.selected+(floor?.pos??0))%lines.length];
+}
+function renderScene(w,fighting){
+ $('encounter').hidden=!fighting;
+ const text=$('scene-text');
+ text.hidden=fighting||!$('treasure').hidden||!$('activity').hidden;
+ text.textContent=text.hidden?'':sceneText(w);
+ $('scene-panel').scrollTop=0;
+}
 function renderCombat(){
  treasure.show();
  renderTower();
@@ -282,12 +313,9 @@ function renderCombat(){
  renderParty();
  const v=game.world.visit;
  const fighting=!!v?.encounter&&(!v.fight||v.fight.status==='active');
+ renderScene(game.world,fighting);
  const actor=fighting?turnId():undefined;
- $('action-slots').hidden=fighting;
- $('combat-party').hidden=!fighting;
- $('combat-inventory').hidden=!fighting;
- if(fighting)renderTeam(actor);
- else $('turn-name').textContent='';
+ renderTeam(actor);
  const sheet=hero();
  $('vitals').innerHTML=sheet?'HP '+boosted(sheet.hp+' / '+sheet.max,sheet.boosts.hp)+' · Mana '+boosted(sheet.mana+' / '+sheet.maxMana,sheet.boosts.mana)+
   '<br>AC '+boosted(sheet.ac,sheet.boosts.ac)+' · Hit '+boosted(signed(sheet.attack),sheet.boosts.attack)+' · Damage '+boosted('1d'+sheet.die+signed(sheet.damage),sheet.boosts.damage):'HP – · Mana – · AC –';
@@ -306,23 +334,22 @@ function renderActor(v,fighting){
  resourceBar('mana',h?.mana,h?.maxMana,h?.boosts.mana);
  $('roll').disabled=$('role').disabled=$('seed').disabled=$('chapter').disabled=locked;
  $('rest').disabled=locked||!members().some(id=>game.roster[id].wounds||game.roster[id].manaSpent);
+ $('hero-stats').innerHTML=ac+' · '+attack+' · '+damage;
+ $('combat-attributes').innerHTML=keys.map(k=>`<span>${k} ${statDisplay(k)}</span>`).join('');
  $('field-actions').hidden=!$('shop').hidden;
  if($('field-actions').hidden)return;
- const encounter=!!v?.encounter&&!$('encounter').hidden;
+ const encounter=!!v?.encounter;
 
  const canAct=fighting&&!!h?.hp;
  $('pass').disabled=$('attack').disabled=$('flee').disabled=!canAct;
- $('hero-stats').innerHTML=ac+' · '+attack+' · '+damage;
- $('combat-attributes').innerHTML=keys.map(k=>`<span>${k} ${statDisplay(k)}</span>`).join('');
  $('field-message').textContent='';
  renderFieldSlots(fighting,canAct);
  $('battle-log').hidden=!encounter;
+ $('battle-log').scrollTop=0;
  if(!encounter)return;
  const m=target;
  $('monster-art').setAttribute('d',monsterArt[m.name]);
  const f=v.fight;
- $('room').hidden=!v.site;
- $('room').textContent=v.site?'Dungeon encounter':'';
  const left=f?.left??v.count;
  const name=m.name==='Rat pack'?'Rat':m.name==='Crows'?'Crow':m.name;
  $('enemy').textContent=left+' × '+name;
@@ -332,11 +359,6 @@ function renderActor(v,fighting){
   !h?'No stats':!h.hp?'Defeated':'Your turn.';
 }
 function bindCombat(){
- $('combat-inventory').onclick=()=>{
-  const actor=turnId();
-  if(actor!==undefined)selectSlot(game.lineup.indexOf(actor));
-  tabs[1].click();
- };
  $('pass').onclick=()=>takeTurn('pass');
  $('attack').onclick=()=>takeTurn('attack');
  $('flee').onclick=()=>takeTurn('flee');

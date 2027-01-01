@@ -717,7 +717,7 @@
 <main>
 <nav aria-label="Game pages">
 <button aria-pressed="true">Party</button>
-<button aria-pressed="false">Inventory</button>
+<button aria-pressed="false" title="Inventory" aria-label="Pack (Inventory)">Pack</button>
 <button aria-pressed="false">Map</button>
 <button id="action-tab" aria-controls="action" aria-pressed="false">Action</button>
 <button aria-pressed="false">Rules</button>
@@ -725,10 +725,7 @@
 </nav>
 <section id="sheet">
 <div id="party-slots" class="party-row member-buttons" role="group" aria-label="Party members"></div>
-<div class="member-actions">
 <button id="manage-slot" aria-controls="roster-options" aria-expanded="false">Change slot</button>
-<button id="player-inventory" type="button" aria-controls="pack">Inventory</button>
-</div>
 <div id="roster-options" hidden></div>
 <div class="fields">
 <label>Name<input id="player" maxlength="60" placeholder="Enter your name" autocomplete="off"></label>
@@ -792,7 +789,9 @@
 <div class="map-bar">
 <label>Chapter<select id="chapter"><option value="1">1</option><option value="2">2</option></select></label>
 <button id="locate-party" type="button">Find party</button>
+<button id="export-map" type="button" title="Export the entire chapter map as PNG">Export PNG</button>
 </div>
+<output id="map-export-status" role="status"></output>
 <svg id="world" viewBox="0 0 380 539" role="group" aria-label="World map"></svg>
 </section>
 <section id="action" aria-labelledby="action-tab" hidden>
@@ -841,38 +840,15 @@
  <path d="M156 118a30 4 0 1 0 0-2l-20 1ZM270 100a22 3 0 1 0 0-2l-17 1Z"/>
 </g>
 </svg>
-<p id="activity"></p>
 <div id="landmark" hidden>
 <svg viewBox="0 0 320 120" aria-hidden="true"><path id="landmark-art"/></svg>
 <p id="landmark-copy"></p>
 </div>
 
-<div id="action-slots" class="party-row member-buttons" role="group" aria-label="Active party member"></div>
 <section id="dungeon" hidden aria-label="Dungeon floor">
 <div id="floor-grid"></div>
 <div id="floor-note"></div>
 </section>
-<div id="tower-shop" hidden>
-<output id="tower-wallet" role="status"></output>
-<div id="tower-stock"></div>
-<label>Imbue equipment<select id="imbue-item"></select></label>
-<div id="imbue-offers"></div>
-<output id="tower-result" role="status"></output>
-</div>
-<div id="treasure" hidden>
-<svg viewBox="0 0 140 100" aria-hidden="true">
-<path d="M12 43Q12 15 31 15H104Q126 15 128 43V86H12ZM12 43H128M12 52H128M13 78H127M35 15Q25 20 25 43V86M45 15Q35 22 35 43V86M95 15Q105 22 105 43V86M105 15Q115 22 115 43V86M45 26H92M46 34H94M47 68H91M17 61H21M119 61H123"/>
-<path id="chest-runes" d="M41 48l8-7 8 7-8 8ZM83 48l8-7 8 7-8 8ZM65 26l5-6 5 6-5 6Z"/>
-<path id="chest-lock" d="M58 39H82V60L70 66 58 60ZM68 52a4 4 0 1 1 4 0l1 5h-6Z"/>
-</svg>
-<h3 id="chest-name"></h3>
-<p id="chest-info"></p>
-<div><button id="chest-open">Open chest</button> <button id="chest-pick">Pick lock</button> <button id="chest-force">Force lid</button></div>
-<output id="chest-result" role="status"></output>
-</div>
-<div id="field-actions" hidden aria-live="polite">
-<div id="combat-party" class="party-row"></div>
-<strong id="turn-name"></strong>
 <div class="combat-xp">
 <strong id="combat-level"></strong>
 <span id="combat-xp"></span>
@@ -880,28 +856,53 @@
 <progress id="xp-gauge" aria-label="Progress to next level" value="0" max="100"></progress>
 </div>
 <div id="battle-panel">
+<div id="scene-panel" aria-live="polite">
+<p id="activity" hidden></p>
+<p id="scene-text" hidden></p>
+<div id="treasure" hidden>
+<svg viewBox="0 0 140 100" aria-hidden="true">
+<path d="M12 43Q12 15 31 15H104Q126 15 128 43V86H12ZM12 43H128M12 52H128M13 78H127M35 15Q25 20 25 43V86M45 15Q35 22 35 43V86M95 15Q105 22 105 43V86M105 15Q115 22 115 43V86M45 26H92M46 34H94M47 68H91M17 61H21M119 61H123"/>
+<path id="chest-runes" d="M41 48l8-7 8 7-8 8ZM83 48l8-7 8 7-8 8ZM65 26l5-6 5 6-5 6Z"/>
+<path id="chest-lock" d="M58 39H82V60L70 66 58 60ZM68 52a4 4 0 1 1 4 0l1 5h-6Z"/>
+</svg>
+<div><h3 id="chest-name"></h3>
+<p id="chest-info"></p>
+<div><button id="chest-open">Open chest</button> <button id="chest-pick">Pick lock</button> <button id="chest-force">Force lid</button></div>
+</div>
+</div>
+<output id="chest-result" role="status"></output>
 <div id="encounter" hidden>
 <svg viewBox="0 0 96 96" aria-hidden="true"><path id="monster-art"/></svg>
 <div>
-<div id="room" hidden></div>
+<strong id="turn-name"></strong>
 <strong id="enemy"></strong>
 <div id="enemy-stats"></div>
+</div>
 </div>
 </div>
 <div id="hero-stats"></div>
 <div id="combat-attributes"></div>
 <div class="resource"><span>HP</span><progress id="hp-bar" aria-label="Health"></progress><b id="hp-text"></b></div>
 <div class="resource"><span>Mana</span><progress id="mana-bar" aria-label="Mana"></progress><b id="mana-text"></b></div>
+<div id="combat-party" class="party-row" role="group" aria-label="Party members and HP"></div>
 </div>
+<div id="tower-shop" hidden>
+<output id="tower-wallet" role="status"></output>
+<div id="tower-stock"></div>
+<label>Imbue equipment<select id="imbue-item"></select></label>
+<div id="imbue-offers"></div>
+<output id="tower-result" role="status"></output>
+</div>
+<div id="field-actions" hidden aria-live="polite">
 <div id="combat-buttons">
 <button id="attack">Attack</button>
 <button id="pass">Pass</button>
 <button id="flee">Flee</button>
 </div>
-<h3 class="combat-quick-heading">Quick slots <button id="combat-inventory" type="button" aria-controls="pack" hidden>Inventory</button></h3>
+<h3>Quick slots</h3>
 <div id="combat-items"></div>
 <output id="field-message"></output>
-<div id="battle-log"></div>
+<div class="log-space"><div id="battle-log"></div></div>
 </div>
 <div id="shop" hidden>
 <svg id="skyline" viewBox="0 0 400 225" aria-hidden="true"></svg>
@@ -957,7 +958,7 @@
 <h2>Map key</h2>
 <div id="legend"></div>
 <h2>Travel</h2>
-<p>The seed in Debug generates both chapters. Chapter 1 is 14 × 18 hexes. Chapter 2 is 21 × 24. Each starts in a City. Drag to pan, or use Find party to centre the view. The window follows movement near its edges. Use Map for all world travel. Tap nearby land or fast travel to a visited hex. Locations, treasure and wandering monsters open Action automatically. Empty hexes keep you on Map. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 10% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
+<p>The seed in Debug generates both chapters. Chapter 1 is 14 × 18 hexes. Chapter 2 is 21 × 24. Each starts in a City. Drag to pan, or use Find party to centre the view. The window follows movement near its edges. Use Map for all world travel. Tap nearby land or fast travel to a visited hex. Locations, treasure and wandering monsters open Action automatically. Empty hexes keep you on Map. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 30% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
 <h2>Combat</h2>
 <p>The party acts first in slot order. Each living member may attack, use a quick slot or pass. Unrolled and fallen members skip their turns. After the party acts, the enemy group makes one attack against a random living member.</p>
 <p>Flee withdraws everyone immediately. The enemy gets one attack against a random living member unless disabled in Debug. The party loses if nobody remains standing.</p>

@@ -94,7 +94,8 @@ const treasure=(()=>{
  function equipped(){return game.items[game.equipped.tool]?.type==='tool';}
  function show(){
   const w=game.world,c=get(w),v=w.visit;
-  $('treasure').hidden=!v?.chest||!c;
+  $('chest-result').textContent=v?.chest?v.result||'':'';
+  $('treasure').hidden=!v?.chest||c?.state!=='closed';
   if($('treasure').hidden)return;
   const kind=kinds[c.kind],closed=c.state==='closed';
   $('chest-name').textContent=kind.name;
@@ -108,7 +109,6 @@ const treasure=(()=>{
   $('chest-force').textContent=v.forced?'Force failed':'Force lid';
   $('chest-info').textContent=closed&&kind.locked?
    (equipped()?'':'No lockpicks equipped · ')+'Force DC '+(17+kind.penalty/2):'';
-  $('chest-result').textContent=v.result||'';
  }
  function attempt(method){
   const w=game.world,c=get(w),v=w.visit;
@@ -144,8 +144,7 @@ const treasure=(()=>{
   v.result=(forced?'Chest smashed. '+c.items[1]+' destroyed. ':'Chest opened. ')+
    'Found '+gold(c.coins)+' gold and '+found.join(', ')+'.';
   renderPack();
-  if(!$('dungeon').hidden)dungeons.draw(w);
-  show();
+  renderCombat();
  }
  function bind(){
   for(const method of ['open','pick','force'])$('chest-'+method).onclick=()=>attempt(method);

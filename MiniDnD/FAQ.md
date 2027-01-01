@@ -9,7 +9,7 @@ Mini DnD is a single-player, turn-based exploration game. Open [index.html](inde
 1. On **Party**, enter a name, choose a human archetype and press **Roll stats**. Normal is the default difficulty. Leave Hardcore off for a first game.
 2. Spend your first skill point on the top skill. Your starter equipment is already fitted.
 3. Open **City**. Buy a healing potion and, if you want to pick locks, Lockpicks.
-4. On **Inventory**, select a quick slot and choose the potion. Equip Lockpicks in Tools.
+4. On **Pack**, select a quick slot and choose the potion. Equip Lockpicks in Tools.
 5. On **Map**, choose nearby land. Locations, monsters and treasure open the Action tab automatically. On a quiet hex you can open it yourself to read the travel description.
 6. Fight, explore or trade. Return to the City to rest for free. Use **Party → Export** to keep the whole adventure.
 
@@ -34,7 +34,7 @@ Explore, earn XP, develop a character and clear caves and ruins. Each dungeon is
 | Tab | What you can do |
 | --- | --- |
 | Party | Select members, enter a name of up to 60 characters, select archetype and mode, roll stats, inspect HP, mana, AC and XP, spend skill points, import or export JSON. |
-| Inventory | Inspect item effects, equip gear, select consumables, learn scrolls, manage four quick slots and check gold or waiting loot. |
+| Pack (Inventory) | Inspect item effects, equip gear, select consumables, learn scrolls, manage four quick slots and check gold or waiting loot. |
 | Map | Choose a chapter, drag the map, find the party, move to reachable land or fast travel to visited land. |
 | Action | Trade, rest, explore, open a chest or take a combat turn. Its tab label changes to the site or terrain, such as **City**, **Ruin** or **Forest**. The heading gives the individual place name where available. |
 | Rules | Read the map key, in-game mechanics, XP thresholds and bestiary. |
@@ -210,10 +210,28 @@ Rogues can also learn **Lockpicking** after Agility. It adds 20 percentage point
 
 Choose a **Seed** from 1 to 32 under **Debug → World map**. One seed determines both available chapters. Select either chapter freely outside combat. With the same seed and settings, geography, locations, names, tower offerings, dungeon layouts and dungeon groups repeat. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
 
-| Chapter | World dimensions | Hexes | Default windows | Cities | Mage towers | Caves and ruins combined |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 14 × 18 | 252 | 2 wide × 1½ high | 3 | 3 | 24 |
-| 2 | 21 × 24 | 504 | 3 wide × 2 high | 6 | 6 | 48 |
+### How many locations should I expect per chapter?
+
+These are the generator’s default placement targets and limits. Each region covers 84 hexes, regardless of the window size selected in Debug.
+
+| Map feature | Chapter 1 | Chapter 2 |
+| --- | ---: | ---: |
+| World dimensions | 14 × 18 | 21 × 24 |
+| Default windows wide × high | 2 × 1½ | 3 × 2 |
+| Total hexes | 252 | 504 |
+| Regions | 3 | 6 |
+| Cities | 3 | 6 |
+| Mage towers | 3 | 6 |
+| Towns | 6–9 | 12–18 |
+| Farms | 3–9 | 6–18 |
+| Caves | 0–15 | 0–30 |
+| Ruins | 9–24 | 18–48 |
+| **Caves and ruins combined** | **24** | **48** |
+| **Total locations targeted** | **39–45** | **78–90** |
+
+- **Dungeons.** Each region has eight dungeons. Up to five can be caves on Mountain or Desert hexes. The rest are ruins. Every additional cave replaces one ruin.
+- **Settlements.** Each region has one City and one mage tower. The tower, towns and farms share a six-site cap. Two towns leave room for up to three farms, while three towns leave room for two. A shortage of open Plains or Mountain hexes can reduce farms and total locations below the target.
+- **Totals.** The generator targets 13–15 locations per region. Count each dungeon once. Wandering monsters and treasure chests are encounters, not additional map locations.
 
 Each 84-hex region uses the original terrain and location rules. Chapter 1 keeps the original map in its upper left, adds a second region beside it and a 14 × 6 strip below both. Chapter 2 has two rows of three regions. You can walk across boundaries without loading another map.
 
@@ -224,6 +242,10 @@ Changing seed or chapter starts the party at the destination’s first City. The
 Drag with a finger or mouse. The view stops at the world boundary. **Find party** brings your position back into view. The map follows the party near an edge whenever there is more terrain to show. Dragging alone never triggers encounters.
 
 **Debug → Map window** shows the current window and chapter dimensions. Adjust columns and rows independently or reset to 7 × 12. This changes only the visible area. World size, encounters, site density and progress stay the same.
+
+### How do I save an image of the whole map?
+
+On Map, choose **Export PNG**. The image includes every hex of the current chapter, even outside the visible window, with the current markers, colours and movement outlines. The filename includes the seed and chapter. The image contains no controls and does not replace a game save.
 
 ### Which hexes can I reach?
 
@@ -248,7 +270,7 @@ The same town name keeps its description wherever it appears. Farm produce, ruin
 
 ### How often will I meet a wandering monster?
 
-An existing closed chest takes priority. Otherwise, eligible land gets a monster check, **10%** by default. The game picks a creature from the terrain’s bestiary entries and rolls its group size. On a quiet visit, a separate **10%** chest check applies if the hex has never had a chest. On fresh open land the default outcomes are therefore 10% fight, 9% chest and 81% quiet travel.
+An existing closed chest takes priority. Otherwise, eligible land gets a monster check, **30%** by default. The game picks a creature from the terrain’s bestiary entries and rolls its group size. On a quiet visit, a separate **10%** chest check applies if the hex has never had a chest. On fresh open land the default outcomes are therefore 30% fight, 7% chest and 63% quiet travel.
 
 Victory marks the hex cleared. By default another visit can still generate a group. Enable **Skip checks on cleared hexes** to suppress those future monster rolls. It does not suppress treasure. Fleeing or finding the area quiet does not mark it cleared.
 
@@ -256,7 +278,7 @@ Victory marks the hex cleared. By default another visit can still generate a gro
 
 ### What happens in a turn?
 
-On the Combat Screen, tap **Inventory** beside Quick slots to inspect the acting member’s pack without spending a turn. Tap the current location tab to return.
+Use the **Pack** tab to inspect any member’s inventory without spending a turn. Tap the current location tab to return.
 
 The party always acts first. The Action panel shows all three slots and their HP. Level, XP, mana, combat stats and quick slots follow the acting member. Inspecting a different party sheet cannot change the turn order. **Target HP** is the current creature’s health, while the count includes all survivors.
 
@@ -530,7 +552,7 @@ Group size is the number encountered. All other numbers are per creature on Norm
 | Setting | Default | Effect |
 | --- | --- | --- |
 | Keep party across reloads | Off | Saves the roster snapshot described above. |
-| Encounter chance | 10% | 0–100%. Applies to eligible open land on a new visit. |
+| Encounter chance | 30% | 0–100%. Applies to eligible open land on a new visit. |
 | Skip checks on cleared hexes | Off | Prevents repeat wandering groups after outdoor victories. |
 | Free monster attack when fleeing | On | Turn off for a safe retreat. |
 | Chest on quiet land | 10% | 0–100%. Does not remove the guaranteed dungeon chest. |

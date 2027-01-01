@@ -139,7 +139,7 @@ function renderParty(){
  manage.textContent='Change slot '+(game.selectedSlot+1);
  manage.disabled=inBattle();
  manage.onclick=()=>rosterOptions(game.selectedSlot);
- for(const key of ['party-slots','pack-slots','action-slots']){
+ for(const key of ['party-slots','pack-slots']){
   const row=$(key);
   game.lineup.forEach((id,i)=>{
    const button=row.children[i]??document.createElement('button');
@@ -163,18 +163,20 @@ function renderParty(){
 function renderTeam(active){
  const row=$('combat-party');
  row.replaceChildren();
- game.lineup.forEach(id=>{
+ game.lineup.forEach((id,slot)=>{
   const cell=document.createElement('div');
-  if(id===null)cell.textContent='Empty';
-  else{
+  const button=document.createElement('button'),hp=document.createElement('span');
+  button.disabled=id===null;
+  button.textContent=id===null?'Empty':memberName(id);
+  if(id!==null){
    const h=asMember(id,hero);
-   const name=document.createElement('strong'),hp=document.createElement('span');
-   name.textContent=memberName(id);
    hp.textContent=h?'HP '+h.hp+' / '+h.max:'Unrolled';
-   cell.append(name,hp);
-   if(active===id)cell.setAttribute('aria-current','true');
+   button.onclick=()=>selectSlot(slot);
+   button.title=memberName(id)+' · '+hp.textContent;
+   if((active??inspected())===id)button.setAttribute('aria-current','true');
    if(!h?.hp)cell.classList.add('down');
   }
+  cell.append(button,hp);
   row.append(cell);
  });
  $('turn-name').textContent=active===undefined?'':memberName(active)+'’s turn';

@@ -4,12 +4,12 @@ body{margin:auto;padding:12px;max-width:444px;background:#102b28;color:#302c20;f
 label,#total,.stat b{font:700 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px}
 main{--paper:#f1e6ce}
 nav,.actions,footer,#coins{display:flex;align-items:center;gap:8px}
-nav{gap:4px;align-items:flex-end}
+nav{gap:2px;flex-wrap:nowrap;align-items:flex-end}
 button{font:14px system-ui;padding:4px 12px;cursor:pointer;white-space:nowrap}
-nav button{appearance:none;border:0;border-radius:7px 7px 0 0;background:#cabb9c;color:#493f2f;padding:7px 18px;font-weight:600}
+nav button{appearance:none;border:0;border-radius:7px 7px 0 0;background:#cabb9c;color:#493f2f;flex:1 0 auto;padding:9px 2px;font-size:clamp(11px,3.4vw,14px);font-weight:600}
 nav button:focus-visible{outline:2px solid #18483e;outline-offset:-4px}
 nav [aria-pressed=false]:hover{background:#e0d2b5}
-nav [aria-pressed=true]{background:var(--paper);color:#102b28;padding-top:10px}
+nav [aria-pressed=true]{background:var(--paper);color:#102b28;padding-top:11px}
 section{padding:16px 18px;background:var(--paper);border-radius:0 5px 5px 5px}
 .fields,.grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 input,select{display:block;width:100%;margin-top:5px;padding:6px 8px;font:16px Georgia,serif;border:1px solid #b9a887;border-radius:3px;background:#fff9ec;color:inherit}
@@ -42,15 +42,13 @@ section{padding:10px}
 }
 
 /* Phone-sized world map */
-nav button{flex:1;padding-inline:4px}
 .map-bar label{display:flex;align-items:center;gap:10px;text-transform:none}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .map-bar label{gap:4px;letter-spacing:0}
 #chapter{width:56px;margin:0;padding:5px}
-#locate-party{padding:6px}
+#locate-party,#export-map{padding:6px}
+@media(max-width:360px){.map-bar button{font-size:12px;padding-inline:3px}}
 #reset-view{margin-top:8px}
-#activity{margin:0;font:14px Arial,sans-serif;color:#695d47}
-@media(max-width:370px){nav button{font-size:12px}}
 #world{display:block;width:100%;margin:12px auto;touch-action:none;user-select:none;overflow:hidden;cursor:grab}
 #world[data-panning] .hex{cursor:grabbing}
 .hex.Water{cursor:default}
@@ -75,10 +73,6 @@ nav button{flex:1;padding-inline:4px}
 #legend .glyph{--ink:#473d2a}
 @media(max-width:380px){#legend span{flex-direction:column}.slot small{font-size:10px}}
 
-/* Two rows keep all six tabs visible on a phone. */
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
-nav button,nav [aria-pressed=true]{padding:9px 2px}
-nav button:nth-child(-n+3){border-radius:6px}
 .experience{display:flex;align-items:center;gap:18px;margin-top:14px;padding:9px 0;border-block:1px solid #c6b28b;color:#193e36}
 .experience strong{font:22px Georgia;padding-right:18px;border-right:1px solid #c6b28b}
 .experience b{font:700 15px Arial,sans-serif}
@@ -121,7 +115,6 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 /* Keep terrain art behind the activity text and clear of the market. */
 #action{position:relative;isolation:isolate;overflow:hidden}
 #landscape{position:absolute;bottom:0;left:0;width:100%;color:#514424;fill:currentColor;opacity:.15;pointer-events:none;z-index:-1}
-#landscape:not([hidden]) + #activity{min-height:132px;font:italic 17px/1.5 Georgia,serif;color:#423b2d;padding-bottom:40px}
 
 #field-actions{padding-top:8px}
 #field-actions h3{font:16px Georgia;margin:12px 0 5px}
@@ -141,10 +134,10 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #combat-buttons,#combat-items{display:grid;gap:6px;margin-top:12px;grid-template-columns:1fr 1fr}
 #combat-items{margin-top:0}
 #combat-buttons button,#combat-items button{white-space:normal;min-height:42px;padding:5px}
-#battle-log{margin:12px 0 0;padding:10px;background:#fff9ece0;font:14px/1.5 system-ui;border-left:3px solid #89522d}
+.log-space{height:88px;margin-top:12px}
+#battle-log{height:100%;overflow:auto;padding:10px;background:#fff9ece0;font:14px/1.5 system-ui;border-left:3px solid #89522d}
 @media(max-width:380px){.shop-tools button{padding:5px 7px}}
 
-#room{font:600 13px system-ui;color:#695d47;margin-bottom:6px}
 
 #pack .relic{background:#e5dfed;border-color:#9473a5;color:#482e61}
 #pack .relic small:last-child{color:#55366a;line-height:1.3}
@@ -192,7 +185,11 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 .hex.cleared[data-visited="true"] :is(circle,.glyph){fill:#ddd;stroke:#777}
 
 #battle-panel{padding:10px;border:1px solid #c6b28b;border-radius:5px;background:#fff9ecbf}
-#encounter{display:grid;grid-template-columns:26% 1fr;align-items:center;gap:10px;border-bottom:1px solid #c6b28b;padding-bottom:6px;margin-bottom:7px}
+#scene-panel{height:128px;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;border-bottom:1px solid #c6b28b;padding-bottom:6px;margin-bottom:7px}
+#scene-panel>*{flex:none}
+#scene-text,#activity{margin:0;text-align:center;font:italic 16px/1.35 Georgia,serif;color:#51442d}
+#encounter,#treasure{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:center;gap:8px}
+#turn-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #encounter svg{width:100%;fill:none;stroke:#573823;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 #enemy{font-size:20px}
 #enemy-stats{font-size:13px;margin-top:3px}
@@ -221,13 +218,12 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #landmark svg,#treasure svg{fill:none;stroke:#603e23;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 #landmark svg{position:absolute;inset:auto 0 0;width:100%;opacity:.19;z-index:-1}
 #landmark p{font:italic 16px/1.45 Georgia}
-#treasure{text-align:center;border-block:1px solid #c8b594;padding:6px 0 10px}
-#treasure svg{width:108px}
+#treasure svg{width:100%}
 #chest-lock{fill:var(--paper)}
 #chest-runes{stroke:#643378}
 #treasure h3{margin:0}
-#treasure p{font-size:13px;margin:6px}
-#treasure button{min-height:38px}
+#treasure p{font-size:12px;margin:3px 0}
+#treasure button{min-height:36px;font-size:13px;padding:4px 6px}
 #chest-result:not(:empty){display:block;margin-top:6px;color:#21483b}
 #debug .setting+.setting{margin-top:7px}
 .site-inputs{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:6px;align-items:center;font:13px Arial}
@@ -253,12 +249,15 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 .member-buttons button{min-width:0;padding:5px 3px;min-height:44px}
 .member-buttons button[aria-pressed=true],#combat-party [aria-current]{background:#174b40;color:#fff9ec}
 .member-buttons strong,.member-buttons small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.member-actions{display:flex;justify-content:space-between;margin-bottom:8px}
+#manage-slot{margin-bottom:8px}
 #roster-options{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px}
 #roster-options button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 #pack h2{margin-top:6px}
-#combat-party>div{padding:6px 3px;border:1px solid #b9a887;border-radius:4px;font:13px/1.4 system-ui;text-align:center}
-#combat-party strong,#combat-party span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#combat-party{margin:8px 0 0}
+#battle-panel{margin-bottom:8px}
+#combat-party>div{font:13px/1.4 system-ui;text-align:center}
+#combat-party button{width:100%;padding:7px 3px;margin-bottom:3px;font-weight:600}
+#combat-party button,#combat-party span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #combat-party .down{opacity:.62}
 #combat-buttons{grid-template-columns:repeat(3,1fr)}
 #turn-name{overflow-wrap:anywhere;color:#215646;font:bold 14px system-ui}
@@ -273,5 +272,3 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #give-count input{margin:0;width:auto}
 #give-members button{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 #give-members small{display:block}
-
-.combat-quick-heading{display:flex;align-items:center;justify-content:space-between}
