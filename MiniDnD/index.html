@@ -920,77 +920,60 @@
 </section>
 <section id="rules" hidden>
 <h2>Party</h2>
-<p>Tap a member on Party, Inventory or Action to select them. On Party, tap an empty slot or Change slot to add a new character or assign an existing one. Choosing someone already active swaps the two slots. Remove from party keeps the character in the roster.</p>
-<p>The three slots travel together and share gold. Each member has their own gear, spells, skills and XP. Rest in the City restores the whole active party. Export saves the roster and shared adventure.</p>
-<h2>Character calculations</h2>
+<p>Up to three characters travel together and share gold. Each keeps their own gear, skills and XP. Rest in a City to restore everyone’s HP and mana for free.</p>
+<p>Roll 3d6 per stat. The game keeps rolls of 8–18 totalling 50–70, with your archetype’s two priorities highest.</p>
+<h2>Player stats</h2>
+<p>Fighters use STR, Mages use INT and Rogues use DEX as their primary stat. Green totals include bonuses.</p>
 <ul class="formulas">
-<li><b>Stat</b> = base roll + skills + gear + active effects.</li>
-<li><b>Green (+N)</b> shows the bonus beside a base roll. Green combat totals already include it.</li>
 <li><b>Modifier</b> = (stat − 10) ÷ 2, rounded down.</li>
-<li><b>Primary stat</b> is STR for Fighters, INT for Mages and DEX for Rogues.</li>
-<li><b>Max HP</b> = 10 + CON + 3 × (level − 1) + HP bonuses.</li>
-<li><b>Current HP</b> = max HP − wounds, minimum 0.</li>
-<li><b>Max mana</b> = INT + level − 1 + mana bonuses.</li>
-<li><b>Current mana</b> = max mana − mana spent, minimum 0.</li>
-<li><b>Armour class</b> = 10 + DEX modifier + AC bonuses.</li>
-<li><b>Attack bonus</b> = 2 + primary modifier + accuracy skills and imbues.</li>
+<li><b>Max HP</b> = 10 + CON + 3 per level after first + bonuses.</li>
+<li><b>Max mana</b> = INT + level − 1 + bonuses.</li>
+<li><b>AC</b> = 10 + DEX modifier + bonuses.</li>
+<li><b>Attack bonus</b> = 2 + primary modifier + bonuses.</li>
 <li><b>Damage</b> = weapon roll + primary modifier + bonuses, minimum 1.</li>
-<li><b>Weapon roll</b> uses the right hand, then left if empty, or 1d3 unarmed.</li>
-<li><b>Two weapons</b> add 1 damage plus any dual-wield bonus.</li>
-<li><b>Opening damage</b> applies only against a full-HP target.</li>
-<li><b>Spell damage</b> = spell roll + spell skill bonus.</li>
-<li><b>Healing</b> = potion value + healing skill, capped at missing HP.</li>
-<li><b>Mana cost</b> = learning difficulty ÷ 4, rounded up.</li>
-<li><b>Learning roll</b> = d20 + learning bonus against scroll difficulty.</li>
-<li><b>Enemy attack bonus</b> = 2 + 1 per full 50 XP per monster, capped at +6.</li>
 </ul>
-<h2>XP progression</h2>
-<p>Start at level 1 with 0 XP. Each defeated creature earns the XP listed in the Bestiary. Three rats are worth 15 XP.</p>
-<p>XP carries over when you level up. Reach the total shown below to enter each level.</p>
+<p>Use the right weapon’s die, then the left if the right hand is empty. Unarmed damage starts at 1d3. Two weapons add 1 damage.</p>
+<h2>Combat</h2>
+<p>The party acts first in slot order. Each standing member can attack, use a quick slot or pass. Fleeing withdraws everyone.</p>
+<p><b>Hit</b> if d20 + attack bonus reaches AC. A natural 1 misses and a natural 20 hits. Damage spells always hit.</p>
+<p>Travel, gear and skill changes lock during combat. Temporary bonuses expire when combat ends.</p>
+<h2>Enemy attacks and rewards</h2>
+<p>The group attacks one random standing member after the party acts. Fleeing normally gives the enemy one free attack.</p>
+<ul class="formulas">
+<li><b>Enemy attack bonus</b> = 2 + 1 per full 50 XP of the attacking creature, maximum +6.</li>
+<li><b>XP</b> goes only to members who damaged that creature, split equally.</li>
+<li><b>Victory gold</b> = 2 bronze per XP in the enemy group.</li>
+</ul>
+<h2>Difficulty</h2>
+<p>Hit chances stay between 5% and 95%. Easy raises party accuracy by 10% and lowers enemy accuracy by 10%. Hard lowers party accuracy by 10% and raises enemy accuracy by 5%.</p>
+<p><b>Hardcore resets the whole party</b> on any death, difficulty change or reroll. Switching Hardcore on or off also resets the run. Base rolls are kept unless replaced.</p>
+<h2>Levels and skills</h2>
+<p>Earn one point per level, starting at level 1. Each rank costs one point. Follow one branch until the crossover. Tap a rank to refund it once no other skill depends on it.</p>
 <table>
 <thead><tr><th>Level</th><th>Total XP</th><th>XP to next level</th></tr></thead>
 <tbody id="levels"></tbody>
 </table>
-<h2>Skills</h2>
-<p>You get one skill point at level 1 and one more each time you level up. Each rank costs one point. Start with rank I of your archetype skill, then choose a specialisation. Stay on that side for two skills. At the crossed lines you can switch sides once or stay on your path. The last skill follows that choice.</p>
-<p>Rank II is optional and shows the total bonus for that skill. Outside combat, tap a selected rank to remove it if no other rank depends on it.</p>
-<h2>Difficulty and Hardcore</h2>
-<p>Normal uses the standard d20 roll. Easy multiplies your chance to hit by 1.10 and enemy chances by 0.90. Hard multiplies yours by 0.90 and enemy chances by 1.05. Hit chances stay between 5% and 95%. Damage spells and skill checks are unaffected.</p>
-<p>Switching Hardcore on or off starts a fresh run. In Hardcore, the death of any member, a difficulty change or a new base stat roll also restarts the run. The entire roster resets, keeping archetypes, current rolls and mode. Everything else resets, including your name, XP, skills, equipment and map progress. Changing archetype requires new rolls. Skills and gear never count as rerolls.</p>
 <h2>Map key</h2>
 <div id="legend"></div>
-<h2>Travel</h2>
-<p>The seed in Debug generates both chapters. Chapter 1 is 14 × 18 hexes. Chapter 2 is 21 × 24. Each starts in a City. Drag to pan, or use Find party to centre the view. The window follows movement near its edges. Use Map for all world travel. Tap nearby land or fast travel to a visited hex. Locations, treasure and wandering monsters open Action automatically. Empty hexes keep you on Map. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 30% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
-<h2>Combat</h2>
-<p>The party acts first in slot order. Each living member may attack, use a quick slot or pass. Unrolled and fallen members skip their turns. After the party acts, the enemy group makes one attack against a random living member.</p>
-<p>Flee withdraws everyone immediately. The enemy gets one attack against a random living member unless disabled in Debug. The party loses if nobody remains standing.</p>
-<p>Divide each kill’s XP equally among members who damaged that creature. Leftover points go to the earliest contributors. Victory pays the party two bronze per point of XP in the enemy group.</p>
-<p>A d20 roll plus the attack bonus must meet or beat AC. A natural 1 misses and a natural 20 hits.</p>
-<p>During combat you cannot travel, change equipment or adjust skills. This starts when you step onto a monster in a dungeon, or after your first turn in an outdoor encounter. Win or flee to resume travel. Temporary bonuses expire when the fight ends. At zero HP, return to the City and rest for free.</p>
-<h2>Treasure</h2>
-<p>Quiet land visits can reveal a chest. Oak chests open freely. Equip lockpicks in Tools to try a lock. Rogues can train Lockpicking after Agility. Runed coffers reduce the chance by 10 percentage points, with a minimum of 1%.</p>
-<p>Forcing a lock uses d20 plus weapon damage. A natural 20 always succeeds. Smashing a chest destroys one of its two items. Each method gets one try per visit. Leave and return to retry.</p>
+<p>Move to adjacent land or fast travel to muted, visited hexes. Cross water in a straight line to the opposite shore. Open land has a 30% encounter chance by default.</p>
 <h2>Caves and ruins</h2>
-<p>With rolled stats and at least 1 HP, fast travel to any outlined square that shares an edge with an explored square. Stepping onto a square reveals its contents. Each floor hides one chest, which you can still collect after victory. Win three encounters to clear a dungeon and earn a random piece of gear, potion or scroll. If your pack is full, the reward moves into it automatically when space opens. You can leave between rooms to rest. If you flee or fall, defeated enemies stay down and survivors recover. Return to the crossed swords to retry. Cleared sites turn grey and cannot be entered again on that map.</p>
-<h2>Enchanted equipment</h2>
-<p>Each cleared dungeon has a one-in-three chance to drop enchanted gear. Its bonuses apply while equipped, including weapon bonuses in either hand. Armour lists its full AC and HP bonuses. Merchants buy enchanted gear but never stock it.</p>
-<h2>Market and magic</h2>
-<p>Outside combat, select an inventory item, choose One or Entire stack if available, then tap a recipient under Give to. Equipped gear is removed automatically and keeps its imbue. The recipient needs room for the entire transfer.</p>
-<p>Learned spells use mana. Physical scrolls cost no mana. City rest restores HP and mana.</p>
-<p>Choose a party member at the City or a tower to trade or imbue their gear. Gold is shared. City merchants pay half price. Unequip gear before selling it. Matching potions and scrolls stack in groups of five.</p>
-<p>Healing potions restore up to 5, 12 or 24 HP. Drink one from Inventory or a quick slot between fights. Using a quick slot during combat takes a turn. Healing stops at maximum HP.</p>
-<p>Cast damage spells from combat quick slots. They always hit the first enemy. Chain lightning carries excess damage to the next enemy until spent.</p>
-<p>Attribute potions and scrolls boost one stat for the next encounter. Bonuses to different attributes can be combined. A stronger effect replaces a weaker one.</p>
-<p>Every 84-hex region has one mage tower. Each tower mage sells one signature scroll. Only that mage stocks it. Anyone can cast a scroll once.</p>
-<p>Every tower stocks Healing and Mana potions plus two local choices. Mana potions restore up to 8 mana. Use them from Inventory or a quick slot.</p>
-<p>Each mage offers two or three imbues. Pick a weapon, helm or body item in the inspected member’s pack. A single permanent imbue can be added to each item, including relics. Its bonus applies while equipped. The city pays the original resale value.</p>
-<p>Only Mages can learn spells. Each attempt consumes one scroll. Roll at least its difficulty on a d20 to learn it permanently. Assign learned spells or consumables to quick slots and tap a slot to use or change it.</p>
+<p>Move to any outlined square beside explored ground. Each dungeon hides one chest and three enemy groups. Defeat all three for a reward with a 1 in 3 chance of enchanted gear.</p>
+<p>Cleared sites turn grey. You can still collect a missed chest.</p>
+<h2>Treasure</h2>
+<p>Equip Lockpicks or force the lid with d20 + weapon damage. Forcing destroys one item. Each method gets one try per visit.</p>
+<h2>Trade and magic</h2>
+<p>City merchants pay half price for unequipped items. Towers sell exclusive scrolls and can permanently imbue each piece of gear once.</p>
+<p>Potions and scrolls stack to five. Anyone can use a scroll once without mana. Only Mages can learn it. Each attempt spends the scroll.</p>
+<ul class="formulas">
+<li><b>Learn</b> if d20 + learning bonus reaches the scroll’s difficulty.</li>
+<li><b>Mana per cast</b> = difficulty ÷ 4, rounded up.</li>
+</ul>
 <h2 id="bestiary">Bestiary</h2>
+<p>Qty is group size. All other values are per creature.</p>
 <table>
-<thead><tr><th>Monster</th><th>Qty</th><th>AC</th><th>HP</th><th>Hit</th><th>XP</th></tr></thead>
+<thead><tr><th>Monster</th><th>Qty</th><th>AC</th><th>HP</th><th>Dmg</th><th>XP</th></tr></thead>
 <tbody id="monsters"></tbody>
 </table>
-<p>Qty is the number encountered. Armour class (AC), hit points (HP), damage per hit and XP are per creature.</p>
 </section>
 <section id="debug" hidden>
 <h2>Party storage</h2>

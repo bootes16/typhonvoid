@@ -124,7 +124,6 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #pack .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* Keep the parchment stripes translucent over the Rules artwork. */
-#rules table:first-of-type{background:url("icons/rules.svg") center bottom / 100% calc(100% - 33px) no-repeat}
 #rules tbody tr:nth-child(even){background:#99753619}
 
 /* Keep terrain art behind the activity text and clear of the market. */
