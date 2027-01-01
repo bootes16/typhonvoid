@@ -28,6 +28,7 @@ function checkArchetype(data){
   throw Error('Choose two different priorities from STR, CON, DEX and INT.');
  const used=new Set();
  for(const item of data.inventory){
+  if(item?.type==='scroll'&&places.scrolls().some(g=>g.name===item.name))throw Error('Signature scrolls are sold only at mage towers.');
   if(relicFor(item))throw Error('Dungeon relics cannot be starter gear.');
   if(!goodName(item?.name) || !validItem(item))
    throw Error('Each item needs a name and a valid type.');

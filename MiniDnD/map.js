@@ -93,10 +93,12 @@ const worldMap=(()=>{
  }
 
  let current,cells;
+ const townIndex=c=>cells.filter(t=>t.site==='Town').indexOf(c);
  function placeName(c){
   if(dungeons.isSite(c.site))return places.dungeon(current.seed,c.id,c.site);
+  if(c.site==='Mage tower')return 'Tower of '+places.mage(current.seed).name;
   if(c.site==='City')return places.city(current.seed).name;
-  if(c.site==='Town')return places.town(current.seed,cells.filter(t=>t.site==='Town').indexOf(c));
+  if(c.site==='Town')return places.town(current.seed,townIndex(c));
   return '';
  }
  const describe=c=>[c.code,placeName(c),c.site,c.type].filter(Boolean).join(' · ');
@@ -168,9 +170,12 @@ const worldMap=(()=>{
   const here=cells[current.selected];
   const name=placeName(here);
   if(name)byId('action-title').textContent=name;
-  const lore=byId('ruin-saying');
-  lore.hidden=here.site!=='Ruins';
-  lore.textContent=lore.hidden?'':places.saying(current.seed,here.id);
+  const lore=byId('site-saying');
+  lore.hidden=!dungeons.isSite(here.site);
+  lore.textContent=lore.hidden?'':places.saying(current.seed,here.id,here.site);
+  if(here.site==='Mage tower')byId('landmark-copy').textContent=places.mage(current.seed).text;
+  if(here.site==='Farm')byId('landmark-copy').textContent=places.farmLore(current.seed,here.id);
+  if(here.site==='Town')byId('landmark-copy').textContent=places.townLore(current.seed,townIndex(here));
   if(here.site==='City')byId('city-arrival').textContent=places.city(current.seed).arrival;
   acrossWater=crossings(here.id,game.debug.range||1);
   local.innerHTML=cells.filter(c=>hexDistance(here.id,c.id)<=1)
@@ -269,6 +274,7 @@ const worldMap=(()=>{
  seed.onblur=()=>{seed.value=current.seed;};
  return {
   markCleared,count,refreshRange,
+  currentSite:()=>cells[current.selected]?.site,
   rebuild(){
    current.selected=null;
    delete current.visit;

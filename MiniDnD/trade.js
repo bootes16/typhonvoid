@@ -40,7 +40,10 @@ const relics=[
 const lootPool=[...goods,...relics];
 const relicFor=item=>item&&relics.find(r=>r.name===item.name&&r.type===item.type);
 const isMagic=item=>item?.type==='scroll'||item?.type==='potion';
-const definition=item=>item&&lootPool.find(g=>g.name===item.name&&g.type===item.type);
+// Tower scrolls are usable items but never enter the city or loot pools.
+const magicByName=name=>goods.find(g=>isMagic(g)&&g.name===name)||places.scrolls().find(g=>g.name===name);
+const definition=item=>item&&(lootPool.find(g=>g.name===item.name&&g.type===item.type)||
+ (item.type==='scroll'?magicByName(item.name):undefined));
 const gold=n=>(n/1000).toFixed(3);
 function magicText(g){
  if(g.heal)return 'Restore '+(g.heal+skillBonus('heal'))+' HP';
@@ -67,11 +70,11 @@ function validPack(g){
  const quick=g.quick===undefined?Array(4).fill(null):g.quick;
  const effects=g.effects===undefined?{}:g.effects;
  return Array.isArray(learned)&&new Set(learned).size===learned.length&&
-  learned.every(name=>g.role==='Mage'&&goods.some(x=>x.type==='scroll'&&x.name===name))&&
+  learned.every(name=>g.role==='Mage'&&magicByName(name)?.type==='scroll')&&
   Array.isArray(quick)&&quick.length===4&&quick.every(name=>name===null||learned.includes(name)||
    g.items.some(it=>isMagic(it)&&it.name===name))&&
   effects&&typeof effects==='object'&&!Array.isArray(effects)&&Object.entries(effects).every(
-   ([k,v])=>goods.some(x=>x.stat===k&&x.bonus===v));
+   ([k,v])=>[...goods,...places.scrolls()].some(x=>x.stat===k&&x.bonus===v));
 }
 
 // Six silhouettes made from the same small set of roof and window shapes.
@@ -155,6 +158,27 @@ function trade(g,index){
  resetTools();
  renderPack();
  renderShop();
+}
+function renderTower(){
+ const active=worldMap.currentSite()==='Mage tower';
+ $('tower-shop').hidden=!active;
+ if(!active)return;
+ const g=places.mage(game.world.seed).scroll;
+ const button=$('tower-buy'),full=destination(g)<0;
+ $('tower-scroll').textContent=g.name+' scroll';
+ $('tower-effect').textContent=effectText(g);
+ $('tower-wallet').textContent=gold(game.bronze)+' gold · '+available(g.name)+' carried'+
+  (game.learned.includes(g.name)?' · Learned':'')+(full?' · Pack full':'');
+ button.textContent='Buy '+gold(g.price);
+ button.disabled=full||game.bronze<g.price;
+ button.onclick=()=>{
+  if(worldMap.currentSite()!=='Mage tower'||places.mage(game.world.seed).scroll!==g||
+     game.bronze<g.price||!putInPack(g))return;
+  game.bronze-=g.price;
+  resetTools();
+  renderPack();
+  renderTower();
+ };
 }
 function renderShop(){
  const list=$('stock'),top=list.scrollTop;
@@ -251,7 +275,7 @@ function renderItems(){
   const note=document.createElement('small');
   note.textContent=name?(game.learned.includes(name)?'Spell':'×'+available(name)):'Slot '+(i+1);
   cell.append(name||'+',note);
-  if(name)cell.append(itemStats(magicText(goods.find(g=>g.name===name))));
+  if(name)cell.append(itemStats(magicText(magicByName(name))));
   cell.onclick=()=>{
    const open=quickIndex!==i;
    resetTools();
@@ -278,11 +302,11 @@ function renderItems(){
   renderItems();
  };
  choice.disabled=inBattle();
- const offensive=goods.some(g=>g.name===selected&&g.spell);
+ const offensive=!!magicByName(selected)?.spell;
  $('quick-use').disabled=!selected||inBattle()||offensive;
  $('quick-use').textContent=offensive?'Combat only':game.learned.includes(selected)?'Cast':'Use';
  $('quick-use').onclick=()=>{
-  const g=goods.find(g=>isMagic(g)&&g.name===selected);
+  const g=magicByName(selected);
   const index=game.learned.includes(selected)?null:game.items.findIndex(it=>it&&definition(it)===g);
   useMagic(g,index);
  };

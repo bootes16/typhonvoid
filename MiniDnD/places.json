@@ -83,39 +83,141 @@
     "47": "Willowbend",
     "48": "Windfell"
   },
+  "mages": {
+    "1": {"name": "Ilyra Cinder", "text": "A tiny dragon of living flame curls around the fire mage’s kettle, keeping the tea hot.", "scroll": {"name": "Ember Drake", "type": "scroll", "price": 250, "dc": 13, "spell": "3d6+4"}},
+    "2": {"name": "Orren Glass", "text": "The illusionist waves from every window at once. One of him winks.", "scroll": {"name": "Mirror Dance", "type": "scroll", "price": 200, "dc": 11, "stat": "DEX", "bonus": 4}},
+    "3": {"name": "Vessa Rime", "text": "The frost mage grows roses of clear ice and sends them south in midsummer.", "scroll": {"name": "Winter Rose", "type": "scroll", "price": 225, "dc": 12, "spell": "2d8+4"}},
+    "4": {"name": "Tobin Rook", "text": "This shapeshifter spends most afternoons as a rook, listening to gossip on the roof.", "scroll": {"name": "Rook Swarm", "type": "scroll", "price": 190, "dc": 10, "spell": "2d6+2", "chain": true}},
+    "5": {"name": "Neris Vale", "text": "A ribbon of water climbs the tower to the water mage’s garden on the roof.", "scroll": {"name": "Rising Spring", "type": "scroll", "price": 165, "dc": 9, "heal": 16}},
+    "6": {"name": "Aldus Venn", "text": "The diviner reads the future in spilled ink. A fresh blot looks remarkably like you.", "scroll": {"name": "Inkwell Sight", "type": "scroll", "price": 245, "dc": 14, "stat": "INT", "bonus": 5}},
+    "7": {"name": "Mira Bellweather", "text": "The storm caller keeps thunder in brass bells, each labelled with a different cloud.", "scroll": {"name": "Storm Peal", "type": "scroll", "price": 330, "dc": 17, "spell": "4d6+1", "chain": true}},
+    "8": {"name": "Corvin Dusk", "text": "The necromancer has raised three long-dead poets to settle a dispute over a rhyme.", "scroll": {"name": "Grave Chorus", "type": "scroll", "price": 265, "dc": 14, "spell": "3d6+2", "chain": true}},
+    "9": {"name": "Elowen Briar", "text": "The green mage whispers to an acorn. An oak unfurls and lifts her to the balcony.", "scroll": {"name": "Oakblood", "type": "scroll", "price": 220, "dc": 12, "stat": "CON", "bonus": 4}},
+    "10": {"name": "Jasper Quill", "text": "An enchanted quill records every word spoken at the gate, including its own complaints.", "scroll": {"name": "Living Script", "type": "scroll", "price": 140, "dc": 8, "spell": "1d8+5"}},
+    "11": {"name": "Sable Vey", "text": "The shadow mage borrows your silhouette to reach the latch from inside.", "scroll": {"name": "Shadow Stitch", "type": "scroll", "price": 210, "dc": 11, "spell": "2d4+7"}},
+    "12": {"name": "Fenrick Moss", "text": "A healer tends a fox with a broken paw. Beneath his fingertips the bones knit together.", "scroll": {"name": "Knit Bone", "type": "scroll", "price": 260, "dc": 14, "heal": 28}},
+    "13": {"name": "Thalia Wren", "text": "The beast speaker is deep in negotiations with a mouse over the rights to the pantry.", "scroll": {"name": "Call of the Pack", "type": "scroll", "price": 235, "dc": 12, "spell": "3d4+4", "chain": true}},
+    "14": {"name": "Bram Flint", "text": "With a tap of his staff, the stone mage coaxes a staircase out of solid rock.", "scroll": {"name": "Basalt Hide", "type": "scroll", "price": 300, "dc": 16, "stat": "CON", "bonus": 6}},
+    "15": {"name": "Ysra Moonveil", "text": "The dream walker sells bottled nightmares to folk who miss the thrill of adventure.", "scroll": {"name": "Nightmare", "type": "scroll", "price": 280, "dc": 15, "spell": "2d12+3"}},
+    "16": {"name": "Perrin Brass", "text": "The alchemist turns lead into gold, though the effect rarely lasts past market day.", "scroll": {"name": "Golden Elixir", "type": "scroll", "price": 190, "dc": 10, "heal": 20}},
+    "17": {"name": "Maelis Thorn", "text": "The ward maker draws a chalk circle on the doorstep. Even the rain stays outside it.", "scroll": {"name": "Chalk Ward", "type": "scroll", "price": 250, "dc": 14, "stat": "CON", "bonus": 5}},
+    "18": {"name": "Silas Greyhour", "text": "The time mage has held a falling cup an inch above the floor for thirty years.", "scroll": {"name": "Borrowed Time", "type": "scroll", "price": 315, "dc": 17, "stat": "DEX", "bonus": 6}},
+    "19": {"name": "Anwen Starling", "text": "The star mage plucks a thread of light from the night sky to mend a torn constellation.", "scroll": {"name": "Starlight Thread", "type": "scroll", "price": 235, "dc": 13, "heal": 24}},
+    "20": {"name": "Dorian Pike", "text": "The summoner rings a silver gong. A small, indignant demon arrives carrying the post.", "scroll": {"name": "Imp Ambush", "type": "scroll", "price": 185, "dc": 10, "spell": "3d4+3"}},
+    "21": {"name": "Liora Finch", "text": "The wind mage teaches the breeze a tune you last heard on the road from home.", "scroll": {"name": "Gale Stride", "type": "scroll", "price": 255, "dc": 14, "stat": "DEX", "bonus": 5}},
+    "22": {"name": "Caspar Knot", "text": "The portal maker opens a cupboard onto a distant beach. A crab scuttles out.", "scroll": {"name": "Rift Blade", "type": "scroll", "price": 325, "dc": 17, "spell": "4d8+2"}},
+    "23": {"name": "Runa Ashmark", "text": "The rune smith carves a single word into a blade, and the steel begins to sing.", "scroll": {"name": "Singing Steel", "type": "scroll", "price": 285, "dc": 15, "stat": "STR", "bonus": 5}},
+    "24": {"name": "Edrin Lark", "text": "The memory mage offers to recover a forgotten face in exchange for a childhood song.", "scroll": {"name": "Perfect Recall", "type": "scroll", "price": 300, "dc": 16, "stat": "INT", "bonus": 6}}
+  },
+  "farmLore": [
+    "A millstone hums behind the barn, grinding red wheat into flour for the city bakers.",
+    "Speckled hens nest in old helmets. A boy gathers their little blue eggs.",
+    "The goats have eaten the laundry again. Their soft white cheese is worth the trouble.",
+    "A sweet smell of crushed apples hangs over the cider press.",
+    "The beekeeper cuts slabs of golden comb from hives woven out of straw.",
+    "Long strands of pale flax dry on racks, ready for the linen weavers.",
+    "A shepherd rolls a fleece as thick as a winter quilt into a bundle.",
+    "Bunches of purple garlic hang from every rafter in the yard.",
+    "Two oxen turn the press that squeezes lamp oil from black sunflower seeds.",
+    "A copper kettle bubbles over the fire, thick with plums for winter jam.",
+    "Black pigs nose through the orchard while hams cure over smouldering applewood.",
+    "The farmer pulls back a blanket of straw to show you a bed of pearl mushrooms.",
+    "Tall poles bend under the weight of hops bound for the town brewery.",
+    "A dairymaid stamps a little sun into each pat of fresh butter.",
+    "A cart piled high with pumpkins creaks towards the autumn market.",
+    "The stable master whistles, and a dozen sturdy pack ponies trot to the fence.",
+    "A sharp, earthy smell rises from the red beets being packed in vinegar.",
+    "Bundles of lavender hang above a still that yields a thimbleful of oil each day.",
+    "The farmer trades a sack of oats for a new blade for his scythe.",
+    "A flock of white geese supplies the royal scribes with their finest quills.",
+    "Three generations sit on the porch shelling peas into clay pots.",
+    "A little girl offers you a handful of cherries too ripe to make the journey to market.",
+    "Rows of yellow mustard flowers promise another year of fiercely hot mustard.",
+    "A potter collects a cartload of rye straw to pack around her wares."
+  ],
+  "townLore": {
+    "1": "The swineherds fatten their pigs on acorns. A slice of the smoked ham costs a silver piece.",
+    "2": "Every inn serves the same dark barley ale, and every landlord claims to have invented it.",
+    "3": "Strips of pale birch bark dry on the railings, ready for the town’s famous mapmakers.",
+    "4": "The millers grind charcoal so fine that royal scribes order their ink by the barrel.",
+    "5": "Dyers hang great sheets of blue linen over the lanes, turning noon to twilight.",
+    "6": "The bakers sell blackberry pies with a little pastry thorn tucked into the crust.",
+    "7": "Travellers come for the summer cheese, wrapped in the meadow herbs the cows graze on.",
+    "8": "Each family keeps a cairn in the field and adds a stone when a child is born.",
+    "9": "The schoolhouse walls are covered in chalk portraits of passing strangers.",
+    "10": "You hear the potters testing their blue clay bells long before you see the kilns.",
+    "11": "Trout fresh from the spring are served on slabs of ice, even in high summer.",
+    "12": "The crows here have learnt to trade lost buttons for scraps of meat.",
+    "13": "Toymakers carve spotted wooden deer that walk down the slightest slope.",
+    "14": "It takes a full verse of the well song to lower a bucket to the water.",
+    "15": "The old ferry sits in the dusty square. Its captain still serves lunch aboard.",
+    "16": "Boatwrights here build reed skiffs light enough to carry under one arm.",
+    "17": "The wheelwrights stamp a tiny elm leaf into every hub that leaves their yards.",
+    "18": "Once a year the farmers turn an idle field into a racecourse for plough horses.",
+    "19": "Healers come from afar for the silver fern that grows between the paving stones.",
+    "20": "A Flint Hollow arrowhead will split a copper penny, or so the fletchers wager.",
+    "21": "Goldbeaters hammer coins into sheets so thin a sigh can scatter a week’s wages.",
+    "22": "Every spring the townsfolk fly green silk kites from the ancient burial mound.",
+    "23": "The annual footrace starts the moment the mayor spots the first hare of spring.",
+    "24": "Confectioners sell roasted hazelnuts in brittle shells of burnt sugar.",
+    "25": "Every pack mule sold here must first carry the buyer up the hill and back.",
+    "26": "The brewers keep a cask of honey wine for the first snowfall of each winter.",
+    "27": "Rust stains the fountain red. Smiths swear its water gives their blades a finer edge.",
+    "28": "The sharp scent of juniper smoke leads you straight to the sausage stalls.",
+    "29": "Falconers train young kestrels to land on a rider’s glove at full gallop.",
+    "30": "The oldest house is built around a living oak. Its upper branches shade the bedrooms.",
+    "31": "Gardeners grow velvet moss in every shade of green for the courtyards of the rich.",
+    "32": "After the great fire, the town rebuilt in brick. Each chimney bears the mason’s face.",
+    "33": "The masons fit their stones so closely you can’t slip a knife between them.",
+    "34": "At harvest the cider makers roll the first barrel down the lane to the almshouse.",
+    "35": "The night market opens at the first hoot from the bell tower.",
+    "36": "Children scour the shallows for striped stones to sell to the town’s mosaic makers.",
+    "37": "Resin gatherers make a pine torch said to burn through a whole night of rain.",
+    "38": "The moneylenders keep tame ravens that squawk at the sound of a clipped coin.",
+    "39": "The tanners make crimson riding boots from a dye they guard more closely than gold.",
+    "40": "A spoonful of local rose jam perfumes a whole kitchen.",
+    "41": "Salt merchants weigh their goods on a brass balance tall enough to walk beneath.",
+    "42": "Drovers bring their dogs here for the autumn trials. The winning dog dines with the mayor.",
+    "43": "The mill turns out flour so fine the bakers sift it through silk.",
+    "44": "Every roof has a row of little clay houses for the sparrows that guard the grain.",
+    "45": "The carvers mark each road with a stone hand pointing towards the next inn.",
+    "46": "Three rival inns stand beneath three oaks. All claim to serve the original oak ale.",
+    "47": "Basket weavers plait willow creels so tightly that fishmongers carry water in them.",
+    "48": "The town’s sailmakers test their stitching by hanging great squares of canvas across the pass."
+  },
   "maps": {
-    "1": {"city": 1, "towns": [46, 39, 44, 1, 41, 4]},
-    "2": {"city": 2, "towns": [1, 30, 41, 27, 46, 40]},
-    "3": {"city": 3, "towns": [13, 22, 30, 35, 34, 29]},
-    "4": {"city": 4, "towns": [30, 21, 19, 43, 22, 20]},
-    "5": {"city": 5, "towns": [14, 29, 48, 37, 31, 33]},
-    "6": {"city": 6, "towns": [1, 14, 32, 39, 41, 25]},
-    "7": {"city": 7, "towns": [24, 2, 4, 39, 30, 26]},
-    "8": {"city": 8, "towns": [12, 4, 35, 30, 16, 23]},
-    "9": {"city": 9, "towns": [21, 15, 38, 35, 48, 23]},
-    "10": {"city": 10, "towns": [47, 21, 36, 4, 41, 2]},
-    "11": {"city": 11, "towns": [41, 7, 45, 8, 40, 36]},
-    "12": {"city": 12, "towns": [21, 13, 35, 15, 7, 34]},
-    "13": {"city": 13, "towns": [28, 44, 32, 34, 46, 23]},
-    "14": {"city": 14, "towns": [41, 22, 4, 5, 31, 27]},
-    "15": {"city": 15, "towns": [31, 37, 32, 7, 27, 36]},
-    "16": {"city": 16, "towns": [21, 29, 11, 31, 17, 28]},
-    "17": {"city": 17, "towns": [22, 17, 19, 31, 23, 26]},
-    "18": {"city": 18, "towns": [11, 5, 37, 8, 26, 1]},
-    "19": {"city": 19, "towns": [36, 31, 30, 25, 39, 17]},
-    "20": {"city": 20, "towns": [2, 48, 15, 10, 7, 38]},
-    "21": {"city": 21, "towns": [43, 19, 47, 15, 33, 29]},
-    "22": {"city": 22, "towns": [13, 45, 9, 48, 23, 16]},
-    "23": {"city": 23, "towns": [36, 19, 38, 16, 34, 47]},
-    "24": {"city": 24, "towns": [38, 4, 3, 6, 46, 33]},
-    "25": {"city": 25, "towns": [45, 6, 33, 20, 25, 38]},
-    "26": {"city": 26, "towns": [3, 46, 7, 38, 44, 48]},
-    "27": {"city": 27, "towns": [35, 47, 25, 40, 23, 30]},
-    "28": {"city": 28, "towns": [40, 22, 23, 11, 36, 41]},
-    "29": {"city": 29, "towns": [11, 28, 21, 18, 27, 14]},
-    "30": {"city": 30, "towns": [47, 11, 38, 29, 40, 10]},
-    "31": {"city": 31, "towns": [22, 32, 19, 24, 29, 28]},
-    "32": {"city": 32, "towns": [30, 8, 15, 22, 17, 48]}
+    "1": {"mage": 9, "city": 1, "towns": [46, 39, 44, 1, 41, 4]},
+    "2": {"mage": 16, "city": 2, "towns": [1, 30, 41, 27, 46, 40]},
+    "3": {"mage": 18, "city": 3, "towns": [13, 22, 30, 35, 34, 29]},
+    "4": {"mage": 17, "city": 4, "towns": [30, 21, 19, 43, 22, 20]},
+    "5": {"mage": 7, "city": 5, "towns": [14, 29, 48, 37, 31, 33]},
+    "6": {"mage": 24, "city": 6, "towns": [1, 14, 32, 39, 41, 25]},
+    "7": {"mage": 6, "city": 7, "towns": [24, 2, 4, 39, 30, 26]},
+    "8": {"mage": 3, "city": 8, "towns": [12, 4, 35, 30, 16, 23]},
+    "9": {"mage": 14, "city": 9, "towns": [21, 15, 38, 35, 48, 23]},
+    "10": {"mage": 12, "city": 10, "towns": [47, 21, 36, 4, 41, 2]},
+    "11": {"mage": 13, "city": 11, "towns": [41, 7, 45, 8, 40, 36]},
+    "12": {"mage": 23, "city": 12, "towns": [21, 13, 35, 15, 7, 34]},
+    "13": {"mage": 8, "city": 13, "towns": [28, 44, 32, 34, 46, 23]},
+    "14": {"mage": 2, "city": 14, "towns": [41, 22, 4, 5, 31, 27]},
+    "15": {"mage": 21, "city": 15, "towns": [31, 37, 32, 7, 27, 36]},
+    "16": {"mage": 20, "city": 16, "towns": [21, 29, 11, 31, 17, 28]},
+    "17": {"mage": 1, "city": 17, "towns": [22, 17, 19, 31, 23, 26]},
+    "18": {"mage": 10, "city": 18, "towns": [11, 5, 37, 8, 26, 1]},
+    "19": {"mage": 17, "city": 19, "towns": [36, 31, 30, 25, 39, 17]},
+    "20": {"mage": 11, "city": 20, "towns": [2, 48, 15, 10, 7, 38]},
+    "21": {"mage": 15, "city": 21, "towns": [43, 19, 47, 15, 33, 29]},
+    "22": {"mage": 23, "city": 22, "towns": [13, 45, 9, 48, 23, 16]},
+    "23": {"mage": 5, "city": 23, "towns": [36, 19, 38, 16, 34, 47]},
+    "24": {"mage": 21, "city": 24, "towns": [38, 4, 3, 6, 46, 33]},
+    "25": {"mage": 16, "city": 25, "towns": [45, 6, 33, 20, 25, 38]},
+    "26": {"mage": 19, "city": 26, "towns": [3, 46, 7, 38, 44, 48]},
+    "27": {"mage": 22, "city": 27, "towns": [35, 47, 25, 40, 23, 30]},
+    "28": {"mage": 2, "city": 28, "towns": [40, 22, 23, 11, 36, 41]},
+    "29": {"mage": 7, "city": 29, "towns": [11, 28, 21, 18, 27, 14]},
+    "30": {"mage": 12, "city": 30, "towns": [47, 11, 38, 29, 40, 10]},
+    "31": {"mage": 19, "city": 31, "towns": [22, 32, 19, 24, 29, 28]},
+    "32": {"mage": 4, "city": 32, "towns": [30, 8, 15, 22, 17, 48]}
   },
   "ruinTypes": [
     "Abbey", "Keep", "Palace", "Temple",
@@ -288,5 +390,199 @@
         "The last keeper hid the key in a riddle he never solved."
       ]
     }
+  },
+  "caveLore": {
+    "Screaming Banshee": [
+      "Her first scream wakes the village. The second wakes the graves.",
+      "They say she screams in the voice of the next to die."
+    ],
+    "Long Silence": [
+      "The miners came home without the sound of their footsteps.",
+      "A shout went in a hundred years ago. We’re still waiting."
+    ],
+    "Pale Widow": [
+      "She wears a veil of frost and counts the men who enter.",
+      "Each winter she carves another husband’s name in the ice."
+    ],
+    "Hollow King": [
+      "Knock on the king’s breastplate and something knocks back.",
+      "The crown speaks through the empty space beneath it."
+    ],
+    "Last Breath": [
+      "A dying man’s last breath still clouds the glass down there.",
+      "They say the cave inhales when a traveller exhales for the last time."
+    ],
+    "Blind Oracle": [
+      "She knows your face by the way you’ll die.",
+      "The oracle offers a glimpse of tomorrow for the sight of one eye."
+    ],
+    "Hungry Dark": [
+      "The dark ate the lantern first, then the hand that held it.",
+      "A full moon comes up thin above this place."
+    ],
+    "Drowned Choir": [
+      "When the water rises, the singers take a breath.",
+      "The ferryman knew every voice beneath his boat."
+    ],
+    "Broken Seal": [
+      "Something has been picking the wax away from inside.",
+      "The day the seal split, every lock in town sprang open."
+    ],
+    "Black Sun": [
+      "At noon a black disc rises in the pool below.",
+      "Those who see it cast a shadow even in bed."
+    ],
+    "Whispering Bones": [
+      "The ribs whisper secrets that the teeth try to keep.",
+      "Put an ear to the stone and hear the bones count yours."
+    ],
+    "Nameless Dead": [
+      "The dead here borrow names from passing strangers.",
+      "Every name carved here is gone by morning."
+    ],
+    "Crimson Moon": [
+      "The moon turns red in these pools a day before a killing.",
+      "Under the red moon, the old blood runs fresh."
+    ],
+    "Ashen Bride": [
+      "She leaves a trail of warm ash all the way to the altar.",
+      "The bride still shakes embers from her wedding veil."
+    ],
+    "Sleeping Wyrm": [
+      "The warm draught comes once every seven minutes.",
+      "The hill rolled over in its sleep last winter."
+    ],
+    "Cold Flame": [
+      "The blue fire leaves frost on the faces gathered round it.",
+      "A torch lit here froze a man’s fingers to the haft."
+    ],
+    "Wailing Child": [
+      "The crying stops the instant someone calls out “Mother.”",
+      "A cradle rocks below. The child cries somewhere behind you."
+    ],
+    "Lost Pilgrim": [
+      "His muddy prints circle the same shrine forever.",
+      "The pilgrim asks the way in a tongue dead for centuries."
+    ],
+    "Sunless Sea": [
+      "The tide comes in beneath the hill and leaves strange wrecks.",
+      "Blind things beach themselves here at the first hint of light."
+    ],
+    "Empty Throne": [
+      "The dust on the throne bears the print of a fresh hand.",
+      "Sit there and hear the court pronounce your sentence."
+    ],
+    "Iron Maw": [
+      "The smith lost his hammer here. They found it neatly bitten in two.",
+      "Those iron teeth move a little closer every winter."
+    ],
+    "Weeping Stone": [
+      "The rock weeps salt tears before a roof falls.",
+      "A mason split the stone and heard his mother sob."
+    ],
+    "Silent Bell": [
+      "The bell casts a swinging shadow on the stillest days.",
+      "When the clapper strikes, every other sound dies."
+    ],
+    "Final Hour": [
+      "The sand in your hourglass runs out at the threshold.",
+      "Every clock brought here ticks down the same sixty minutes."
+    ],
+    "Veiled Horror": [
+      "The veil stirs against the wind. Something beneath it smiles.",
+      "The last man to lift the veil went home with his eyes shut."
+    ],
+    "Grinning Skull": [
+      "Each time the skull is found, it has another gold tooth.",
+      "The grin grew wider when the surgeon tried to close it."
+    ],
+    "Thirteenth Toll": [
+      "The first twelve strokes come from below. The last comes from within.",
+      "At the thirteenth stroke, one bed in the village falls empty."
+    ],
+    "Vanished Host": [
+      "An army marched in at dusk. Only its shadow marched out.",
+      "On wet nights a thousand empty boots tramp through the mud."
+    ],
+    "Bleeding Crown": [
+      "Red drops fall from the circlet whenever an heir is born.",
+      "The king bled dry before the crown touched his brow."
+    ],
+    "Frozen Heart": [
+      "Once each spring the ice beats like a drum.",
+      "They cut the heart from the glacier. The whole valley went cold."
+    ],
+    "Restless Shade": [
+      "The shade walks till dawn, trying every sleeper for size.",
+      "At dusk a loose shadow comes looking for its feet."
+    ],
+    "Crooked Hand": [
+      "A bent finger traces the way in the dust ahead.",
+      "The hand in the crack takes a finger for every coin it gives."
+    ],
+    "Shattered Idol": [
+      "The pieces crawl together whenever the lamps go out.",
+      "Each shard bears a tiny copy of the god’s angry face."
+    ],
+    "Rotting Giant": [
+      "The miners struck a tooth and the whole hillside groaned.",
+      "The sweet stink grows stronger each time the giant exhales."
+    ],
+    "Endless Night": [
+      "A shepherd waited here for dawn until his beard turned white.",
+      "The stars inside have never moved an inch."
+    ],
+    "Faceless Watcher": [
+      "A blank face turns to follow every passing light.",
+      "The watcher has no eyes. Its portraits of us are perfect."
+    ],
+    "Raven Queen": [
+      "Her ravens bring her a silver ring from every battlefield.",
+      "A hundred black beaks speak with one woman’s voice."
+    ],
+    "Fallen Star": [
+      "The star still burns at the bottom of the well.",
+      "They say the hole it left in the sky grows wider each year."
+    ],
+    "Forgotten Pact": [
+      "Nobody remembers the bargain. The collector comes all the same.",
+      "Your signature is already dry on the parchment below."
+    ],
+    "Serpent’s Eye": [
+      "The slit in the rock narrows when a torch draws near.",
+      "They built a shrine around the emerald. Then it blinked."
+    ],
+    "Mourning Wolf": [
+      "The wolf howls once for each of the dead buried here.",
+      "When the wolf falls quiet, its pack answers from the graves."
+    ],
+    "Withered Rose": [
+      "The petals turned to dust long ago. The thorns still draw blood.",
+      "A room fills with roses’ scent an hour before its owner dies."
+    ],
+    "Deathless One": [
+      "The executioner grew old waiting for the head to stop talking.",
+      "They buried him nine times. He dug the tenth grave himself."
+    ],
+    "Last Echo": [
+      "The last thing you say here will outlive you.",
+      "Call into the dark and hear your own voice beg you to leave."
+    ],
+    "Bitter Wind": [
+      "The wind tastes of wormwood and carries a dying man’s curse.",
+      "A single gust stripped the orchard bare in midsummer."
+    ],
+    "Hanged Prince": [
+      "The rope still creaks whenever a herald names the king.",
+      "A prince’s shadow swings below a branch of bare stone."
+    ],
+    "Sealed Door": [
+      "The hinges are on our side. So are the claw marks.",
+      "Each morning there is one less bolt across the door."
+    ],
+    "Unquiet Grave": [
+      "Fresh earth spills over the lip of the grave each night.",
+      "The gravedigger fills it every day and sleeps with his shovel."
+    ]
   }
 }

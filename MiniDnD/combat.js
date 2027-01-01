@@ -110,7 +110,7 @@ function rollDamage(formula){
 }
 const manaCost=item=>Math.ceil(item.dc/4);
 function quickMagic(name){
- const item=goods.find(g=>isMagic(g)&&g.name===name);
+ const item=magicByName(name);
  if(!item)return null;
  const index=game.learned.includes(name)?null:game.items.findIndex(it=>definition(it)===item);
  if(index===null&&(!hero()||hero().mana<manaCost(item)))return null;
@@ -218,7 +218,7 @@ function renderFieldSlots(fighting,canAct){
  game.quick.forEach((name,i)=>{
   const button=document.createElement('button');
   const magic=quickMagic(name);
-  const item=goods.find(g=>isMagic(g)&&g.name===name);
+  const item=magicByName(name);
   const quantity=game.learned.includes(name)?'': ' ×'+available(name);
   button.textContent=(i+1)+'. '+(item?name+quantity:'Empty');
   if(item){
@@ -247,6 +247,7 @@ function resourceBar(id,value,max,bonus){
 }
 function renderCombat(){
  treasure.show();
+ renderTower();
  if(!$('dungeon').hidden)dungeons.draw(game.world);
  showMode();
  const h=hero(),locked=inBattle();

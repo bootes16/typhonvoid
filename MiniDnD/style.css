@@ -257,7 +257,7 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #dungeon:not([hidden])+#local-map{grid-area:hex;width:100%;align-self:start}
 #crossings{grid-area:links}
 #crossings:empty{display:none}
-#local-travel:has(#dungeon:not([hidden])):has(#ruin-saying:not([hidden])){
+#local-travel:has(#dungeon:not([hidden])):has(#site-saying:not([hidden])){
  grid-template-areas:"name name" "lore lore" "floor hex" "links links"
 }
-#ruin-saying{grid-area:lore;margin:0 0 2px;color:#594b33;font:italic 14px/1.25 Georgia,serif}
+#site-saying{grid-area:lore;margin:0 0 2px;color:#594b33;font:italic 14px/1.25 Georgia,serif}
