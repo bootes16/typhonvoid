@@ -261,3 +261,10 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #tower-wallet,#tower-result:not(:empty){display:block;color:#215646;overflow-wrap:anywhere;padding:5px 0}
 #tower-shop label{display:block;margin-top:10px}
 #tower-shop .market-row{padding:4px 0}
+
+.give-heading,#give-count,#give-members{display:flex;align-items:center;gap:8px}
+.give-heading{justify-content:space-between;margin:8px 0 5px}
+#give-count label{display:flex;align-items:center;gap:3px;font:13px system-ui;letter-spacing:0;text-transform:none}
+#give-count input{margin:0;width:auto}
+#give-members button{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#give-members small{display:block}

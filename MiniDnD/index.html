@@ -765,6 +765,14 @@
 <div id="item-tools" hidden>
 <div id="item-info"></div>
 <button id="consume">Use</button> <button id="learn">Learn</button>
+<div id="give-tools" hidden>
+<div class="give-heading"><strong>Give to</strong>
+<div id="give-count">
+<label><input type="radio" name="give-size" id="give-one" checked> One</label>
+<label><input type="radio" name="give-size" id="give-all"> <span id="give-total">Entire stack</span></label>
+</div></div>
+<div id="give-members"></div>
+</div>
 </div>
 <output id="pack-message" role="status"></output>
 <h2>Quick slots</h2>
@@ -959,6 +967,7 @@
 <h2>Enchanted equipment</h2>
 <p>Each cleared dungeon has a one-in-three chance to drop enchanted gear. Its bonuses apply while equipped, including weapon bonuses in either hand. Armour lists its full AC and HP bonuses. Merchants buy enchanted gear but never stock it.</p>
 <h2>Market and magic</h2>
+<p>Outside combat, select an inventory item, choose One or Entire stack if available, then tap a recipient under Give to. Equipped gear is removed automatically and keeps its imbue. The recipient needs room for the entire transfer.</p>
 <p>Learned spells use mana. Physical scrolls cost no mana. City rest restores HP and mana.</p>
 <p>Choose a party member at the City or a tower to trade or imbue their gear. Gold is shared. City merchants pay half price. Unequip gear before selling it. Matching potions and scrolls stack in groups of five.</p>
 <p>Healing potions restore up to 5, 12 or 24 HP. Drink one from Inventory or a quick slot between fights. Using a quick slot during combat takes a turn. Healing stops at maximum HP.</p>

@@ -125,12 +125,12 @@ function showCity(seed){
 function buttonState(id,active){
  $(id).setAttribute('aria-pressed',String(active));
 }
-function destination(g){
+function destination(g,items=game.items){
  if(isMagic(g)){
-  const stack=game.items.findIndex(it=>it?.name===g.name&&it.type===g.type&&it.quantity<5);
+  const stack=items.findIndex(it=>it?.name===g.name&&it.type===g.type&&it.quantity<5);
   if(stack>=0)return stack;
  }
- return game.items.indexOf(null);
+ return items.indexOf(null);
 }
 // Purchases and dungeon loot share the same five-item stack limit.
 function putInPack(g){
@@ -294,25 +294,75 @@ function itemStats(description){
  stats.textContent=description;
  return stats;
 }
+// Stage a transfer in a separate pack so a stack either fits in full
+// (including partial stacks) or leaves both inventories untouched.
+function receivingPack(member,item,count){
+ const items=member.items.slice();
+ for(let i=0;i<count;i++){
+  const dest=destination(item,items);
+  if(dest<0)return null;
+  const stack=items[dest];
+  items[dest]=isMagic(item)?{...item,quantity:(stack?.quantity??0)+1}:{...item};
+ }
+ return items;
+}
+function renderGiving(index,item){
+ const owner=inspected(),recipients=members().filter(id=>id!==owner);
+ $('give-tools').hidden=!recipients.length;
+ if(!recipients.length)return;
+ const size=item.quantity??1;
+ $('give-count').hidden=size===1;
+ $('give-total').textContent='Entire stack (×'+size+')';
+ const list=$('give-members');
+ function showRecipients(){
+  list.replaceChildren();
+  const count=$('give-all').checked?size:1;
+  for(const id of recipients){
+   const target=game.roster[id],button=document.createElement('button');
+   const fits=!!receivingPack(target,item,count);
+   button.textContent=memberName(id);
+   const detail=document.createElement('small');
+   detail.textContent=!fits?'Not enough room':target.role+' · Slot '+(game.lineup.indexOf(id)+1);
+   button.append(detail);
+   button.disabled=!fits||inBattle();
+   button.onclick=()=>{
+    if(inBattle()||inspected()!==owner||!members().includes(id)||game.roster[id]!==target||
+       picked!==index||game.items[index]!==item||count>(item.quantity??1))return;
+    const updated=receivingPack(target,item,count);
+    if(!updated)return;
+    target.items=updated;
+    for(const slot of Object.keys(game.equipped)){
+     if(game.equipped[slot]===index)game.equipped[slot]=null;
+    }
+    for(let i=0;i<count;i++)removeOne(index);
+    refreshMember();
+    $('pack-message').textContent='Gave '+item.name+(count>1?' ×'+count:'')+' to '+memberName(id)+'.';
+   };
+   list.append(button);
+  }
+ }
+ $('give-one').checked=true;
+ $('give-all').checked=false;
+ $('give-one').onchange=$('give-all').onchange=showRecipients;
+ showRecipients();
+}
 function renderItems(){
  $('items').replaceChildren();
  game.items.forEach((it,i)=>{
-  const cell=document.createElement(isMagic(it)?'button':'div');
+  const cell=document.createElement(it?'button':'div');
   cell.className='slot';
   if(it){
    const equipped=Object.keys(slots).find(k=>game.equipped[k]===i);
    const detail=document.createElement('small');
    detail.textContent=equipped?'✓ '+slots[equipped][0]:it.type;
-   if(isMagic(it)){
-    detail.textContent=it.type+' ×'+it.quantity;
-    cell.setAttribute('aria-pressed',picked===i);
-    cell.onclick=()=>{
-     const open=picked!==i;
-     resetTools();
-     if(open)picked=i;
-     renderItems();
-    };
-   }
+   if(isMagic(it))detail.textContent=it.type+' ×'+it.quantity;
+   cell.setAttribute('aria-pressed',picked===i);
+   cell.onclick=()=>{
+    const open=picked!==i;
+    resetTools();
+    if(open)picked=i;
+    renderItems();
+   };
    const description=isMagic(it)?effectText(definition(it)):gearText(it);
    cell.append(it.name,detail,itemStats(description));
    if(relicFor(it)||it.imbue)cell.className+=' relic';
@@ -323,10 +373,13 @@ function renderItems(){
  $('item-tools').hidden=!item;
  if(item){
   $('learn').disabled=$('consume').disabled=inBattle();
-  const g=definition(item);
-  $('item-info').textContent=g.name+' · '+effectText(g)+(g.spell?' · Cast from a combat quick slot.':'');
-  $('consume').hidden=!!g.spell;
-  $('learn').hidden=game.role!=='Mage'||!g.dc||game.learned.includes(g.name);
+  const magic=isMagic(item),g=definition(item);
+  const equipped=Object.values(game.equipped).includes(picked);
+  $('item-info').textContent=item.name+' · '+(magic?effectText(g):gearText(item))+
+   (equipped?' · Unequips on transfer':'');
+  $('consume').hidden=!magic||!!g.spell;
+  $('learn').hidden=!magic||game.role!=='Mage'||!g.dc||game.learned.includes(g.name);
+  renderGiving(picked,item);
   $('learn').textContent='Learn · spend 1 scroll';
   $('learn').onclick=()=>learn(picked);
   $('consume').onclick=()=>useMagic(g,picked);

@@ -345,6 +345,12 @@ The game accounts in bronze and displays three decimal places. **1 gold = 10 sil
 - Identical potions and physical scrolls stack to five. Purchases fill a partial stack before taking an empty slot. Equipment and tools take one slot each.
 - The four quick slots point to items or learned spells. They do not create extra storage. When the last physical copy is spent or sold, its quick slots clear unless the spell is learned.
 
+### How do I give an item to someone else?
+
+On Inventory, tap the giver’s slot, select an item, then tap another active member under **Give to**. For a stack, choose **One** or **Entire stack** first. A full pack can still accept matching items up to five per stack. A transfer that cannot fit in full is disabled.
+
+Equipped gear automatically comes off the giver and arrives unequipped with its imbue intact. Giving away the last consumable clears its quick slots unless the giver knows the spell. Learned spells stay with their owner. Transfers are unavailable during combat.
+
 ### How do I buy or sell?
 
 Tap a member’s slot button directly in the City or mage tower. Empty slots are disabled. This also selects that character on Party and Inventory. Purchases use the shared purse and go into the selected pack.
