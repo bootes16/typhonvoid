@@ -151,6 +151,7 @@ for(const [key,[title]] of Object.entries(slots)){
  $('equipment').append(label);
 }
 const tabs=document.querySelectorAll('nav button');
+$('player-inventory').onclick=()=>tabs[1].click();
 tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
  ['sheet','pack','map','action','rules','debug'].forEach((id,index)=>$(id).hidden=index!==i);

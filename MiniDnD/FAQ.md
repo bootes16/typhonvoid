@@ -256,6 +256,8 @@ Victory marks the hex cleared. By default another visit can still generate a gro
 
 ### What happens in a turn?
 
+On the Combat Screen, tap **Inventory** beside Quick slots to inspect the acting member’s pack without spending a turn. Tap the current location tab to return.
+
 The party always acts first. The Action panel shows all three slots and their HP. Level, XP, mana, combat stats and quick slots follow the acting member. Inspecting a different party sheet cannot change the turn order. **Target HP** is the current creature’s health, while the count includes all survivors.
 
 | Action | Result |

@@ -253,7 +253,7 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 .member-buttons button{min-width:0;padding:5px 3px;min-height:44px}
 .member-buttons button[aria-pressed=true],#combat-party [aria-current]{background:#174b40;color:#fff9ec}
 .member-buttons strong,.member-buttons small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#manage-slot{margin-bottom:8px;font-size:12px}
+.member-actions{display:flex;justify-content:space-between;margin-bottom:8px}
 #roster-options{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px}
 #roster-options button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 #pack h2{margin-top:6px}
@@ -273,3 +273,5 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #give-count input{margin:0;width:auto}
 #give-members button{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 #give-members small{display:block}
+
+.combat-quick-heading{display:flex;align-items:center;justify-content:space-between}

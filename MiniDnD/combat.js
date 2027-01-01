@@ -285,6 +285,7 @@ function renderCombat(){
  const actor=fighting?turnId():undefined;
  $('action-slots').hidden=fighting;
  $('combat-party').hidden=!fighting;
+ $('combat-inventory').hidden=!fighting;
  if(fighting)renderTeam(actor);
  else $('turn-name').textContent='';
  const sheet=hero();
@@ -331,6 +332,11 @@ function renderActor(v,fighting){
   !h?'No stats':!h.hp?'Defeated':'Your turn.';
 }
 function bindCombat(){
+ $('combat-inventory').onclick=()=>{
+  const actor=turnId();
+  if(actor!==undefined)selectSlot(game.lineup.indexOf(actor));
+  tabs[1].click();
+ };
  $('pass').onclick=()=>takeTurn('pass');
  $('attack').onclick=()=>takeTurn('attack');
  $('flee').onclick=()=>takeTurn('flee');
