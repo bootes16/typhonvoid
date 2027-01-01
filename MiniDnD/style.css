@@ -41,20 +41,17 @@ section{padding:10px}
 .fields{grid-template-columns:1fr}
 }
 
-/* Only Map uses the full viewport. Reserve space for the tabs and controls
-   before measuring the remaining area for the SVG. */
-body:has(#map:not([hidden])){
- max-width:none;height:100vh;height:100dvh;
- padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
-}
-main:has(#map:not([hidden])){height:100%;display:flex;flex-direction:column}
-#map{display:flex;flex-direction:column;flex:1;min-height:0;padding:8px}
-#map-frame{flex:1;min-height:0;position:relative;margin-top:7px}
+/* Keep the normal tab width. Only a portrait phone fits the available height. */
+#map-frame{position:relative;margin-top:7px;aspect-ratio:var(--map-ratio,380/539)}
 #map-export-status:empty{display:none}
-@media(max-height:480px){
- body:has(#map:not([hidden])) nav button{padding-block:5px}
- #map{padding:4px 6px}
- #map-frame{margin-top:4px}
+@media(max-width:520px) and (orientation:portrait){
+ body:has(#map:not([hidden])){
+  height:100vh;height:100dvh;
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
+ }
+ main:has(#map:not([hidden])){height:100%;display:flex;flex-direction:column}
+ #map{display:flex;flex-direction:column;flex:1;min-height:0;padding:8px}
+ #map-frame{flex:1;min-height:0;aspect-ratio:auto}
 }
 @media(max-width:340px){
  .map-bar button,#map #locate-party,#map #export-map{padding:5px 3px;font-size:12px}

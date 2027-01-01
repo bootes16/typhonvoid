@@ -236,10 +236,14 @@ function validDebug(d){
  return (d?.autoView===undefined||typeof d.autoView==='boolean')&&sizeOK(d?.viewColumns,4,14)&&sizeOK(d?.viewRows,5,18)&&validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
   typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
 }
-function showDebug(){
+function showWindowSettings(){
+ const size=game.debug.autoView?worldMap.defaultWindow():game.debug;
  $('auto-view').checked=game.debug.autoView;
- $('view-columns').value=game.debug.viewColumns;
- $('view-rows').value=game.debug.viewRows;
+ $('view-columns').value=size.viewColumns;
+ $('view-rows').value=size.viewRows;
+}
+function showDebug(){
+ showWindowSettings();
  for(const k of Object.keys({...siteDefaults,...treasureDefaults}))$(k).value=game.debug[k];
  $('flee-attacks').checked=game.debug.fleeAttacks;
  $('chance').value=game.debug.chance;
@@ -247,20 +251,21 @@ function showDebug(){
  $('move-range').value=game.debug.range;
 }
 $('auto-view').onchange=()=>{
+ if(game.debug.autoView)Object.assign(game.debug,worldMap.defaultWindow());
  game.debug.autoView=$('auto-view').checked;
+ showWindowSettings();
  worldMap.resize();
 };
 $('reset-view').onclick=()=>{
- game.debug.autoView=$('auto-view').checked=false;
- for(const key of ['viewColumns','viewRows'])game.debug[key]=debugDefaults[key];
- $('view-columns').value=game.debug.viewColumns;
- $('view-rows').value=game.debug.viewRows;
+ game.debug.autoView=true;
+ showWindowSettings();
  worldMap.resize();
 };
 for(const [id,key] of [['view-columns','viewColumns'],['view-rows','viewRows'],['chance','chance'],['move-range','range']]){
  const input=$(id);
  input.oninput=()=>{
   if(!input.validity.valid)return;
+  if(game.debug.autoView&&(key==='viewColumns'||key==='viewRows'))Object.assign(game.debug,worldMap.defaultWindow());
   game.debug[key]=input.valueAsNumber;
   if(key==='range')worldMap.refreshRange();
   if(key==='viewColumns'||key==='viewRows'){

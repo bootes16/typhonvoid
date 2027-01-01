@@ -305,24 +305,28 @@ const worldMap=(()=>{
       offset(cell.y,view.y,view.height,Math.min(74,view.height/2)));
  }
  const frame=byId('map-frame');
+ const portrait=window.matchMedia?.('(max-width:520px) and (orientation:portrait)');
+ function defaultWindow(){
+  return {viewColumns:debugDefaults.viewColumns,viewRows:debugDefaults.viewRows};
+ }
  function resize(){
-  let {viewColumns,viewRows,autoView}=game.debug;
+  const auto=game.debug.autoView;
+  let {viewColumns,viewRows}=auto?defaultWindow():game.debug;
   const width=frame.clientWidth,height=frame.clientHeight;
-  if(autoView&&width&&height){
-   // Keep close to seven columns on phones. Use spare space for more
-   // terrain on tablets and in landscape, keeping the hexes proportional.
+  if(auto&&portrait?.matches&&width&&height){
    const scale=Math.max(.76,Math.min(1.18,width/widthOf(7)));
    viewColumns=Math.min(columns,Math.max(1,Math.floor((width/scale-30)/50+1e-6)));
    viewRows=Math.min(rows,Math.max(1,1+Math.floor((height/scale-62)/43.3)));
   }
   const w=widthOf(viewColumns),h=heightOf(viewRows);
-  byId('view-size').textContent=viewColumns+' × '+viewRows+' hexes';
-  // Fit the SVG itself to the requested shape. Otherwise a wide screen
-  // exposes extra hexes in the margins of a narrow manual viewBox.
-  if(width&&height){
+  byId('view-size').textContent=viewColumns+' columns × '+viewRows+' rows';
+  if(portrait?.matches&&width&&height){
    const fit=Math.min(width/w,height/h);
    board.style.width=w*fit+'px';
    board.style.height=h*fit+'px';
+  }else{
+   frame.style.setProperty?.('--map-ratio',w+' / '+h);
+   board.style.width=board.style.height='100%';
   }
   if(view.width===w&&view.height===h)return;
   const cx=view.x+view.width/2,cy=view.y+view.height/2;
@@ -333,7 +337,10 @@ const worldMap=(()=>{
   pan(cx-w/2,cy-h/2);
   if(visible)follow(party);
  }
- // The frame tracks dynamic browser bars, orientation and tab visibility.
+ // A breakpoint can change even when the capped tab width stays the same.
+ portrait?.addEventListener?.('change',()=>{
+  if(current){resize();showWindowSettings();}
+ });
  if(typeof ResizeObserver!=='undefined'){
   new ResizeObserver(()=>{
    if(current&&frame.clientWidth&&frame.clientHeight)resize();
@@ -441,7 +448,7 @@ const worldMap=(()=>{
  };
  seed.onblur=()=>{seed.value=current.seed;};
  return {
-  markCleared,refreshRange,resize,key,parseKey,areaSeed,
+  markCleared,refreshRange,resize,defaultWindow,key,parseKey,areaSeed,
   refreshNames(){assignNames();refreshRange();},
   currentMage:()=>places.mage(cells[current.selected].placeSeed),
   currentSite:()=>cells[current.selected]?.site,
