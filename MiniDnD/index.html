@@ -792,7 +792,9 @@
 <button id="export-map" type="button" title="Export the entire chapter map as PNG">Export PNG</button>
 </div>
 <output id="map-export-status" role="status"></output>
+<div id="map-frame">
 <svg id="world" viewBox="0 0 380 539" role="group" aria-label="World map"></svg>
+</div>
 </section>
 <section id="action" aria-labelledby="action-tab" hidden>
 <h2 id="action-title"></h2>
@@ -1009,6 +1011,7 @@
 <h2>World map</h2>
 <label class="setting">Seed (1–32)<input id="seed" title="World seed (1–32)" type="number" min="1" max="32" step="1" inputmode="numeric" required></label>
 <h2>Map window</h2>
+<label class="setting check"><input id="auto-view" type="checkbox" checked>Fit map to screen</label>
 <p>Current view <strong id="view-size"></strong> · Chapter size <strong id="world-size"></strong></p>
 <div class="fields">
 <label>Columns<input id="view-columns" type="number" min="4" max="14" required></label>

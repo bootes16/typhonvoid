@@ -301,15 +301,43 @@ const worldMap=(()=>{
  function follow(cell,centre=false){
   const offset=(pos,start,size,margin)=>centre?pos-size/2:
    Math.max(pos-size+margin,Math.min(start,pos-margin));
-  pan(offset(cell.x,view.x,view.width,78),offset(cell.y,view.y,view.height,74));
+  pan(offset(cell.x,view.x,view.width,Math.min(78,view.width/2)),
+      offset(cell.y,view.y,view.height,Math.min(74,view.height/2)));
  }
+ const frame=byId('map-frame');
  function resize(){
-  const {viewColumns,viewRows}=game.debug;
-  view.width=widthOf(viewColumns);
-  view.height=heightOf(viewRows);
-  board.style.maxWidth=(72*view.width/view.height)+'dvh';
+  let {viewColumns,viewRows,autoView}=game.debug;
+  const width=frame.clientWidth,height=frame.clientHeight;
+  if(autoView&&width&&height){
+   // Keep close to seven columns on phones. Use spare space for more
+   // terrain on tablets and in landscape, keeping the hexes proportional.
+   const scale=Math.max(.76,Math.min(1.18,width/widthOf(7)));
+   viewColumns=Math.min(columns,Math.max(1,Math.floor((width/scale-30)/50+1e-6)));
+   viewRows=Math.min(rows,Math.max(1,1+Math.floor((height/scale-62)/43.3)));
+  }
+  const w=widthOf(viewColumns),h=heightOf(viewRows);
   byId('view-size').textContent=viewColumns+' × '+viewRows+' hexes';
-  if(cells[current.selected])follow(cells[current.selected],true);
+  // Fit the SVG itself to the requested shape. Otherwise a wide screen
+  // exposes extra hexes in the margins of a narrow manual viewBox.
+  if(width&&height){
+   const fit=Math.min(width/w,height/h);
+   board.style.width=w*fit+'px';
+   board.style.height=h*fit+'px';
+  }
+  if(view.width===w&&view.height===h)return;
+  const cx=view.x+view.width/2,cy=view.y+view.height/2;
+  const party=cells[current.selected];
+  const visible=party&&Math.abs(party.x-cx)<=view.width/2&&Math.abs(party.y-cy)<=view.height/2;
+  view.width=w;
+  view.height=h;
+  pan(cx-w/2,cy-h/2);
+  if(visible)follow(party);
+ }
+ // The frame tracks dynamic browser bars, orientation and tab visibility.
+ if(typeof ResizeObserver!=='undefined'){
+  new ResizeObserver(()=>{
+   if(current&&frame.clientWidth&&frame.clientHeight)resize();
+  }).observe(frame);
  }
  byId('locate-party').onclick=()=>follow(cells[current.selected],true);
  // Paint the whole live SVG in world coordinates. Removing the board's

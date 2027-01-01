@@ -230,13 +230,14 @@ $('roll').onclick=()=>{
  characterCache.save();
  $('message').textContent='';
 };
-const debugDefaults={viewColumns:7,viewRows:12,...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:30,skipCleared:false,range:1};
+const debugDefaults={autoView:true,viewColumns:7,viewRows:12,...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:30,skipCleared:false,range:1};
 function validDebug(d){
  const sizeOK=(n,min,max)=>n===undefined||(Number.isInteger(n)&&n>=min&&n<=max);
- return sizeOK(d?.viewColumns,4,14)&&sizeOK(d?.viewRows,5,18)&&validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
+ return (d?.autoView===undefined||typeof d.autoView==='boolean')&&sizeOK(d?.viewColumns,4,14)&&sizeOK(d?.viewRows,5,18)&&validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
   typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
 }
 function showDebug(){
+ $('auto-view').checked=game.debug.autoView;
  $('view-columns').value=game.debug.viewColumns;
  $('view-rows').value=game.debug.viewRows;
  for(const k of Object.keys({...siteDefaults,...treasureDefaults}))$(k).value=game.debug[k];
@@ -245,7 +246,12 @@ function showDebug(){
  $('skip-cleared').checked=game.debug.skipCleared;
  $('move-range').value=game.debug.range;
 }
+$('auto-view').onchange=()=>{
+ game.debug.autoView=$('auto-view').checked;
+ worldMap.resize();
+};
 $('reset-view').onclick=()=>{
+ game.debug.autoView=$('auto-view').checked=false;
  for(const key of ['viewColumns','viewRows'])game.debug[key]=debugDefaults[key];
  $('view-columns').value=game.debug.viewColumns;
  $('view-rows').value=game.debug.viewRows;
@@ -257,7 +263,10 @@ for(const [id,key] of [['view-columns','viewColumns'],['view-rows','viewRows'],[
   if(!input.validity.valid)return;
   game.debug[key]=input.valueAsNumber;
   if(key==='range')worldMap.refreshRange();
-  if(key==='viewColumns'||key==='viewRows')worldMap.resize();
+  if(key==='viewColumns'||key==='viewRows'){
+   game.debug.autoView=$('auto-view').checked=false;
+   worldMap.resize();
+  }
  };
  input.onblur=()=>input.value=game.debug[key];
 }
@@ -433,7 +442,9 @@ function renderXP(sheet=true){
 }
 
 function render(){
- game.debug={...debugDefaults,...game.debug};
+ // Preserve a custom window set in a save from before automatic fitting.
+ const autoView=game.debug?.autoView??((game.debug?.viewColumns??7)===7&&(game.debug?.viewRows??12)===12);
+ game.debug={...debugDefaults,...game.debug,autoView};
  showDebug();
  game.difficulty??='normal';
  game.hardcore??=false;

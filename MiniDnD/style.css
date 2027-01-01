@@ -41,7 +41,25 @@ section{padding:10px}
 .fields{grid-template-columns:1fr}
 }
 
-/* Phone-sized world map */
+/* Only Map uses the full viewport. Reserve space for the tabs and controls
+   before measuring the remaining area for the SVG. */
+body:has(#map:not([hidden])){
+ max-width:none;height:100vh;height:100dvh;
+ padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
+}
+main:has(#map:not([hidden])){height:100%;display:flex;flex-direction:column}
+#map{display:flex;flex-direction:column;flex:1;min-height:0;padding:8px}
+#map-frame{flex:1;min-height:0;position:relative;margin-top:7px}
+#map-export-status:empty{display:none}
+@media(max-height:480px){
+ body:has(#map:not([hidden])) nav button{padding-block:5px}
+ #map{padding:4px 6px}
+ #map-frame{margin-top:4px}
+}
+@media(max-width:340px){
+ .map-bar button,#map #locate-party,#map #export-map{padding:5px 3px;font-size:12px}
+ .map-bar #chapter{width:45px}
+}
 .map-bar label{display:flex;align-items:center;gap:10px;text-transform:none}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .map-bar label{gap:4px;letter-spacing:0}
@@ -49,7 +67,7 @@ section{padding:10px}
 #locate-party,#export-map{padding:6px}
 @media(max-width:360px){.map-bar button{font-size:12px;padding-inline:3px}}
 #reset-view{margin-top:8px}
-#world{display:block;width:100%;margin:12px auto;touch-action:none;user-select:none;overflow:hidden;cursor:grab}
+#world{display:block;position:absolute;inset:0;margin:auto;width:100%;height:100%;touch-action:none;user-select:none;overflow:hidden;cursor:grab}
 #world[data-panning] .hex{cursor:grabbing}
 .hex.Water{cursor:default}
 .Swamp{--land:#9eac73;--ink:#3e4826}

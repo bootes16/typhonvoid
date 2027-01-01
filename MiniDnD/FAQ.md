@@ -241,7 +241,7 @@ Changing seed or chapter starts the party at the destination’s first City. The
 
 Drag with a finger or mouse. The view stops at the world boundary. **Find party** brings your position back into view. The map follows the party near an edge whenever there is more terrain to show. Dragging alone never triggers encounters.
 
-**Debug → Map window** shows the current window and chapter dimensions. Adjust columns and rows independently or reset to 7 × 12. This changes only the visible area. World size, encounters, site density and progress stay the same.
+**Debug → Map window** shows the current window and chapter dimensions. Fit map to screen automatically measures the space below the controls when Map opens or the screen rotates. Change columns or rows to switch to a fixed window, or reset to a fixed 7 × 12. Enable Fit map to screen to resume automatic sizing. This changes only the visible area. World size, encounters, site density and progress stay the same.
 
 ### How do I save an image of the whole map?
 
@@ -562,7 +562,7 @@ Group size is the number encountered. All other numbers are per creature on Norm
 | Farm | 1–4, 100% | Minimum and maximum each 0–6, subject to available land and the combined site limit. |
 | Mage tower | 1 | Guaranteed in every 84-hex region. |
 | Seed | 1 | 1–32. Sets the world for both chapters. |
-| Map window | 7 × 12 | 4–14 columns and 5–18 rows. |
+| Map window | Fit map to screen | 4–14 columns and 5–18 rows. |
 | Maximum hexes per move | 1 | 0 for unlimited main-map range, otherwise 1–12. Water stays inaccessible. |
 
 Location chances are rolled once per 84-hex region using the seed and chapter. They apply to the entire category. Six slots are shared among towers, towns and farms. The tower and towns have priority. The generator tries to reach at least four combined sites with farms when allowed. Terrain and configured limits can reduce that number.
