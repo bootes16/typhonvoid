@@ -306,18 +306,24 @@ const worldMap=(()=>{
  }
  const frame=byId('map-frame');
  const portrait=window.matchMedia?.('(max-width:520px) and (orientation:portrait)');
- function defaultWindow(){
-  return {viewColumns:debugDefaults.viewColumns,viewRows:debugDefaults.viewRows};
- }
+ // Debug hides the map, so keep the last measured portrait frame for
+ // resetting the controls or changing just one dimension on that tab.
+ let portraitFrame;
  function resize(){
-  const auto=game.debug.autoView;
-  let {viewColumns,viewRows}=auto?defaultWindow():game.debug;
   const width=frame.clientWidth,height=frame.clientHeight;
-  if(auto&&portrait?.matches&&width&&height){
-   const scale=Math.max(.76,Math.min(1.18,width/widthOf(7)));
-   viewColumns=Math.min(columns,Math.max(1,Math.floor((width/scale-30)/50+1e-6)));
-   viewRows=Math.min(rows,Math.max(1,1+Math.floor((height/scale-62)/43.3)));
+  if(portrait?.matches&&width&&height)portraitFrame={width,height};
+  if(game.debug.autoView){
+   let {viewColumns,viewRows}=debugDefaults;
+   if(portrait?.matches&&portraitFrame){
+    const {width,height}=portraitFrame;
+    const scale=Math.max(.76,Math.min(1.18,width/widthOf(viewColumns)));
+    viewColumns=Math.min(columns,14,Math.max(4,Math.floor((width/scale-30)/50+1e-6)));
+    viewRows=Math.min(rows,18,Math.max(5,1+Math.floor((height/scale-62)/43.3)));
+   }
+   Object.assign(game.debug,{viewColumns,viewRows});
+   showWindowSettings();
   }
+  const {viewColumns,viewRows}=game.debug;
   const w=widthOf(viewColumns),h=heightOf(viewRows);
   byId('view-size').textContent=viewColumns+' columns × '+viewRows+' rows';
   if(portrait?.matches&&width&&height){
@@ -339,7 +345,7 @@ const worldMap=(()=>{
  }
  // A breakpoint can change even when the capped tab width stays the same.
  portrait?.addEventListener?.('change',()=>{
-  if(current){resize();showWindowSettings();}
+  if(current)resize();
  });
  if(typeof ResizeObserver!=='undefined'){
   new ResizeObserver(()=>{
@@ -448,7 +454,7 @@ const worldMap=(()=>{
  };
  seed.onblur=()=>{seed.value=current.seed;};
  return {
-  markCleared,refreshRange,resize,defaultWindow,key,parseKey,areaSeed,
+  markCleared,refreshRange,resize,key,parseKey,areaSeed,
   refreshNames(){assignNames();refreshRange();},
   currentMage:()=>places.mage(cells[current.selected].placeSeed),
   currentSite:()=>cells[current.selected]?.site,

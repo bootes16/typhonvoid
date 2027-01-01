@@ -241,7 +241,7 @@ Changing seed or chapter starts the party at the destination’s first City. The
 
 Drag with a finger or mouse. The view stops at the world boundary. **Find party** brings your position back into view. The map follows the party near an edge whenever there is more terrain to show. Dragging alone never triggers encounters.
 
-**Debug → Map window** shows the current window and chapter dimensions. The desktop default is 7 columns and 12 rows, with the same page width as the other tabs. Portrait phones fit the space below the controls. Changing columns or rows selects a fixed window. Choose **Reset map size** to return to the default. This changes only the visible area. World size, encounters, site density and progress stay the same.
+**Debug → Map window** shows the current window and chapter dimensions. The desktop default is 7 columns and 12 rows, with the same page width as the other tabs. Portrait phones fit the space below the controls. The Columns and Rows fields show the fitted dimensions. Editing either switches to a fixed window and preserves the other dimension. Choose **Reset map size** to return to the default. This changes only the visible area. World size, encounters, site density and progress stay the same.
 
 ### How do I save an image of the whole map?
 

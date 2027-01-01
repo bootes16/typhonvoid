@@ -155,7 +155,7 @@ tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
  ['sheet','pack','map','action','rules','debug'].forEach((id,index)=>$(id).hidden=index!==i);
  if(i===0)renderSkills();
- if(i===2)worldMap.refreshRange();
+ if(i===2){worldMap.resize();worldMap.refreshRange();}
  if(i===3)renderCombat();
  if(i===3 && !$('shop').hidden)renderShop();
  $('message').textContent='';
@@ -237,10 +237,9 @@ function validDebug(d){
   typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
 }
 function showWindowSettings(){
- const size=game.debug.autoView?worldMap.defaultWindow():game.debug;
  $('auto-view').checked=game.debug.autoView;
- $('view-columns').value=size.viewColumns;
- $('view-rows').value=size.viewRows;
+ $('view-columns').value=game.debug.viewColumns;
+ $('view-rows').value=game.debug.viewRows;
 }
 function showDebug(){
  showWindowSettings();
@@ -251,21 +250,18 @@ function showDebug(){
  $('move-range').value=game.debug.range;
 }
 $('auto-view').onchange=()=>{
- if(game.debug.autoView)Object.assign(game.debug,worldMap.defaultWindow());
  game.debug.autoView=$('auto-view').checked;
  showWindowSettings();
  worldMap.resize();
 };
 $('reset-view').onclick=()=>{
  game.debug.autoView=true;
- showWindowSettings();
  worldMap.resize();
 };
 for(const [id,key] of [['view-columns','viewColumns'],['view-rows','viewRows'],['chance','chance'],['move-range','range']]){
  const input=$(id);
  input.oninput=()=>{
   if(!input.validity.valid)return;
-  if(game.debug.autoView&&(key==='viewColumns'||key==='viewRows'))Object.assign(game.debug,worldMap.defaultWindow());
   game.debug[key]=input.valueAsNumber;
   if(key==='range')worldMap.refreshRange();
   if(key==='viewColumns'||key==='viewRows'){
