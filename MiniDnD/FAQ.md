@@ -241,7 +241,7 @@ Changing seed or chapter starts the party at the destination’s first City. The
 
 Drag with a finger or mouse. The view stops at the world boundary. **Find party** brings your position back into view. The map follows the party near an edge whenever there is more terrain to show. Dragging alone never triggers encounters.
 
-**Debug → Map window** shows the current window and chapter dimensions. Fit map to screen automatically measures the space below the controls when Map opens or the screen rotates. Set columns to control hex size. Maximum rows limits the height without shrinking the hexes. When the screen is shorter, pan to see the remaining rows. Reset returns to seven columns and up to twelve rows. Enable Fit map to screen to resume automatic sizing. This changes only the visible area. World size, encounters, site density and progress stay the same.
+**Debug → Map window** shows the current window and chapter dimensions. Fit map to screen automatically measures the space below the controls when Map opens or the screen rotates. Change columns or rows to switch to a fixed window, or reset to a fixed 7 × 12. Enable Fit map to screen to resume automatic sizing. This changes only the visible area. World size, encounters, site density and progress stay the same.
 
 ### How do I save an image of the whole map?
 

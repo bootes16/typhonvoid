@@ -305,25 +305,25 @@ const worldMap=(()=>{
       offset(cell.y,view.y,view.height,Math.min(74,view.height/2)));
  }
  const frame=byId('map-frame');
- // Width determines the zoom. A short screen clips the visible world
- // vertically instead of scaling down the whole board to fit more rows.
- let lastSize;
  function resize(){
-  const {autoView}=game.debug;
-  if(frame.clientWidth&&frame.clientHeight){
-   lastSize={width:frame.clientWidth,height:frame.clientHeight};
+  let {viewColumns,viewRows,autoView}=game.debug;
+  const width=frame.clientWidth,height=frame.clientHeight;
+  if(autoView&&width&&height){
+   // Keep close to seven columns on phones. Use spare space for more
+   // terrain on tablets and in landscape, keeping the hexes proportional.
+   const scale=Math.max(.76,Math.min(1.18,width/widthOf(7)));
+   viewColumns=Math.min(columns,Math.max(1,Math.floor((width/scale-30)/50+1e-6)));
+   viewRows=Math.min(rows,Math.max(1,1+Math.floor((height/scale-62)/43.3)));
   }
-  const width=lastSize?.width,height=lastSize?.height;
-  let cols=game.debug.viewColumns;
-  if(autoView&&width){
-   cols=Math.min(columns,Math.max(7,Math.round((width-30)/55)));
+  const w=widthOf(viewColumns),h=heightOf(viewRows);
+  byId('view-size').textContent=viewColumns+' × '+viewRows+' hexes';
+  // Fit the SVG itself to the requested shape. Otherwise a wide screen
+  // exposes extra hexes in the margins of a narrow manual viewBox.
+  if(width&&height){
+   const fit=Math.min(width/w,height/h);
+   board.style.width=w*fit+'px';
+   board.style.height=h*fit+'px';
   }
-  const w=widthOf(cols);
-  const limit=heightOf(autoView?rows:game.debug.viewRows);
-  const h=width?Math.min(limit,height*w/width):heightOf(game.debug.viewRows);
-  const visibleRows=Math.max(1,Math.floor((h-62)/43.3+1.000001));
-  byId('view-size').textContent=cols+' × '+visibleRows+' hexes';
-  if(width)board.style.height=Math.min(height,h*width/w)+'px';
   if(view.width===w&&view.height===h)return;
   const cx=view.x+view.width/2,cy=view.y+view.height/2;
   const party=cells[current.selected];
@@ -333,21 +333,12 @@ const worldMap=(()=>{
   pan(cx-w/2,cy-h/2);
   if(visible)follow(party);
  }
- function fitScreen(){
-  if(!current||byId('map').hidden)return;
-  // Mobile Safari can change the visible height without a layout resize.
-  const viewport=window.visualViewport;
-  const height=viewport&&viewport.scale===1?viewport.height:window.innerHeight;
-  if(height)document.body.style.setProperty('--map-height',Math.floor(height)+'px');
-  resize();
- }
+ // The frame tracks dynamic browser bars, orientation and tab visibility.
  if(typeof ResizeObserver!=='undefined'){
   new ResizeObserver(()=>{
    if(current&&frame.clientWidth&&frame.clientHeight)resize();
   }).observe(frame);
  }
- window.addEventListener?.('resize',fitScreen);
- window.visualViewport?.addEventListener('resize',fitScreen);
  byId('locate-party').onclick=()=>follow(cells[current.selected],true);
  // Paint the whole live SVG in world coordinates. Removing the board's
  // screen transform cancels both the current pan and the viewport scale.
@@ -450,7 +441,7 @@ const worldMap=(()=>{
  };
  seed.onblur=()=>{seed.value=current.seed;};
  return {
-  markCleared,refreshRange,resize,fitScreen,key,parseKey,areaSeed,
+  markCleared,refreshRange,resize,key,parseKey,areaSeed,
   refreshNames(){assignNames();refreshRange();},
   currentMage:()=>places.mage(cells[current.selected].placeSeed),
   currentSite:()=>cells[current.selected]?.site,

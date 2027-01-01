@@ -155,10 +155,7 @@ tabs.forEach((tab,i)=>tab.onclick=()=>{
  tabs.forEach(t=>t.setAttribute('aria-pressed',t===tab));
  ['sheet','pack','map','action','rules','debug'].forEach((id,index)=>$(id).hidden=index!==i);
  if(i===0)renderSkills();
- if(i===2){
-  worldMap.fitScreen();
-  worldMap.refreshRange();
- }
+ if(i===2)worldMap.refreshRange();
  if(i===3)renderCombat();
  if(i===3 && !$('shop').hidden)renderShop();
  $('message').textContent='';
