@@ -9,6 +9,7 @@ const weaponDice=new Map([
  ['Crystal dagger',6],['Short sword',6],['Dagger',4],['Throwing knife',4]
 ]);
 function gearText(item){
+ if(item.type==='tool')return 'Pick locks';
  const relic=relicFor(item);
  if(relic){
   const parts=relic.die?['1d'+relic.die]:['+'+relic.ac+' AC','+'+relic.hp+' HP'];
@@ -65,7 +66,10 @@ function hero(){
 function openingBonus(f,m){
  return f.hp===m.hp?skillBonus('opening'):0;
 }
-const inBattle=()=>game.world?.visit?.fight?.status==='active';
+function inBattle(){
+ const v=game.world?.visit;
+ return v?.fight?.status==='active'||!!(v?.site&&v.encounter&&!v.fight&&hero()?.hp);
+}
 function validCombat(g){
  if(g?.manaSpent!==undefined&&(!Number.isSafeInteger(g.manaSpent)||g.manaSpent<0))return false;
  if(!dungeons.valid(g?.world))return false;
@@ -199,8 +203,6 @@ function takeTurn(action,slot){
    messages.push('+'+gold(reward)+' gold.');
   }
   if(visit.site)messages.push(dungeons.finish(game.world,visit,f));
-  else if(f.status==='victory')messages.push('Choose your next hex.');
-  if(!hero().hp)messages.push('Return to the City and rest to recover.');
  }
  f.log=messages.join(' ');
  visit.fight=f;
@@ -244,6 +246,8 @@ function resourceBar(id,value,max,bonus){
  $(id+'-text').innerHTML=max?boosted(value+' / '+max,bonus):'–';
 }
 function renderCombat(){
+ treasure.show();
+ if(!$('dungeon').hidden)dungeons.draw(game.world);
  showMode();
  const h=hero(),locked=inBattle();
  const v=game.world.visit;
@@ -258,7 +262,6 @@ function renderCombat(){
  resourceBar('hp',h?.hp,h?.max,h?.boosts.hp);
  resourceBar('mana',h?.mana,h?.maxMana,h?.boosts.mana);
  $('roll').disabled=$('role').disabled=$('seed').disabled=locked;
- $('map-lock').hidden=!locked;
  $('rest').disabled=!h||(!game.wounds&&!game.manaSpent)||locked;
  $('field-actions').hidden=!$('shop').hidden;
  if($('field-actions').hidden)return;
@@ -271,27 +274,21 @@ function renderCombat(){
  $('field-message').textContent='';
  renderFieldSlots(fighting,canAct);
  $('battle-log').hidden=!encounter;
- $('continue-room').hidden=true;
  if(!encounter)return;
  const m=target;
  $('monster-art').setAttribute('d',monsterArt[m.name]);
  const f=v.fight;
  $('room').hidden=!v.site;
- $('room').textContent=v.site?'Encounter '+(v.room+1)+' of 3':'';
- $('continue-room').hidden=!(v.site&&v.room<2&&f?.status==='victory'&&h?.hp);
+ $('room').textContent=v.site?'Dungeon encounter':'';
  const left=f?.left??v.count;
  const name=m.name==='Rat pack'?'Rat':m.name==='Crows'?'Crow':m.name;
  $('enemy').textContent=left+' × '+name;
  $('enemy-stats').textContent=left?'Target HP '+(f?.hp??m.hp)+' / '+m.hp+' · AC '+m.ac+' · '+m.damage+' damage · '+m.xp+' XP each':'Group defeated';
  const result={victory:'Victory',defeat:'Defeat',escaped:'Escaped'};
  $('battle-log').textContent=f?(result[f.status]||'Round '+f.round)+' · '+f.log:
-  !h?'Roll stats on the Character tab to begin.':!h.hp?'Return to the City and rest.':
-  'Your turn. Attack, use a prepared item or flee.';
+  !h?'No stats':!h.hp?'Defeated':'Your turn.';
 }
 function bindCombat(){
- $('continue-room').onclick=()=>{
-  if(!$('continue-room').hidden)worldMap.nextRoom();
- };
  $('attack').onclick=()=>takeTurn('attack');
  $('flee').onclick=()=>takeTurn('flee');
  $('rest').onclick=()=>{

@@ -55,6 +55,10 @@ const travel=(()=>{
  function show(world,type,revisit){
   const panel=document.getElementById('encounter');
   const activity=document.getElementById('activity');
+  if(treasure.enter(world,revisit)){
+   panel.hidden=activity.hidden=true;
+   return;
+  }
   const places=terrain[type];
   let visit=world.visit;
   if(revisit||!visit||visit.type!==type||!inRange(visit.place,places)||
@@ -66,6 +70,10 @@ const travel=(()=>{
   panel.hidden=!visit.encounter;
   activity.hidden=!!visit.encounter;
   if(!visit.encounter){
+   if(revisit&&treasure.discover(world)){
+    activity.hidden=true;
+    return;
+   }
    activity.textContent=templates[visit.text].replace('{terrain}',places[visit.place]).replace('{weather}',weather[visit.weather]);
    return;
   }

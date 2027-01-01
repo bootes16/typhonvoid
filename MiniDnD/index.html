@@ -111,6 +111,303 @@
   ]
 }
 </script>
+<!-- Offline copy of places.json. Use Import to load edits from disk. -->
+<script type="application/json" id="place-defaults">
+{
+  "cities": {
+    "1": {"name": "Alderwatch", "arrival": "The watch bells ring twice as you pass beneath the gate. A baker waves you over with a loaf still warm from the oven."},
+    "2": {"name": "Brasshaven", "arrival": "Sunlight flashes on a hundred brass weathercocks. Below them, the market is already loud with haggling."},
+    "3": {"name": "Cinderfall", "arrival": "A shower of sparks rises from the smiths’ quarter. You can feel the hammer blows through the soles of your boots."},
+    "4": {"name": "Dunmere", "arrival": "A line of geese holds up the gate traffic. The guards seem content to wait, leaning on their spears."},
+    "5": {"name": "Everspire", "arrival": "The tallest spire disappears into a band of cloud. At its foot, apprentices sell tiny clay copies for a few coins."},
+    "6": {"name": "Foxgate", "arrival": "A carved fox grins down at you from the arch. Someone has tucked a fresh hen feather between its teeth."},
+    "7": {"name": "Greyminster", "arrival": "The choir is rehearsing behind a heavy oak door. Their voices follow you all the way to the market."},
+    "8": {"name": "High Bell", "arrival": "A bell the size of a cottage hangs above the square. You arrive just as the bell keeper reaches for his earplugs."},
+    "9": {"name": "Iskar", "arrival": "A spice seller fans a brazier, filling the lane with the scent of toasted cumin. Your stomach growls."},
+    "10": {"name": "Jadecross", "arrival": "Green tiles gleam on the roofs of the guildhalls. A runner slips past you with a message sealed in green wax."},
+    "11": {"name": "Kingsward", "arrival": "The stone kings flanking the gate have both lost their noses. A mason is taking measurements."},
+    "12": {"name": "Lanternwick", "arrival": "Even at midday the lamp stalls glow. One little flame turns blue as you draw near."},
+    "13": {"name": "Marrowden", "arrival": "An enormous rib arches over the market road. The guide beneath it swears the beast still has a twin."},
+    "14": {"name": "Northpass", "arrival": "Mule bells jangle in the crowded yard. A caravan master eyes your gear and makes room by the fire."},
+    "15": {"name": "Oathwall", "arrival": "Travellers press their palms to the old gate stone. Centuries of promises have worn it smooth."},
+    "16": {"name": "Pennybridge", "arrival": "The toll collector is asleep under his ledger. You cross the little bridge as quietly as your boots allow."},
+    "17": {"name": "Queensrest", "arrival": "White roses climb the palace walls. A gardener hands you a fallen bloom on your way into town."},
+    "18": {"name": "Redvault", "arrival": "The great red doors of the treasury open just wide enough for a single, heavily guarded cart."},
+    "19": {"name": "Sunhollow", "arrival": "A circle of mirrors throws sunlight into the lower streets. One bright patch moves ahead of you like a guide."},
+    "20": {"name": "Thornkeep", "arrival": "The city hedge is taller than the guard towers. A pair of shears hangs beside the emergency exit."},
+    "21": {"name": "Umberhall", "arrival": "Clay dust colours the street a deep red. Potters set out their morning work on long wooden benches."},
+    "22": {"name": "Vellum", "arrival": "Strips of parchment flutter from every doorway. You spot a sketch of a familiar monster on the bounty board."},
+    "23": {"name": "Westreach", "arrival": "The wind catches the inn signs and sets them knocking. A stablehand offers to brush the road dust from your cloak."},
+    "24": {"name": "Yarrowstead", "arrival": "Bundles of drying herbs hang from the eaves. An apothecary sniffs the air and announces rain by supper."},
+    "25": {"name": "Ashen Crown", "arrival": "A blackened crown hangs above the gate. The guards salute it before they wave you through."},
+    "26": {"name": "Briarhold", "arrival": "A fiddler plays beneath a thorn tree in the square. You recognise the tune, though the words here are different."},
+    "27": {"name": "Copper Tor", "arrival": "The mint is striking new coins. A small crowd has gathered to see whose face they bear."},
+    "28": {"name": "Dawnmarket", "arrival": "The night traders are folding their tents as the first breakfast stalls open. You smell honey and hot butter."},
+    "29": {"name": "Emberwell", "arrival": "Steam curls from the public well. A traveller lowers a basket of eggs into the water and checks an hourglass."},
+    "30": {"name": "Frosthall", "arrival": "A block of ice sits in the square under a striped awning. A child sells cold drinks by the ladle."},
+    "31": {"name": "Gildenspan", "arrival": "Gold leaf peels from the arches of the old aqueduct. Two hopeful youths sift the dust beneath it."},
+    "32": {"name": "Hearthstone", "arrival": "The gatehouse fire has burned for generations. The keeper offers you a coal to light your next campfire."}
+  },
+  "towns": {
+    "1": "Acorn Hill",
+    "2": "Barley End",
+    "3": "Birchford",
+    "4": "Blackmill",
+    "5": "Blue Hollow",
+    "6": "Brambleton",
+    "7": "Brookmead",
+    "8": "Cairnfield",
+    "9": "Chalkwell",
+    "10": "Claybrook",
+    "11": "Coldwater",
+    "12": "Crow Hill",
+    "13": "Dapplewood",
+    "14": "Deepwell",
+    "15": "Dryford",
+    "16": "Eastmere",
+    "17": "Elmstead",
+    "18": "Fallow End",
+    "19": "Fernwick",
+    "20": "Flint Hollow",
+    "21": "Goldleaf",
+    "22": "Greenbarrow",
+    "23": "Hareford",
+    "24": "Hazelbank",
+    "25": "Hillfoot",
+    "26": "Honeymead",
+    "27": "Ironwell",
+    "28": "Juniper",
+    "29": "Kestrel Hill",
+    "30": "Little Oak",
+    "31": "Mossgate",
+    "32": "Newbury",
+    "33": "Oldstone",
+    "34": "Orchard End",
+    "35": "Owlstead",
+    "36": "Pebbleford",
+    "37": "Pinewatch",
+    "38": "Ravenbank",
+    "39": "Redbrook",
+    "40": "Rosehill",
+    "41": "Saltwick",
+    "42": "Shepherd’s Rest",
+    "43": "Silver Mill",
+    "44": "Sparrowfield",
+    "45": "Stonecross",
+    "46": "Three Oaks",
+    "47": "Willowbend",
+    "48": "Windfell"
+  },
+  "maps": {
+    "1": {"city": 1, "towns": [46, 39, 44, 1, 41, 4]},
+    "2": {"city": 2, "towns": [1, 30, 41, 27, 46, 40]},
+    "3": {"city": 3, "towns": [13, 22, 30, 35, 34, 29]},
+    "4": {"city": 4, "towns": [30, 21, 19, 43, 22, 20]},
+    "5": {"city": 5, "towns": [14, 29, 48, 37, 31, 33]},
+    "6": {"city": 6, "towns": [1, 14, 32, 39, 41, 25]},
+    "7": {"city": 7, "towns": [24, 2, 4, 39, 30, 26]},
+    "8": {"city": 8, "towns": [12, 4, 35, 30, 16, 23]},
+    "9": {"city": 9, "towns": [21, 15, 38, 35, 48, 23]},
+    "10": {"city": 10, "towns": [47, 21, 36, 4, 41, 2]},
+    "11": {"city": 11, "towns": [41, 7, 45, 8, 40, 36]},
+    "12": {"city": 12, "towns": [21, 13, 35, 15, 7, 34]},
+    "13": {"city": 13, "towns": [28, 44, 32, 34, 46, 23]},
+    "14": {"city": 14, "towns": [41, 22, 4, 5, 31, 27]},
+    "15": {"city": 15, "towns": [31, 37, 32, 7, 27, 36]},
+    "16": {"city": 16, "towns": [21, 29, 11, 31, 17, 28]},
+    "17": {"city": 17, "towns": [22, 17, 19, 31, 23, 26]},
+    "18": {"city": 18, "towns": [11, 5, 37, 8, 26, 1]},
+    "19": {"city": 19, "towns": [36, 31, 30, 25, 39, 17]},
+    "20": {"city": 20, "towns": [2, 48, 15, 10, 7, 38]},
+    "21": {"city": 21, "towns": [43, 19, 47, 15, 33, 29]},
+    "22": {"city": 22, "towns": [13, 45, 9, 48, 23, 16]},
+    "23": {"city": 23, "towns": [36, 19, 38, 16, 34, 47]},
+    "24": {"city": 24, "towns": [38, 4, 3, 6, 46, 33]},
+    "25": {"city": 25, "towns": [45, 6, 33, 20, 25, 38]},
+    "26": {"city": 26, "towns": [3, 46, 7, 38, 44, 48]},
+    "27": {"city": 27, "towns": [35, 47, 25, 40, 23, 30]},
+    "28": {"city": 28, "towns": [40, 22, 23, 11, 36, 41]},
+    "29": {"city": 29, "towns": [11, 28, 21, 18, 27, 14]},
+    "30": {"city": 30, "towns": [47, 11, 38, 29, 40, 10]},
+    "31": {"city": 31, "towns": [22, 32, 19, 24, 29, 28]},
+    "32": {"city": 32, "towns": [30, 8, 15, 22, 17, 48]}
+  },
+  "ruinTypes": [
+    "Abbey", "Keep", "Palace", "Temple",
+    "Citadel", "Observatory", "Fortress", "Sanctuary",
+    "Library", "Watchtower", "Monastery", "Hall"
+  ],
+  "historicNames": [
+    "Queen Alwen", "Tiberon the Just", "Saint Orra", "King Edric",
+    "Ser Caldus", "Ysolde Grey", "Lord Beran", "Marcellus the Elder",
+    "Lady Veyra", "Archon Talos", "Oswin the Bold", "Empress Sera",
+    "Abbot Celyn", "Hadrian Vale", "Elspeth of Dorn", "Prince Orin",
+    "Cassian the Wise", "Queen Mereth", "Duke Ansel", "Theodric Ironhand",
+    "Livia the Seer", "Saint Aldren", "Maera of Tyne", "King Roderic",
+    "Aurelia Dawn", "Marshal Corvin", "High Priest Emon", "Iskar the Red",
+    "Lady Rowan", "Emperor Lucan", "Thane Brann", "Eira the Lost",
+    "Galen Ash", "Queen Aveline", "Prior Gideon", "Ser Taran",
+    "Princess Selene", "Varric the Old", "Count Odran", "Saint Iona",
+    "Nerissa Vale", "Lord Dorian", "Rhea the Fair", "King Caelan",
+    "Abbess Lenore", "Marius the Last", "Magister Oren", "Helena of Arden"
+  ],
+  "caveTypes": [
+    "Cave", "Cavern", "Grotto", "Chasm",
+    "Hollow", "Vault", "Warren", "Abyss",
+    "Pit", "Labyrinth", "Burrow", "Depths"
+  ],
+  "omens": [
+    "Screaming Banshee", "Long Silence", "Pale Widow", "Hollow King",
+    "Last Breath", "Blind Oracle", "Hungry Dark", "Drowned Choir",
+    "Broken Seal", "Black Sun", "Whispering Bones", "Nameless Dead",
+    "Crimson Moon", "Ashen Bride", "Sleeping Wyrm", "Cold Flame",
+    "Wailing Child", "Lost Pilgrim", "Sunless Sea", "Empty Throne",
+    "Iron Maw", "Weeping Stone", "Silent Bell", "Final Hour",
+    "Veiled Horror", "Grinning Skull", "Thirteenth Toll", "Vanished Host",
+    "Bleeding Crown", "Frozen Heart", "Restless Shade", "Crooked Hand",
+    "Shattered Idol", "Rotting Giant", "Endless Night", "Faceless Watcher",
+    "Raven Queen", "Fallen Star", "Forgotten Pact", "Serpent’s Eye",
+    "Mourning Wolf", "Withered Rose", "Deathless One", "Last Echo",
+    "Bitter Wind", "Hanged Prince", "Sealed Door", "Unquiet Grave"
+  ],
+  "ruinLore": {
+    "Sacred": {
+      "types": [
+        "Abbey",
+        "Temple",
+        "Sanctuary",
+        "Monastery"
+      ],
+      "sayings": [
+        "They say the monks still chant under a full moon.",
+        "Pilgrims leave two candles here. One is for the guide home.",
+        "The last priest took a vow of silence. His bell did too.",
+        "A drop of rain in the font will wash away a lie.",
+        "They say a saint sleeps beneath the altar steps.",
+        "The old incense burns strongest on the coldest nights.",
+        "Kneel at dusk and a second shadow kneels beside you.",
+        "The faithful tied their prayers to the roots of that thorn.",
+        "No snow ever settles where the choir stood.",
+        "A thief stole the silver cup and tasted ash for life.",
+        "The blind pilgrim found her way here by the scent of roses.",
+        "When the bell tolls once, someone has been forgiven.",
+        "The stone angels turn away during confessions.",
+        "They say the altar cracked at the first false oath.",
+        "Even the wolves fall quiet at the hour of prayer.",
+        "The last candle went out the night the river froze.",
+        "A sparrow brings a grain of wheat to the altar each dawn.",
+        "The old priest blessed the well with his dying breath.",
+        "A hymn begun at the gate will be finished inside.",
+        "The pilgrims wore a hollow in the stone with their knees.",
+        "They say the saints trade places on midsummer’s eve.",
+        "A copper left at the shrine buys a stranger a miracle.",
+        "The white flowers here sprang from a novice’s tears.",
+        "At dawn the sun still paints a window on the altar."
+      ]
+    },
+    "Garrison": {
+      "types": [
+        "Keep",
+        "Citadel",
+        "Fortress",
+        "Watchtower"
+      ],
+      "sayings": [
+        "The sentry still asks for a password nobody remembers.",
+        "They say the last watch has yet to be relieved.",
+        "At midnight, iron boots march the length of the wall.",
+        "The captain’s hound still waits by the gate.",
+        "One arrow flies from here each year on the day it fell.",
+        "The guards lit a beacon the night after they died.",
+        "Local boys dare each other to answer the challenge at dusk.",
+        "The east wall fell for the price of a silver coin.",
+        "They say the ravens here can sound the muster call.",
+        "A deserter’s name appears on every shield dug up here.",
+        "The old guard counted thirteen fires where twelve men slept.",
+        "A drummer held this post alone for seven nights.",
+        "The wind still snaps a banner that burned long ago.",
+        "A sentry carved a notch for every dawn but his last.",
+        "The enemy came dressed as the changing of the guard.",
+        "On foggy mornings you can hear the captain calling roll.",
+        "The last scout’s horse came home with two empty saddlebags.",
+        "They buried the gate key in a traitor’s boot.",
+        "The captain’s ghost salutes anyone wearing the old colours.",
+        "The garrison fed its last loaf to a messenger pigeon.",
+        "A horn sounds here whenever an army crosses the border.",
+        "They say the stones still sweat rust after a siege.",
+        "The watch fire died the moment the king broke his truce.",
+        "Every spear found here points towards the same hill."
+      ]
+    },
+    "Court": {
+      "types": [
+        "Palace",
+        "Hall"
+      ],
+      "sayings": [
+        "The fiddlers still play for the queen’s last dance.",
+        "They say the king traded his crown for a seat by the fire.",
+        "At every feast they laid a place for the missing heir.",
+        "The fool was the only one who knew the prince by sight.",
+        "A silver spoon rings here whenever a noble tells a lie.",
+        "The old lord’s chair is warm even in winter.",
+        "They say the bride vanished halfway through the toast.",
+        "The court hounds bay when the hunt rides home at dusk.",
+        "A servant wore the crown the night the assassins came.",
+        "The last banquet ended with every guest asleep for a year.",
+        "The queen hid her wedding ring in a loaf of bread.",
+        "A child once won this estate in a game of dice.",
+        "The dancers wore masks so the dead could join them.",
+        "The lord’s youngest daughter still sings behind the tapestry.",
+        "They say the jester’s last joke cost three men their titles.",
+        "The great hearth flares up on the old king’s birthday.",
+        "A golden cup rolled under the table and into legend.",
+        "Nobody at court dared ask who sat behind the curtain.",
+        "The guests all raised their glasses. Only the fool drank.",
+        "The royal twins took turns ruling from the same chair.",
+        "They say the cook knew of the revolt before the council did.",
+        "A red rose marks the spot where the heir refused the crown.",
+        "The old steward still counts the guests as they arrive.",
+        "The floor remembers every step of the forbidden waltz."
+      ]
+    },
+    "Scholarly": {
+      "types": [
+        "Library",
+        "Observatory"
+      ],
+      "sayings": [
+        "The scholars here gave a name to every star but one.",
+        "They say the last apprentice wrote down tomorrow’s weather.",
+        "A map drawn here shows a road that only exists at night.",
+        "The old master’s ink turns silver in moonlight.",
+        "A scholar spent her life proving there was a second moon.",
+        "The dust gathers in the shape of forgotten letters.",
+        "They kept a record here of every dream the king ever had.",
+        "The last page of the great atlas is still growing.",
+        "A student found a new star in the margin of a book.",
+        "They say a single wrong sum brought the roof down.",
+        "At dusk you can hear a quill scratching away at the dark.",
+        "The scholars marked the hour by the shadow of a raven.",
+        "A chart made here predicted the very day the place would fall.",
+        "The master’s clock has been a minute slow since the eclipse.",
+        "They say the youngest scribe could read the tracks of stars.",
+        "The oldest scroll here was written on a strip of dragonskin.",
+        "A brass compass found here points to a vanished city.",
+        "The scholars left one year out of the calendar on purpose.",
+        "A candle left here burns just long enough to learn a secret.",
+        "Every winter a new equation appears in the frost.",
+        "The last lecture drew an audience of owls.",
+        "They say the ink ran off the page when the comet passed.",
+        "A pupil once measured the sky with a thread and a pin.",
+        "The last keeper hid the key in a riddle he never solved."
+      ]
+    }
+  }
+}
+</script>
+<script defer src="places.js"></script>
+<script defer src="exploration.js"></script>
 <script defer src="travel.js"></script>
 <script defer src="dungeons.js"></script>
 <script defer src="map.js"></script>
@@ -154,10 +451,9 @@
 <div id="hint"></div></div>
 <div id="skills">
 <h2><span id="skill-role"></span><output id="points"></output></h2>
-<p id="skill-help" hidden>Finish combat to change skills.</p>
 <div id="branches"></div>
 </div>
-<footer><button id="load" title="Open a saved game or import archetype JSON files">Import</button><button id="save">Export</button>
+<footer><button id="load" title="Open a saved game, places.json or archetype JSON files">Import</button><button id="save">Export</button>
 <input type="file" id="file" multiple accept=".json,application/json" hidden>
 <output id="message" role="status"></output></footer>
 </section>
@@ -182,18 +478,20 @@
 </section>
 <section id="map" hidden>
 <div class="map-bar">
-<label>Map #<input id="seed" type="number" min="0" max="4294967295" step="1" inputmode="numeric" required></label>
+<label>Map # (1–32)<input id="seed" type="number" min="1" max="32" step="1" inputmode="numeric" required></label>
 </div>
-<output id="map-lock" hidden>Finish the fight or flee on the action tab before travelling.</output>
 <svg id="world" viewBox="0 0 380 539" role="group" aria-label="World map"></svg>
 <div id="legend"></div>
-<p class="travel-key">Tap a muted hex to fast travel.</p>
 </section>
 <section id="action" aria-labelledby="action-tab" hidden>
 <div id="local-travel">
 <div><h2 id="action-title"></h2>
-<p id="travel-hint" class="travel-key"></p>
+<p id="ruin-saying" hidden></p>
 <div id="crossings"></div></div>
+<section id="dungeon" hidden aria-label="Dungeon floor">
+<div id="floor-grid"></div>
+<div id="floor-note"></div>
+</section>
 <svg id="local-map" viewBox="-78 -75 156 150" role="group" aria-label="Current hex and neighbours"></svg>
 </div>
 <svg id="landscape" viewBox="0 0 400 160" aria-hidden="true" hidden>
@@ -239,6 +537,22 @@
 </g>
 </svg>
 <p id="activity"></p>
+<div id="landmark" hidden>
+<svg viewBox="0 0 320 120" aria-hidden="true"><path id="landmark-art"/></svg>
+<p id="landmark-copy"></p>
+</div>
+
+<div id="treasure" hidden>
+<svg viewBox="0 0 140 100" aria-hidden="true">
+<path d="M12 43Q12 15 31 15H104Q126 15 128 43V86H12ZM12 43H128M12 52H128M13 78H127M35 15Q25 20 25 43V86M45 15Q35 22 35 43V86M95 15Q105 22 105 43V86M105 15Q115 22 115 43V86M45 26H92M46 34H94M47 68H91M17 61H21M119 61H123"/>
+<path id="chest-runes" d="M41 48l8-7 8 7-8 8ZM83 48l8-7 8 7-8 8ZM65 26l5-6 5 6-5 6Z"/>
+<path id="chest-lock" d="M58 39H82V60L70 66 58 60ZM68 52a4 4 0 1 1 4 0l1 5h-6Z"/>
+</svg>
+<h3 id="chest-name"></h3>
+<p id="chest-info"></p>
+<div><button id="chest-open">Open chest</button> <button id="chest-pick">Pick lock</button> <button id="chest-force">Force lid</button></div>
+<output id="chest-result" role="status"></output>
+</div>
 <div id="field-actions" hidden aria-live="polite">
 <div class="combat-xp">
 <strong id="combat-level"></strong>
@@ -268,10 +582,10 @@
 <div id="combat-items"></div>
 <output id="field-message"></output>
 <div id="battle-log"></div>
-<button id="continue-room" hidden>Next encounter</button>
 </div>
 <div id="shop" hidden>
 <svg id="skyline" viewBox="0 0 400 225" aria-hidden="true"></svg>
+<p id="city-arrival"></p>
 <div class="shop-tools">
 <button id="rest">Rest</button>
 <button id="buy" aria-pressed="true">Buy</button>
@@ -319,13 +633,16 @@
 <p>Normal uses the standard d20 roll. Easy multiplies your chance to hit by 1.10 and enemy chances by 0.90. Hard multiplies yours by 0.90 and enemy chances by 1.05. Hit chances stay between 5% and 95%. Damage spells and skill checks are unaffected.</p>
 <p>Switching Hardcore on or off starts a fresh run. In Hardcore, death, a difficulty change or a new base stat roll also restarts the run. Your archetype, current rolls and mode stay. Everything else resets, including your name, XP, skills, equipment and map progress. Changing archetype requires new rolls. Skills and gear never count as rerolls.</p>
 <h2>Travel</h2>
-<p>Start in the City. Tap an adjacent land hex on the action tab to move. On the main map you can fast travel to any visited hex. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 10% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
+<p>Choose a map from 1 to 32. Start in the City. Tap an adjacent land hex on the action tab to move. On the main map you can fast travel to any visited hex. Muted colours show where you’ve been. Cleared dungeons stay closed. If water borders your hex, you can cross it in a straight line to the opposite shore in one step. Each visit to open terrain has a 10% chance of a wandering monster by default. Debug lets you change that chance and your movement range.</p>
 <h2>Combat</h2>
 <p>Roll a character, then choose a land encounter. Attack the first enemy or use a quick slot. Each survivor strikes back. When you flee, each surviving enemy gets one free attack before you escape. Turn this off in Debug for a safe retreat. Earn XP for every kill. Victory pays two bronze per point of XP in the enemy group.</p>
 <p>A d20 roll plus the attack bonus must meet or beat AC. A natural 1 misses and a natural 20 hits.</p>
-<p>Equipment and travel lock after your first turn. Temporary bonuses expire when the fight ends. At zero HP, return to the City and rest for free.</p>
+<p>During combat you cannot travel, change equipment or adjust skills. This starts when you step onto a monster in a dungeon, or after your first turn in an outdoor encounter. Win or flee to resume travel. Temporary bonuses expire when the fight ends. At zero HP, return to the City and rest for free.</p>
+<h2>Treasure</h2>
+<p>Quiet land visits can reveal a chest. Oak chests open freely. Equip lockpicks in Tools to try a lock. Rogues can train Lockpicking after Agility. Runed coffers reduce the chance by 10 percentage points, with a minimum of 1%.</p>
+<p>Forcing a lock uses d20 plus weapon damage. A natural 20 always succeeds. Smashing a chest destroys one of its two items. Each method gets one try per visit. Leave and return to retry.</p>
 <h2>Caves and ruins</h2>
-<p>Win three encounters to clear a dungeon and earn a random piece of gear, potion or scroll. If your pack is full, the reward moves into it automatically when space opens. You can leave between rooms to rest. If you flee or fall, defeated enemies stay down and survivors recover. Cleared sites turn grey and cannot be entered again on that map.</p>
+<p>With rolled stats and at least 1 HP, fast travel to any outlined square that shares an edge with an explored square. Stepping onto a square reveals its contents. Each floor hides one chest, which you can still collect after victory. Win three encounters to clear a dungeon and earn a random piece of gear, potion or scroll. If your pack is full, the reward moves into it automatically when space opens. You can leave between rooms to rest. If you flee or fall, defeated enemies stay down and survivors recover. Return to the crossed swords to retry. Cleared sites turn grey and cannot be entered again on that map.</p>
 <h2>Enchanted equipment</h2>
 <p>Each cleared dungeon has a one-in-three chance to drop enchanted gear. Its bonuses apply while equipped, including weapon bonuses in either hand. Armour lists its full AC and HP bonuses. Merchants buy enchanted gear but never stock it.</p>
 <h2>Market and magic</h2>
@@ -354,6 +671,27 @@
 <p>Defeating wandering monsters clears that hex on this map. Fleeing or passing through quietly allows another roll on your next visit.</p>
 <h2>Combat</h2>
 <label class="setting check"><input id="flee-attacks" type="checkbox" checked>Free monster attacks when fleeing</label>
+<h2>Treasure</h2>
+<label class="setting">Chest on quiet land (%)<input id="chestChance" type="number" min="0" max="100" required></label>
+<label class="setting">Unlocked chest (%)<input id="unlockedChance" type="number" min="0" max="100" required></label>
+<label class="setting">Base lockpick chance (%)<input id="pickChance" type="number" min="1" max="100" required></label>
+<h2>Map locations</h2>
+<form id="sites">
+<div class="site-inputs"><span>Location</span><span>Min</span><span>Max</span><span>Chance %</span>
+<span>Town</span>
+<input aria-label="Minimum towns" id="townMin" type="number" min="0" max="6" required>
+<input aria-label="Maximum towns" id="townMax" type="number" min="0" max="6" required>
+<input aria-label="Town chance" id="townChance" type="number" min="0" max="100" required>
+<span>Farm</span>
+<input aria-label="Minimum farms" id="farmMin" type="number" min="0" max="6" required>
+<input aria-label="Maximum farms" id="farmMax" type="number" min="0" max="6" required>
+<input aria-label="Farm chance" id="farmChance" type="number" min="0" max="100" required>
+<span>Mage tower</span><span>0</span><span>1</span>
+<input aria-label="Tower chance" id="towerChance" type="number" min="0" max="100" required></div>
+<p>Each chance is rolled once per map. Up to six sites share the available land. Towers and towns take priority. Applying changes returns you to the City.</p>
+<button id="apply-sites" type="submit">Apply locations</button>
+<output id="site-result" role="status"></output>
+</form>
 <h2>Movement</h2>
 <label class="setting">Maximum hexes per move<input id="move-range" type="number" inputmode="numeric" min="0" max="12" step="1" required></label>
 <p>1 allows adjacent land and the first land hex straight across water. Set 0 for unlimited range. Water cannot be selected.</p>

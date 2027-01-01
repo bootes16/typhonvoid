@@ -10,6 +10,9 @@ const worldMap=(()=>{
   Plains:'M3 19h18M5 11q4 1 5 5m2 0q-1-7 3-11m0 11q1-4 5-6',
   Desert:'M12 20V4m0 9H8q-3 0-3-3V7m7 9h4q3 0 3-3V9M7 21h10',
   Swamp:'M2 19q2.5-2 5 0t5 0 5 0 5 0M9 16V5m-1 0v4h2V5ZM15 16V3m-1 0v4h2V3ZM3 11l4 5m10 0 4-6',
+  Town:'M2 20V11l6-6 6 6v9ZM7 20v-5h3v5M12 8l5-5 6 6h-2v11h-7m3-10v3',
+  Farm:'M2 20V10l3-5 7-3 7 3 3 5v10ZM7 20v-8h10v8M7 12l10 8m0-8L7 20M11 7h2',
+  'Mage tower':'M7 21l2-11H6l6-8 6 8h-3l2 11ZM12 14v3M20 2v5m-2-2h4M3 10v5m-2-2h4',
   City:'M3 21V5h3v4h4V5h4v4h4V5h3v16h-6v-5a3 3 0 0 0-6 0v5Z',
   Cave:'M1 20 5 8l6-5 7 3 5 14h-6l-2-8-4-2-3 4-1 6Z',
   Ruins:'M2 21h20M4 18V8h5v10m6 0v-7l5-2v9M2 5h10l-2-3H3Z'
@@ -21,7 +24,7 @@ const worldMap=(()=>{
   `<span><svg viewBox="0 0 24 24" aria-hidden="true">${glyph(name)}</svg>${name}</span>`).join('');
 
  // Keep the map generator independent from character rolls.
- function generate(seedNumber){
+ function generate(seedNumber,settings=game.debug){
   let state=seedNumber;
   function random(){
    state=(Math.imul(1664525,state)+1013904223)>>>0;
@@ -86,11 +89,17 @@ const worldMap=(()=>{
   extra.forEach(assignTerrain);
   const site=pick(extra.filter(c=>c.type!=='Water'));
   site.site=['Mountain','Desert'].includes(site.type)&&random()<.5?'Cave':'Ruins';
-  return cells.concat(extra);
+  return placeSites(cells.concat(extra),random,settings);
  }
 
  let current,cells;
- const describe=c=>[c.code,c.site,c.type].filter(Boolean).join(' · ');
+ function placeName(c){
+  if(dungeons.isSite(c.site))return places.dungeon(current.seed,c.id,c.site);
+  if(c.site==='City')return places.city(current.seed).name;
+  if(c.site==='Town')return places.town(current.seed,cells.filter(t=>t.site==='Town').indexOf(c));
+  return '';
+ }
+ const describe=c=>[c.code,placeName(c),c.site,c.type].filter(Boolean).join(' · ');
  // Convert odd-row offset coordinates to axial coordinates.
  function hexDistance(a,b){
   const ar=Math.floor(a/columns),br=Math.floor(b/columns);
@@ -149,19 +158,25 @@ const worldMap=(()=>{
     (selected?' · Current location':visited(id)?' · Visited':''));
    if(closed(c))tile.classList.add('cleared');
    if(c.type!=='Water')tile.setAttribute('aria-pressed',String(selected));
-   if(reachable)tile.setAttribute('tabindex','0');
+   const actionable=reachable||(svg===board&&selected&&hasAction(id));
+   if(actionable)tile.setAttribute('tabindex','0');
    else tile.removeAttribute('tabindex');
-   tile.setAttribute('aria-disabled',String(!reachable));
+   tile.setAttribute('aria-disabled',String(!actionable));
   }
  }
  function refreshRange(){
   const here=cells[current.selected];
+  const name=placeName(here);
+  if(name)byId('action-title').textContent=name;
+  const lore=byId('ruin-saying');
+  lore.hidden=here.site!=='Ruins';
+  lore.textContent=lore.hidden?'':places.saying(current.seed,here.id);
+  if(here.site==='City')byId('city-arrival').textContent=places.city(current.seed).arrival;
   acrossWater=crossings(here.id,game.debug.range||1);
   local.innerHTML=cells.filter(c=>hexDistance(here.id,c.id)<=1)
    .map(c=>hex(c,c.x-here.x,c.y-here.y)).join('');
   updateTiles(board);
   updateTiles(local);
-  byId('travel-hint').textContent=inBattle()?'Travel locked during combat.':'Visited hexes have muted colours.';
   const links=byId('crossings');
   links.replaceChildren();
   for(const id of crossings(here.id,1)){
@@ -173,7 +188,14 @@ const worldMap=(()=>{
    links.append(button);
   }
  }
+ function hasAction(id){
+  return cells[id]?.site||current.visit?.encounter||current.visit?.chest;
+ }
  function select(id,revisit=true,localOnly=false){
+  if(revisit&&!localOnly&&id===current.selected&&hasAction(id)){
+   byId('action-tab').click();
+   return;
+  }
   if(revisit&&!canMove(id,localOnly))return;
   current.selected=id;
   current.visited??={};
@@ -187,10 +209,15 @@ const worldMap=(()=>{
   for(const scene of landscape.querySelectorAll('g[id]')){
    scene.style.display=scene.id==='scene-'+type?'':'none';
   }
-  byId('activity').hidden=site==='City';
+  showLandmark(site);
+  byId('activity').hidden=site==='City'||!!landmarks[site];
   byId('shop').hidden=site!=='City';
   if(site==='City')showCity(current.seed);
-  if(closed(cells[id])){
+  $('dungeon').hidden=!dungeons.isSite(site);
+  const chest=current.chests?.[visitKey(id)];
+  if(closed(cells[id])&&(!current.dungeons[visitKey(id)].groups||
+    (revisit&&chest&&chest.state!=='closed'))){
+   $('dungeon').hidden=true;
    delete current.visit;
    byId('encounter').hidden=true;
    byId('activity').textContent='Dungeon cleared.';
@@ -199,12 +226,15 @@ const worldMap=(()=>{
   }else if(site){
    delete current.visit;
    byId('encounter').hidden=true;
-   byId('activity').textContent='Dungeon exploration';
+   byId('activity').textContent='';
   }else{
    travel.show(current,type,revisit);
   }
   renderCombat();
   refreshRange();
+  if(revisit&&!localOnly&&hasAction(id)){
+   byId('action-tab').click();
+  }
  }
  function draw(){
   cells=generate(current.seed);
@@ -230,7 +260,7 @@ const worldMap=(()=>{
   };
  }
  seed.oninput=()=>{
-  if(!seed.validity.valid || seed.valueAsNumber===current.seed)return;
+  if(!seed.validity.valid || !places.validNumber(seed.valueAsNumber) || seed.valueAsNumber===current.seed)return;
   delete current.visit;
   current.seed=seed.valueAsNumber;
   current.selected=null;
@@ -239,15 +269,28 @@ const worldMap=(()=>{
  seed.onblur=()=>{seed.value=current.seed;};
  return {
   markCleared,count,refreshRange,
-  siteAt:(seed,id)=>generate(seed)[id]?.site,
-  nextRoom(){
-   const cell=cells[current.selected];
-   if(!dungeons.isSite(cell.site)||closed(cell)||inBattle())return;
-   dungeons.enter(current,cell,true);
-   renderCombat();
+  rebuild(){
+   current.selected=null;
+   delete current.visit;
+   draw();
   },
-  initial:()=>({seed:42,selected:null}),
-  valid:w=>Number.isInteger(w?.seed)&&w.seed>=0&&w.seed<=4294967295&&
+  migrate(world,settings){
+   if(!world)return false;
+   for(const record of [world.visited,world.cleared,world.dungeons,world.chests]){
+    for(const key of Object.keys(record??{})){
+     if(/^\d{1,10}-\d{1,2}$/.test(key)&&!places.validNumber(Number(key.split('-')[0])))delete record[key];
+    }
+   }
+   const n=world.seed;
+   if(places.validNumber(n)||!Number.isInteger(n)||n<0||n>4294967295)return false;
+   world.seed=1;
+   world.selected=generate(1,settings).find(c=>c.site==='City').id;
+   delete world.visit;
+   return true;
+  },
+  siteAt:(seed,id)=>generate(seed)[id]?.site,
+  initial:()=>({seed:1,selected:null}),
+  valid:w=>places.validNumber(w?.seed)&&
    Number.isInteger(w.selected)&&w.selected>=0&&w.selected<count&&
    [w.cleared,w.visited].every(data=>data===undefined||(data&&typeof data==='object'&&!Array.isArray(data)&&
     Object.entries(data).every(([key,value])=>/^\d{1,10}-\d{1,2}$/.test(key)&&

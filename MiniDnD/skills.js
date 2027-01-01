@@ -3,7 +3,7 @@ const skillLabels={
  STR:'STR',CON:'CON',DEX:'DEX',INT:'INT',hp:'max HP',ac:'AC',
  attack:'to hit',damage:'weapon damage',dual:'damage with two weapons',
  opening:'weapon damage vs full HP',heal:'HP per healing potion',
- spell:'spell damage',learn:'to learn scrolls'
+ pick:'% lockpick chance',spell:'spell damage',learn:'to learn scrolls'
 };
 function validBranches(branches){
  const named=x=>typeof x?.name==='string'&&x.name.trim()&&x.name.length<=40;
@@ -31,6 +31,7 @@ const parents={
  a3:['a2','b2'],b3:['a2','b2'],a4:['a3'],b4:['b3']
 };
 function skillNode(id,tree){
+ if(id==='pick')return {name:'Lockpicking',effect:'pick',bonus:20};
  if(id==='core'){
   const titles=new Map([['Fighter','Martial training'],['Mage','Arcane study'],['Rogue','Agility']]);
   return {name:titles.get(game.role)||game.role+' training',
@@ -41,9 +42,11 @@ function skillNode(id,tree){
 function skillPoints(g){
  return levelXP.filter(x=>x<=(g.xp??0)).length-g.skills.length;
 }
-function connected(ids){
- if(ids.some(id=>typeof id!=='string'||! /^(core|[ab][1-4])\+?$/.test(id)))return false;
+function connected(ids,role=game.role){
+ if(ids.some(id=>typeof id!=='string'||! /^(core|pick|[ab][1-4])\+?$/.test(id)))return false;
  if(new Set(ids).size!==ids.length)return false;
+ if(ids.includes('pick')&&(role!=='Rogue'||!ids.includes('core')))return false;
+ if(ids.includes('pick+')&&!ids.includes('pick'))return false;
  return tiers.every(row=>{
   const chosen=row.filter(id=>ids.includes(id));
   if(chosen.length>1||row.some(id=>ids.includes(id+'+')&&!ids.includes(id)))return false;
@@ -57,15 +60,17 @@ function oldSkills(ids){
   new Set(ids).size===ids.length&&(ids.includes('a1')||ids.includes('b1'));
 }
 function validSkills(g){
- return g.skills===undefined||(Array.isArray(g.skills)&&connected(g.skills)&&skillPoints(g)>=0);
+ return g.skills===undefined||(Array.isArray(g.skills)&&connected(g.skills,g.role)&&skillPoints(g)>=0);
 }
+function rankStep(id){return id==='pick'?20:1;}
 function skillBonus(effect){
+ if(effect==='pick'&&game.role!=='Rogue')return 0;
  const tree=skillTree();
  let bonus=0;
  for(const id of game.skills){
   const upgrade=id.endsWith('+');
   const node=skillNode(upgrade?id.slice(0,-1):id,tree);
-  if(node.effect===effect)bonus+=upgrade?1:node.bonus;
+  if(node.effect===effect)bonus+=upgrade?rankStep(id.slice(0,-1)):node.bonus;
  }
  return bonus;
 }
@@ -84,12 +89,12 @@ function renderSkills(){
  const points=skillPoints(game),tree=skillTree(),root=$('branches');
  $('skill-role').textContent=game.role+' skills';
  $('points').textContent=points+(points===1?' point':' points')+' available';
- $('skill-help').hidden=!inBattle();
  root.replaceChildren();
  tiers.forEach((tier,i)=>{
   if(i)root.insertAdjacentHTML('beforeend',skillLinks(tier));
   const row=document.createElement('div');
-  for(const id of tier){
+  const choices=i===0&&game.role==='Rogue'?['core','pick']:tier;
+  for(const id of choices){
    const node=skillNode(id,tree);
    const card=document.createElement('div');
    if(i===1){
@@ -106,7 +111,7 @@ function renderSkills(){
     const selected=game.skills.includes(key);
     const next=selected?game.skills.filter(k=>k!==key):[...game.skills,key];
     const button=document.createElement('button');
-    button.textContent=(upgrade?'II':'I')+' · +'+(node.bonus+Number(upgrade));
+    button.textContent=(upgrade?'II':'I')+' · +'+(node.bonus+(upgrade?rankStep(id):0));
     button.setAttribute('aria-label',node.name+' '+button.textContent+' '+effect.textContent);
     button.setAttribute('aria-pressed',String(selected));
     button.disabled=inBattle()||!connected(next)||(!selected&&points<1);

@@ -12,7 +12,7 @@ function icon(name){
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 const names={STR:'Strength',CON:'Constitution',DEX:'Dexterity',INT:'Intelligence'};
-const slots={head:['Helm','helm'],body:['Armour / clothes','body'],left:['Left hand','weapon'],right:['Right hand','weapon']};
+const slots={head:['Helm','helm'],body:['Armour / clothes','body'],left:['Left hand','weapon'],right:['Right hand','weapon'],tool:['Tools','tool']};
 const archetypeData = JSON.parse($('defaults').textContent);
 const archetypes = new Map(archetypeData.map(data => [data.name, data]));
 const storageKey = 'mini-dnd.archetypes.v1';
@@ -61,7 +61,7 @@ populateRoles();
 // Copy starter gear so changes during play never modify the definitions.
 function startingPack(role){
  const items=Array(12).fill(null);
- const equipped={head:null,body:null,left:null,right:null};
+ const equipped={head:null,body:null,left:null,right:null,tool:null};
  archetypes.get(role).inventory.forEach(({name,type,equip},i)=>{
   items[i]=isMagic({type})?{name,type,quantity:1}:{name,type};
   if(equip) equipped[equip]=i;
@@ -224,12 +224,13 @@ $('roll').onclick=()=>{
  characterCache.save();
  $('message').textContent='';
 };
-const debugDefaults={fleeAttacks:true,chance:10,skipCleared:false,range:1};
+const debugDefaults={...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:10,skipCleared:false,range:1};
 function validDebug(d){
- return (d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
+ return validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
   typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
 }
 function showDebug(){
+ for(const k of Object.keys({...siteDefaults,...treasureDefaults}))$(k).value=game.debug[k];
  $('flee-attacks').checked=game.debug.fleeAttacks;
  $('chance').value=game.debug.chance;
  $('skip-cleared').checked=game.debug.skipCleared;
@@ -242,15 +243,39 @@ for(const [id,key] of [['chance','chance'],['move-range','range']]){
   game.debug[key]=input.valueAsNumber;
   if(key==='range')worldMap.refreshRange();
  };
- input.onblur=showDebug;
+ input.onblur=()=>input.value=game.debug[key];
 }
+for(const k of Object.keys(treasureDefaults)){
+ $(k).oninput=()=>{
+  if(!$(k).validity.valid)return;
+  game.debug[k]=$(k).valueAsNumber;
+  treasure.show();
+ };
+ $(k).onblur=()=>$(k).value=game.debug[k];
+}
+$('sites').onsubmit=e=>{
+ e.preventDefault();
+ const settings={...game.debug};
+ for(const k of Object.keys(siteDefaults))settings[k]=$(k).valueAsNumber;
+ if(inBattle()){
+  $('site-result').textContent='Finish combat before applying.';
+  return;
+ }
+ if(!validExplorationSettings(settings)){
+  $('site-result').textContent='Minimum counts must not exceed maximums.';
+  return;
+ }
+ game.debug=settings;
+ worldMap.rebuild();
+ $('site-result').textContent='Locations updated.';
+};
 $('flee-attacks').onchange=e=>game.debug.fleeAttacks=e.target.checked;
 $('skip-cleared').onchange=e=>game.debug.skipCleared=e.target.checked;
 function valid(g){
  if(g?.debug!==undefined&&!validDebug(g.debug))return false;
  if(g?.difficulty!==undefined&&!Object.keys(difficultyRates).includes(g.difficulty))return false;
  if(g?.hardcore!==undefined&&typeof g.hardcore!=='boolean')return false;
- if(!validCombat(g))return false;
+ if(!treasure.valid(g?.world)||!validCombat(g))return false;
  if(g?.xp!==undefined && (!Number.isSafeInteger(g.xp)||g.xp<0))return false;
  if(g?.world!==undefined && !worldMap.valid(g.world))return false;
  if(g?.version!==1 || typeof g.name!=='string'||g.name.length>60 ||
@@ -271,7 +296,7 @@ function valid(g){
  const used=new Set();
  for(const [k,[,type]] of Object.entries(slots)){
   const i=g.equipped[k];
-  if(i===null)continue;
+  if(i===null||(k==='tool'&&i===undefined))continue;
   if(!Number.isInteger(i)||used.has(i)||g.items[i]?.type!==type)return false;
   used.add(i);
  }
@@ -313,14 +338,20 @@ $('file').onchange=async e=>{
  try{
   const records=await Promise.all(files.map(async file=>JSON.parse(await file.text())));
   const [next]=records;
+  if(records.length===1&&next?.maps){
+   $('message').textContent=places.install(next);
+   return;
+  }
   if(records.length===1 && next?.version!==undefined){
    if(!archetypes.has(next.role))throw Error('Import the missing archetype first.');
    const retrain=oldSkills(next.skills);
    if(retrain)next.skills=[];
+   const relocated=worldMap.migrate(next.world,{...debugDefaults,...next.debug});
    if(!valid(next))throw Error('Invalid Mini DnD save.');
    game=next;
    render();
    $('message').textContent=retrain?'Game loaded. Your previous skill points are available in the new tree.':'Game loaded.';
+   if(relocated)$('message').textContent+=' Previous map unavailable. Moved to Map 1.';
    return;
   }
 
@@ -383,6 +414,7 @@ function render(){
  game.difficulty??='normal';
  game.hardcore??=false;
  while(game.items.length<12)game.items.push(null);
+ game.equipped.tool??=null;
  game.pendingLoot??=[];
  game.skills??=[];
  game.quick??=Array(4).fill(null);
@@ -468,4 +500,7 @@ const characterCache=(()=>{
 })();
 characterCache.restore();
 bindCombat();
+treasure.bind();
 render();
+
+places.load();

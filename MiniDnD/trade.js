@@ -1,7 +1,8 @@
 'use strict';
 // Prices are integer bronze pieces. Magic grants a bonus for the next encounter.
-const categories={weapon:'Weapons',helm:'Headgear',body:'Armour & clothing',potion:'Potions',scroll:'Scrolls'};
+const categories={tool:'Tools',weapon:'Weapons',helm:'Headgear',body:'Armour & clothing',potion:'Potions',scroll:'Scrolls'};
 const goods=[
+ {name:'Lockpicks',type:'tool',price:90},
  ...[['Longsword',440],['Hand axe',230],['War hammer',520],['Ash wand',260],
     ['Crystal dagger',360],['Short sword',300],['Dagger',120],['Throwing knife',90]]
     .map(([name,price])=>({name,price,type:'weapon'})),
@@ -55,6 +56,7 @@ const available=name=>game.items.reduce((n,it)=>n+(isMagic(it)&&it.name===name?i
 
 function validItem(it){
  if(typeof it?.name!=='string'||!it.name.trim()||it.name.length>60)return false;
+ if(it.type==='tool')return it.name==='Lockpicks';
  if(!isMagic(it))return ['weapon','helm','body'].includes(it.type);
  const n=it.quantity??1;
  return !!definition(it)&&Number.isInteger(n)&&n>=1&&n<=5;

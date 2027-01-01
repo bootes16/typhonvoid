@@ -137,17 +137,14 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #combat-items{margin-top:0}
 #combat-buttons button,#combat-items button{white-space:normal;min-height:42px;padding:5px}
 #battle-log{margin:12px 0 0;padding:10px;background:#fff9ece0;font:14px/1.5 system-ui;border-left:3px solid #89522d}
-#map-lock{display:block;margin-top:8px}
 @media(max-width:380px){.shop-tools button{padding:5px 7px}}
 
 #room{font:600 13px system-ui;color:#695d47;margin-bottom:6px}
-#continue-room{margin-top:10px;min-height:40px}
 
 #pack .relic{background:#e5dfed;border-color:#9473a5;color:#482e61}
 #pack .relic small:last-child{color:#55366a;line-height:1.3}
 
 #points{color:#195346;font-weight:bold}
-#skill-help{font-size:13px;margin:4px 0 10px}
 #branches>div{display:flex;justify-content:center}
 #branches>div>div{display:grid;grid-template-columns:1fr 1fr;width:50%;padding:0 4px;gap:2px;text-align:center;font:12px/1.15 Arial;overflow-wrap:anywhere}
 #branches svg{display:block;width:100%;height:16px}
@@ -180,7 +177,6 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #local-travel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 #local-map{width:44%;max-width:156px;flex:none;touch-action:manipulation}
 #local-travel h2{margin:0 0 5px}
-.travel-key{font:12px/1.4 Arial,sans-serif;color:#594b33;margin:7px 0}
 #crossings{display:flex;flex-wrap:wrap;gap:4px}
 #crossings button{font-size:12px;padding:6px;white-space:normal}
 /* Paint visited SVG shapes directly, keeping movement outlines at full contrast. */
@@ -218,3 +214,50 @@ section p{font:14px/1.45 Arial,sans-serif;margin:10px 0}
 #combat-attributes>span{white-space:nowrap}
 #vitals{line-height:1.6}
 @media(max-width:370px){#combat-attributes{display:grid;grid-template-columns:1fr 1fr}.stat strong{font-size:23px}}
+
+.Town,.Farm,.Mage{fill:#e4b765;stroke:#403220}
+.hex[data-visited=true] :is(.Town,.Farm,.Mage){fill:#afa899;stroke:#554d46}
+#landmark{position:relative;min-height:144px;isolation:isolate}
+#landmark svg,#treasure svg{fill:none;stroke:#603e23;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#landmark svg{position:absolute;inset:auto 0 0;width:100%;opacity:.19;z-index:-1}
+#landmark p{font:italic 16px/1.45 Georgia}
+#treasure{text-align:center;border-block:1px solid #c8b594;padding:6px 0 10px}
+#treasure svg{width:108px}
+#chest-lock{fill:var(--paper)}
+#chest-runes{stroke:#643378}
+#treasure h3{margin:0}
+#treasure p{font-size:13px;margin:6px}
+#treasure button{min-height:38px}
+#chest-result:not(:empty){display:block;margin-top:6px;color:#21483b}
+#debug .setting+.setting{margin-top:7px}
+.site-inputs{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:6px;align-items:center;font:13px Arial}
+.site-inputs input{min-width:0;margin:0}
+
+#world .hex[aria-pressed=true][aria-disabled=false]{cursor:pointer}
+#city-arrival{font-style:italic;line-height:1.35;margin:0 0 10px}
+#local-travel h2{overflow-wrap:anywhere}
+
+/* One compact, four-row floor. Empty grid spaces are solid rock. */
+#dungeon{padding:0;margin:0 auto 8px;max-width:288px}
+#floor-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:2;gap:2px;padding:3px;background:#443d30;border-radius:4px}
+#floor-grid button{min-width:0;min-height:0;padding:0;border:0;border-radius:2px;background:#cdbd9e;color:#53482e;font:bold 19px Georgia,serif;opacity:1}
+#floor-grid .seen{background:#f5ebd3}
+#floor-grid button:enabled{box-shadow:inset 0 0 0 3px #207765}
+#floor-grid button[aria-current]{background:#104e44;color:white}
+#floor-note{text-align:center;margin-top:4px;font:13px Arial,sans-serif;color:#58492e}
+
+/* Give the floor most of the width and keep the site name above both maps. */
+#local-travel:has(#dungeon:not([hidden])){
+ display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:5px 7px;
+ grid-template-areas:"name name" "floor hex" "links links"
+}
+#local-travel:has(#dungeon:not([hidden]))>div{display:contents}
+#local-travel:has(#dungeon:not([hidden])) h2{grid-area:name;margin:0;font-size:19px}
+#dungeon:not([hidden]){grid-area:floor;width:100%;margin:0 auto}
+#dungeon:not([hidden])+#local-map{grid-area:hex;width:100%;align-self:start}
+#crossings{grid-area:links}
+#crossings:empty{display:none}
+#local-travel:has(#dungeon:not([hidden])):has(#ruin-saying:not([hidden])){
+ grid-template-areas:"name name" "lore lore" "floor hex" "links links"
+}
+#ruin-saying{grid-area:lore;margin:0 0 2px;color:#594b33;font:italic 14px/1.25 Georgia,serif}
