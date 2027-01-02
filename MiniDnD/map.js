@@ -3,11 +3,13 @@ const worldMap=(()=>{
  // World dimensions use the original 7 × 12 region, independent of zoom.
  const largeMap={columns:21,rows:24,regions:[[0,0],[7,0],[14,0],[0,12],[7,12],[14,12]]};
  const chapters={
-  1:{columns:14,rows:18,regions:[[0,0],[7,0],[0,12,14]]},
+  1:{columns:12,rows:16,regions:[[0,0,12]]},
   2:largeMap,
   3:{...largeMap,winter:true}
  };
  const regionSize=84;
+ const size=n=>chapters[n].columns*chapters[n].rows;
+ const start=(map,chapter=1)=>map.find(c=>c.site===(chapter===1?'Village':'Town')).id;
  const chapterOf=w=>w.chapter??1;
  // Keep legacy seed-hex keys and local IDs in the first region.
  const key=(w,id=w.selected)=>w.seed+'-'+(chapterOf(w)===1?'':chapterOf(w)+'-')+id;
@@ -15,7 +17,7 @@ const worldMap=(()=>{
   const match=/^([1-9]\d?)-(?:([2-5])-)?(0|[1-9]\d{0,2})$/.exec(value);
   if(!match)return null;
   const seed=Number(match[1]),chapter=Number(match[2]??1),id=Number(match[3]);
-  if(!places.validNumber(seed)||!chapters[chapter]||id>=chapters[chapter].regions.length*regionSize)return null;
+  if(!places.validNumber(seed)||!chapters[chapter]||id>=size(chapter))return null;
   return {seed,chapter,id};
  }
  let columns,rows,grid;
@@ -30,6 +32,7 @@ const worldMap=(()=>{
   Plains:'M3 19h18M5 11q4 1 5 5m2 0q-1-7 3-11m0 11q1-4 5-6',
   Desert:'M12 20V4m0 9H8q-3 0-3-3V7m7 9h4q3 0 3-3V9M7 21h10',
   Swamp:'M2 19q2.5-2 5 0t5 0 5 0 5 0M9 16V5m-1 0v4h2V5ZM15 16V3m-1 0v4h2V3ZM3 11l4 5m10 0 4-6',
+  Village:'M3 11L12 3 21 11H19V21H5V11ZM10 21V14H14V21',
   Town:'M2 20V11l6-6 6 6v9ZM7 20v-5h3v5M12 8l5-5 6 6h-2v11h-7m3-10v3',
   Farm:'M2 20V10l3-5 7-3 7 3 3 5v10ZM7 20v-8h10v8M7 12l10 8m0-8L7 20M11 7h2',
   'Mage tower':'M7 21l2-11H6l6-8 6 8h-3l2 11ZM12 14v3M20 2v5m-2-2h4M3 10v5m-2-2h4',
@@ -49,7 +52,8 @@ const worldMap=(()=>{
   const landTypes=winter?['Mountain','Forest','Plains']:['Mountain','Forest','Plains','Desert','Swamp'];
   const terrain=['Water',...landTypes];
   const [left,top,columns=7]=chapters[chapterNumber].regions[index];
-  const count=regionSize,originalCount=70;
+  const beginner=chapterNumber===1;
+  const count=beginner?size(1):regionSize,originalCount=beginner?count:70;
   const offset=(chapterNumber-1)*8+index;
   let state=(seedNumber^Math.imul(offset,0x9e3779b1))>>>0;
   function random(){
@@ -69,10 +73,11 @@ const worldMap=(()=>{
   const regions=[];
   // Reserve plains for the city. Sample other biomes with replacement,
   // keeping enough land centres for every dungeon even on watery maps.
-  const dungeons=Math.round(originalCount*.1);
+  const dungeons=beginner?12:Math.round(originalCount*.1);
+  const centres=beginner?32:14;
   const types=['Plains'];
-  let waterBudget=14-dungeons-1;
-  while(types.length<14){
+  let waterBudget=centres-dungeons-1;
+  while(types.length<centres){
    const type=pick(waterBudget>0?terrain:landTypes);
    if(type==='Water')waterBudget--;
    types.push(type);
@@ -95,7 +100,7 @@ const worldMap=(()=>{
   cells.forEach(assignTerrain);
   const land=cells.filter(c=>c.type!=='Water');
   const city=pick(land.filter(c=>c.type==='Plains'));
-  city.site='City';
+  city.site=beginner?'Village':'City';
   for(let i=0;i<dungeons;i++){
    const open=land.filter(c=>!c.site);
    const rocky=open.filter(c=>c.type==='Mountain'||c.type==='Desert');
@@ -104,6 +109,7 @@ const worldMap=(()=>{
    const spaced=free.filter(c=>cells.every(other=>!other.site||distance(c,other)>51));
    pick(spaced.length?spaced:free).site=cave?'Cave':'Ruins';
   }
+  if(beginner)return placeSites(cells,random,settings);
   // Use the same final 14 cells as the original generator, including on the 14 × 6 strip.
   const extra=Array.from({length:count-originalCount},(_,i)=>makeCell(originalCount+i));
   const centre=pick(extra);
@@ -118,20 +124,55 @@ const worldMap=(()=>{
   return placeSites(cells.concat(extra),random,settings);
  }
 
- function generate(seedNumber,settings=game.debug,chapterNumber=1){
-  return chapters[chapterNumber].regions.flatMap((_,i)=>region(seedNumber,settings,chapterNumber,i));
+ // Thin the original dungeon placements after generation so terrain, towns
+ // and surviving dungeon IDs stay stable. Keep entered sites from older saves.
+ function reduceDungeons(map,seed,chapter,progress){
+  const caves=map.filter(c=>c.site==='Cave'),ruins=map.filter(c=>c.site==='Ruins');
+  const keep=Math.round((caves.length+ruins.length)*.7);
+  const caveCount=Math.round(caves.length*.7);
+  function trim(sites,count){
+   // Spread removals over the map, with a seed-dependent starting offset.
+   if(sites.length<=count)return;
+   const offset=(seed+chapter)%sites.length;
+   for(let i=0;i<sites.length-count;i++){
+    const c=sites[(offset+Math.floor(i*sites.length/(sites.length-count)))%sites.length];
+    if(!progress?.[key({seed,chapter},c.id)])delete c.site;
+   }
+  }
+  trim(caves,caveCount);
+  trim(ruins,keep-caveCount);
+ }
+ function generate(seedNumber,settings=game.debug,chapterNumber=1,progress){
+  const map=chapters[chapterNumber].regions.flatMap((_,i)=>region(seedNumber,settings,chapterNumber,i));
+  // Always provide a starting town even when Debug disables random towns.
+  if(chapterNumber!==1&&!map.some(c=>c.site==='Town')){
+   map.find(c=>!c.site&&c.type!=='Water').site='Town';
+  }
+  if(chapterNumber!==1){
+   // Keep the first town as the start, then alternate villages and towns.
+   map.filter(c=>c.site==='Town').forEach((c,i)=>{
+    if(i%2===1)c.site='Village';
+   });
+  }
+  reduceDungeons(map,seedNumber,chapterNumber,progress);
+  return map;
  }
  let current,cells;
  // Place assignments use independent streams so editing names never moves a site.
  function assignNames(){
   const usedTowns=new Set(),usedMages=new Set();
+  let villageIndex=0;
   chapters[chapterOf(current)].regions.forEach((_,index)=>{
    let n=1+(current.seed-1+13*(index+8*(chapterOf(current)-1)))%32;
    for(let j=0;j<32&&usedMages.has(places.mage(n).name);j++)n=n%32+1;
    usedMages.add(places.mage(n).name);
    let slot=0;
-   for(const c of cells.slice(index*regionSize,(index+1)*regionSize)){
+   for(const c of cells.filter(c=>c.region===index)){
     c.placeSeed=n;
+    if(c.site==='Village'){
+     const offset=(current.chapter-1)*11+villageIndex++*7;
+     c.village=places.village(1+(current.seed-1+offset)%32);
+    }
     if(c.site==='Town'){
      c.town=places.townRecord(n,slot++,usedTowns);
      usedTowns.add(c.town.name);
@@ -143,6 +184,7 @@ const worldMap=(()=>{
  function placeName(c){
   if(dungeons.isSite(c.site))return places.dungeon(areaSeed(current),c.id,c.site);
   if(c.site==='Mage tower')return 'Tower of '+places.mage(c.placeSeed).name;
+  if(c.site==='Village')return c.village;
   if(c.site==='City')return places.city(c.placeSeed).name;
   if(c.site==='Town')return c.town.name;
   return '';
@@ -157,7 +199,7 @@ const worldMap=(()=>{
  }
  // Look straight across adjacent water in each of the six axial directions.
  // Water costs nothing, but each land hex uses one step of the movement range.
- function crossings(from,range){
+ function crossings(from,range,includeWater=false){
   const targets=new Set();
   const row=cells[from].row,q=cells[from].col-Math.floor(row/2);
   for(const [dq,dr] of [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]]){
@@ -166,7 +208,7 @@ const worldMap=(()=>{
     const r=row+n*dr,col=q+n*dq+Math.floor(r/2);
     if(r<0||r>=rows||col<0||col>=columns)break;
     const id=grid[r*columns+col];
-    if(cells[id].type==='Water')continue;
+    if(cells[id].type==='Water'){if(includeWater)targets.add(id);continue;}
     if(n===1)break;
     targets.add(id);
     steps--;
@@ -197,9 +239,24 @@ const worldMap=(()=>{
   current.visited[visitKey(id)]=true;
  }
  function updateTiles(){
+  const range=game.debug.range;
+  const sight=crossings(current.selected,range+1,true);
+  current.revealed??={};
   for(const tile of board.children){
    const id=Number(tile.dataset.id),c=cells[id];
    const selected=id===current.selected;
+   const k=visitKey(id);
+   if(!range||visited(id)||hexDistance(current.selected,id)<=range+1||sight.has(id))current.revealed[k]=true;
+   const hidden=!game.debug.removeFog&&!current.revealed[k];
+   tile.setAttribute('data-fog',String(hidden));
+   if(hidden){
+    tile.setAttribute('role','img');
+    tile.setAttribute('aria-label',c.code+' · Unexplored');
+    tile.removeAttribute('aria-pressed');
+    tile.removeAttribute('tabindex');
+    tile.removeAttribute('data-reachable');
+    continue;
+   }
    const reachable=canMove(id);
    tile.setAttribute('role',c.type==='Water'?'img':'button');
    tile.setAttribute('data-visited',String(visited(id)));
@@ -221,10 +278,11 @@ const worldMap=(()=>{
   const lore=byId('site-saying');
   lore.hidden=!dungeons.isSite(here.site);
   lore.textContent=lore.hidden?'':places.saying(areaSeed(current),here.id,here.site);
-  if(here.site==='Mage tower')byId('landmark-copy').textContent=places.mage(here.placeSeed).text;
-  if(here.site==='Farm')byId('landmark-copy').textContent=places.farmLore(areaSeed(current),here.id);
-  if(here.site==='Town')byId('landmark-copy').textContent=here.town.text;
-  if(here.site==='City')byId('city-arrival').textContent=places.city(here.placeSeed).arrival;
+  if(here.site==='Mage tower')byId('site-arrival').textContent=places.mage(here.placeSeed).text;
+  if(here.site==='Farm')byId('site-arrival').textContent=places.farmLore(areaSeed(current),here.id);
+  if(here.site==='Village')byId('site-arrival').textContent='Smoke curls from thatched roofs. A trader lays out supplies beside the inn.';
+  if(here.site==='Town')byId('site-arrival').textContent=here.town.text;
+  if(here.site==='City')byId('site-arrival').textContent=places.city(here.placeSeed).arrival;
   acrossWater=crossings(here.id,game.debug.range||1);
   updateTiles();
  }
@@ -251,14 +309,19 @@ const worldMap=(()=>{
   for(const scene of landscape.querySelectorAll('g[id]')){
    scene.style.display=scene.id==='scene-'+type?'':'none';
   }
-  showLandmark(site);
-  byId('activity').hidden=site==='City'||!!landmarks[site];
-  byId('city-arrival').hidden=byId('shop').hidden=site!=='City';
-  if(site==='City')showCity(cells[id].placeSeed);
+  const centre=site==='City'||site==='Town'||site==='Village';
+  const services=site==='Farm'||site==='Mage tower';
+  byId('scene-panel').hidden=services;
+  byId('activity').hidden=centre||services;
+  byId('site-arrival').hidden=!(centre||services);
+  byId('centre').hidden=!centre;
+  if(centre)byId('centre').setAttribute('data-site',site);
+  byId('shop').hidden=!centre&&site!=='Farm';
+  if(centre)setupCentre();
+  if(!byId('shop').hidden)showShop(cells[id].placeSeed);
   $('dungeon').hidden=!dungeons.isSite(site);
-  const chest=current.chests?.[visitKey(id)];
   if(closed(cells[id])&&(!current.dungeons[visitKey(id)].groups||
-    (revisit&&chest&&chest.state!=='closed'))){
+    (revisit&&dungeons.looted(current,cells[id])))){
    $('dungeon').hidden=true;
    delete current.visit;
    byId('encounter').hidden=true;
@@ -283,7 +346,7 @@ const worldMap=(()=>{
   chapter.value=String(current.chapter);
   renderBestiary(current.chapter);
   ({columns,rows}=chapters[current.chapter]);
-  cells=generate(current.seed,game.debug,current.chapter);
+  cells=generate(current.seed,game.debug,current.chapter,current.dungeons);
   grid=[];
   for(const c of cells)grid[c.row*columns+c.col]=c.id;
   assignNames();
@@ -294,9 +357,9 @@ const worldMap=(()=>{
   // Older saves already contain evidence of visits to some locations.
   for(const c of cells){
    const key=visitKey(c.id);
-   if((c.site==='City'&&c.region===0)||current.dungeons?.[key]||current.cleared?.[key])current.visited[key]=true;
+   if(current.dungeons?.[key]||current.cleared?.[key])current.visited[key]=true;
   }
-  select(cells[current.selected]&&cells[current.selected].type!=='Water'?current.selected:cells.find(c=>c.site==='City').id,false);
+  select(cells[current.selected]&&cells[current.selected].type!=='Water'?current.selected:start(cells,current.chapter),false);
  }
  // Pan the SVG viewBox in world units. Resizing never regenerates cells.
  const view={x:0,y:0,width:380,height:539};
@@ -374,6 +437,7 @@ const worldMap=(()=>{
   ctx.fillRect(0,0,canvas.width,canvas.height);
   const toWorld=board.getScreenCTM().inverse();
   for(const shape of board.querySelectorAll('polygon,circle,path')){
+   if(shape.localName!=='polygon'&&shape.closest('[data-fog=true]'))continue;
    const style=getComputedStyle(shape);
    ctx.setTransform(scale,0,0,scale,0,0);
    const {a,b,c,d,e,f}=toWorld.multiply(shape.getScreenCTM());
@@ -465,7 +529,12 @@ const worldMap=(()=>{
  seed.onblur=()=>{seed.value=current.seed;};
  return {
   markCleared,refreshRange,resize,key,parseKey,areaSeed,
-  refreshNames(){assignNames();refreshRange();},
+  refreshNames(){
+   assignNames();
+   refreshRange();
+   if(!byId('centre').hidden)setupCentre();
+   if(!byId('shop').hidden)showShop(cells[current.selected].placeSeed);
+  },
   currentMage:()=>places.mage(cells[current.selected].placeSeed),
   currentSite:()=>cells[current.selected]?.site,
   rebuild(){
@@ -475,26 +544,35 @@ const worldMap=(()=>{
   },
   migrate(world,settings){
    if(!world)return false;
-   for(const record of [world.visited,world.cleared,world.dungeons,world.chests]){
+   const legacy=world.layout===undefined;
+   world.layout??=2;
+   for(const record of [world.visited,world.cleared,world.dungeons,world.chests,world.revealed]){
     for(const key of Object.keys(record??{})){
+     if(legacy&&/^\d+-\d+$/.test(key))delete record[key];
      if(/^\d{1,10}-\d{1,3}$/.test(key)&&!places.validNumber(Number(key.split('-')[0])))delete record[key];
     }
    }
    const n=world.seed;
+   if(legacy&&chapterOf(world)===1&&places.validNumber(n)){
+    world.selected=start(generate(n,settings));
+    delete world.visit;
+    return true;
+   }
    if(places.validNumber(n)||!Number.isInteger(n)||n<0||n>4294967295)return false;
    world.seed=1;
-   world.selected=generate(1,settings).find(c=>c.site==='City').id;
+   world.selected=start(generate(1,settings,chapterOf(world)),chapterOf(world));
    delete world.visit;
    return true;
   },
-  siteAt:(w,id)=>region(w.seed,siteDefaults,chapterOf(w),Math.floor(id/regionSize))[id%regionSize]?.site,
-  initial:()=>({seed:1,chapter:1,selected:null}),
+  siteAt:(w,id)=>chapterOf(w)===1?region(w.seed,siteDefaults,1,0)[id]?.site:region(w.seed,siteDefaults,chapterOf(w),Math.floor(id/regionSize))[id%regionSize]?.site,
+  initial:()=>({layout:2,seed:1,chapter:1,selected:null}),
   valid:w=>places.validNumber(w?.seed)&&Number.isInteger(chapterOf(w))&&!!chapters[chapterOf(w)]&&
-   Number.isInteger(w.selected)&&w.selected>=0&&w.selected<chapters[chapterOf(w)].regions.length*regionSize&&
-   [w.cleared,w.visited].every(data=>data===undefined||(data&&typeof data==='object'&&!Array.isArray(data)&&
+   Number.isInteger(w.selected)&&w.selected>=0&&w.selected<size(chapterOf(w))&&
+   [w.cleared,w.visited,w.revealed].every(data=>data===undefined||(data&&typeof data==='object'&&!Array.isArray(data)&&
     Object.entries(data).every(([k,value])=>parseKey(k)&&value===true))),
   show(world){
    current=world;
+   current.layout=2;
    seed.value=world.seed;
    draw();
   }

@@ -35,25 +35,6 @@ function placeSites(cells,random,settings){
  for(let i=0;i<towns&&free().length;i++)pick(free()).site='Town';
  return cells;
 }
-const landmarks={
- Town:{
-  path:'M6 116H314M14 116V73L51 41 89 73V116M6 79L51 36 96 79M39 116V88H60V116M25 76H35V86H25ZM104 116V53H137V116M99 53L120 10 143 53ZM120 10V3L139 7 120 10M117 72V61H124V72ZM136 92L175 58 211 92M145 85V116M201 85V116M166 116V94H180V116M221 116V65L261 26 304 65V116M212 68L261 20 312 68M251 116V88Q261 75 271 88V116M235 72H244V84H235ZM279 72H288V84H279Z'
- },
- Farm:{
-  path:'M5 104Q67 88 152 106T315 99M14 116Q99 92 172 116M34 99V58L84 23 135 58V102M25 62L84 18 143 62M62 96V65H107V99M62 65L107 99M107 65L62 96M78 42H91V54H78ZM199 110L212 51H246L260 110M208 51L229 30 250 51M229 45L194 9 187 19 229 45 265 10 255 4 229 45 266 81 274 70 229 45 193 81 203 86ZM11 82H50M18 73V99M44 73V98M265 88H315M278 76V103M300 76V100'
- },
- 'Mage tower':{
-  path:'M8 114L84 99 119 107 132 101H190L210 108 245 98 312 115M132 101L141 55 130 45H190L179 55 190 101M141 55H179M125 45L160 6 195 45ZM160 6V1M151 101V86Q160 69 169 86V101M153 66Q160 54 167 66V72H153ZM70 41L76 27 81 41 95 46 81 51 76 66 70 51 56 46ZM232 22V41M222 32H242M259 70V85M251 78H267M41 90V78M35 84H47'
- }
-};
-function showLandmark(site){
- const info=landmarks[site];
- $('landmark').hidden=!info;
- if(!info)return;
- $('landmark-art').setAttribute('d',info.path);
- $('landmark-copy').textContent=info.text??'';
-}
-
 const treasure=(()=>{
  const kinds={
   wooden:{name:'Oak chest',penalty:0,locked:false},
@@ -61,14 +42,21 @@ const treasure=(()=>{
   vault:{name:'Runed coffer',penalty:10,locked:true}
  };
  const key=w=>worldMap.key(w);
- const get=w=>w.chests?.[key(w)];
+ // New floors store independent chests by square. Legacy and outdoor chests use the hex key.
+ function get(w){
+  const k=key(w),p=w.dungeons?.[k];
+  return p?.format===2?p.chests[p.pos]:w.chests?.[k];
+ }
+ function validChest(c,dungeon=false){
+  const pool=dungeon?lootPool:goods;
+  return c&&Object.hasOwn(kinds,c.kind)&&['closed','opened','broken'].includes(c.state)&&
+   Array.isArray(c.items)&&c.items.length===2&&c.items.every(name=>pool.some(g=>g.name===name))&&
+   Number.isInteger(c.coins)&&c.coins>=0&&c.coins<=500;
+ }
  function valid(w){
   if(w?.chests===undefined)return true;
   return w.chests&&typeof w.chests==='object'&&!Array.isArray(w.chests)&&
-   Object.entries(w.chests).every(([k,c])=>worldMap.parseKey(k)&&
-    c&&Object.hasOwn(kinds,c.kind)&&['closed','opened','broken'].includes(c.state)&&
-    Array.isArray(c.items)&&c.items.length===2&&c.items.every(name=>goods.some(g=>g.name===name))&&
-    Number.isInteger(c.coins)&&c.coins>=0&&c.coins<=500);
+   Object.entries(w.chests).every(([k,c])=>worldMap.parseKey(k)&&validChest(c,!!w.dungeons?.[k]));
  }
  function enter(w,revisit){
   const existing=get(w);
@@ -79,12 +67,15 @@ const treasure=(()=>{
   }
   return false;
  }
- function discover(w,guaranteed=false){
+ function discover(w,guaranteed=false,forceLock=false){
   if(get(w)||(!guaranteed&&Math.random()*100>=game.debug.chestChance))return false;
-  const kind=Math.random()*100<game.debug.unlockedChance?'wooden':Math.random()<.65?'iron':'vault';
-  w.chests??={};
-  w.chests[key(w)]={kind,state:'closed',coins:40+dieRoll(120),
-   items:Array.from({length:2},()=>goods[Math.floor(Math.random()*goods.length)].name)};
+  const kind=!forceLock&&Math.random()*100<game.debug.unlockedChance?'wooden':Math.random()<.65?'iron':'vault';
+  const items=Array.from({length:2},()=>goods[Math.floor(Math.random()*goods.length)].name);
+  if(guaranteed&&Math.random()<.2)items[0]=relics[Math.floor(Math.random()*relics.length)].name;
+  const chest={kind,state:'closed',coins:40+dieRoll(120),items};
+  const k=key(w),p=w.dungeons?.[k];
+  if(p?.format===2)p.chests[p.pos]=chest;
+  else (w.chests??={})[k]=chest;
   w.visit={chest:true};
   return true;
  }
@@ -139,7 +130,7 @@ const treasure=(()=>{
   game.bronze+=c.coins;
   const found=c.items.slice(0,forced?1:2);
   for(const name of found){
-   if(!putInPack(goods.find(g=>g.name===name)))game.pendingLoot.push(name);
+   if(!putInPack(lootPool.find(g=>g.name===name)))game.pendingLoot.push(name);
   }
   v.result=(forced?'Chest smashed. '+c.items[1]+' destroyed. ':'Chest opened. ')+
    'Found '+gold(c.coins)+' gold and '+found.join(', ')+'.';
@@ -149,5 +140,5 @@ const treasure=(()=>{
  function bind(){
   for(const method of ['open','pick','force'])$('chest-'+method).onclick=()=>attempt(method);
  }
- return {enter,discover,valid,show,bind};
+ return {enter,discover,get,valid,validChest,show,bind};
 })();

@@ -224,6 +224,33 @@
     "23": {"name": "Runa Ashmark", "text": "The rune smith carves a single word into a blade, and the steel begins to sing.", "scroll": {"name": "Singing Steel", "type": "scroll", "price": 285, "dc": 15, "stat": "STR", "bonus": 5}, "potions": ["Might potion", "Haste potion"], "imbues": ["STR", "damage", "attack"]},
     "24": {"name": "Edrin Lark", "text": "The memory mage offers to recover a forgotten face in exchange for a childhood song.", "scroll": {"name": "Perfect Recall", "type": "scroll", "price": 300, "dc": 16, "stat": "INT", "bonus": 6}, "potions": ["Insight potion", "Minor healing"], "imbues": ["INT", "mana"]}
   },
+  "villages": ["Misery", "Enshitification", "Dissolution", "Hope", "Success", "Ennui", "Schadenfreude", "Solace", "Dread", "Wonder", "Regret", "Bliss", "Longing", "Spite", "Mercy", "Triumph", "Despair", "Serenity", "Malice", "Rapture", "Unease", "Delight", "Sorrow", "Relief", "Hubris", "Melancholy", "Fury", "Amity", "Resentment", "Yearning", "Euphoria", "Acceptance"],
+  "farmFood": [
+    {"name": "Red wheat loaf", "heal": 5, "price": 20, "bakery": true},
+    {"name": "Boiled blue egg", "heal": 3, "price": 12},
+    {"name": "Goat cheese", "heal": 6, "price": 24},
+    {"name": "Apple cider", "heal": 4, "price": 16},
+    {"name": "Honeycomb", "heal": 4, "price": 16},
+    {"name": "Flaxseed crackers", "heal": 3, "price": 12, "bakery": true},
+    {"name": "Sheep’s cheese", "heal": 6, "price": 24},
+    {"name": "Garlic bread", "heal": 5, "price": 20, "bakery": true},
+    {"name": "Roasted sunflower seeds", "heal": 3, "price": 12},
+    {"name": "Plum jam", "heal": 4, "price": 16},
+    {"name": "Applewood ham", "heal": 8, "price": 32},
+    {"name": "Pearl mushroom pie", "heal": 7, "price": 28, "bakery": true},
+    {"name": "Hop bread", "heal": 5, "price": 20, "bakery": true},
+    {"name": "Buttered rolls", "heal": 5, "price": 20, "bakery": true},
+    {"name": "Roast pumpkin", "heal": 6, "price": 24},
+    {"name": "Stableyard oatcakes", "heal": 4, "price": 16, "bakery": true},
+    {"name": "Pickled beets", "heal": 4, "price": 16},
+    {"name": "Lavender biscuits", "heal": 3, "price": 12, "bakery": true},
+    {"name": "Oat porridge", "heal": 5, "price": 20},
+    {"name": "Boiled goose egg", "heal": 5, "price": 20},
+    {"name": "Pea soup", "heal": 6, "price": 24},
+    {"name": "Fresh cherries", "heal": 3, "price": 12},
+    {"name": "Mustard pickles", "heal": 4, "price": 16},
+    {"name": "Rye bread", "heal": 5, "price": 20, "bakery": true}
+  ],
   "farmLore": [
     "A millstone hums behind the barn, grinding red wheat into flour for the city bakers.",
     "Speckled hens nest in old helmets. A boy gathers their little blue eggs.",
@@ -240,7 +267,7 @@
     "Tall poles bend under the weight of hops bound for the town brewery.",
     "A dairymaid stamps a little sun into each pat of fresh butter.",
     "A cart piled high with pumpkins creaks towards the autumn market.",
-    "The stable master whistles, and a dozen sturdy pack ponies trot to the fence.",
+    "Pack ponies trot to the fence as the stable master carries in the oat harvest.",
     "A sharp, earthy smell rises from the red beets being packed in vinegar.",
     "Bundles of lavender hang above a still that yields a thimbleful of oil each day.",
     "The farmer trades a sack of oats for a new blade for his scythe.",
@@ -721,7 +748,9 @@
 <button aria-pressed="false">Map</button>
 <button id="action-tab" aria-controls="action" aria-pressed="false">Action</button>
 <button aria-pressed="false">Rules</button>
-<button aria-pressed="false">Debug</button>
+<button id="settings-tab" aria-pressed="false" aria-controls="debug" title="Settings and Debug" aria-label="Settings and Debug">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21.5 6.5 17 11l-4-4 4.5-4.5A6 6 0 0 0 10 10L2.8 17.2a2.83 2.83 0 0 0 4 4L14 14a6 6 0 0 0 7.5-7.5Z"/></svg>
+</button>
 </nav>
 <section id="sheet">
 <div id="party-slots" class="party-row member-buttons" role="group" aria-label="Party members"></div>
@@ -731,19 +760,17 @@
 <label>Name<input id="player" maxlength="60" placeholder="Enter your name" autocomplete="off"></label>
 <label>Archetype<select id="role"></select></label>
 </div>
-<fieldset id="difficulty">
-<legend>Difficulty</legend>
-<label><input type="radio" name="difficulty" id="easy" value="easy">Easy</label>
-<label><input type="radio" name="difficulty" id="normal" value="normal" checked>Normal</label>
-<label><input type="radio" name="difficulty" id="hard" value="hard">Hard</label>
-<label><input type="checkbox" id="hardcore">Hardcore</label>
-</fieldset>
-<output id="mode-hint"></output>
 <div class="experience">
-<strong id="level"></strong>
-<div><b id="xp"></b><div id="remaining"></div></div>
-</div>
 <div id="vitals"></div>
+<div class="level-summary">
+<strong id="party-level"></strong>
+<span id="party-xp"></span>
+<span id="party-next"></span>
+</div>
+<div class="resource"><span>XP</span><progress id="party-xp-gauge" aria-label="Progress to next level" value="0" max="100"></progress><b id="party-xp-percent"></b></div>
+<div class="resource"><span>HP</span><progress id="party-hp-bar" aria-label="Health"></progress><b id="party-hp-text"></b></div>
+<div class="resource"><span>Mana</span><progress id="party-mana-bar" aria-label="Mana"></progress><b id="party-mana-text"></b></div>
+</div>
 <h2>Attributes<span id="total"></span></h2>
 <div id="stats" class="grid" aria-live="polite"></div>
 <output id="buffs"></output>
@@ -759,12 +786,18 @@
 </section>
 <section id="pack" hidden>
 <div id="pack-slots" class="party-row member-buttons" role="group" aria-label="Inventory owner"></div>
+<div class="resource"><span>HP</span><progress id="pack-hp-bar" aria-label="Health"></progress><b id="pack-hp-text"></b></div>
+<div class="resource"><span>Mana</span><progress id="pack-mana-bar" aria-label="Mana"></progress><b id="pack-mana-text"></b></div>
 <h2>Inventory<span id="coins" data-icon="coin"></span></h2>
 <div id="items" class="grid"></div>
 <output id="pending-loot" role="status"></output>
 <div id="item-tools" hidden>
 <div id="item-info"></div>
 <button id="consume">Use</button> <button id="learn">Learn</button>
+<div id="use-tools" hidden>
+<strong class="give-heading" id="use-label">Use on</strong>
+<div id="use-members" class="party-row member-buttons" role="group" aria-labelledby="use-label"></div>
+</div>
 <div id="give-tools" hidden>
 <div class="give-heading"><strong>Give to</strong>
 <div id="give-count">
@@ -798,7 +831,7 @@
 </section>
 <section id="action" aria-labelledby="action-tab" hidden>
 <h2 id="action-title"></h2>
-<p id="city-arrival" hidden></p>
+<p id="site-arrival" hidden></p>
 <p id="site-saying" hidden></p>
 <svg id="landscape" viewBox="0 0 400 160" aria-hidden="true" hidden>
 <defs>
@@ -842,24 +875,84 @@
  <path d="M156 118a30 4 0 1 0 0-2l-20 1ZM270 100a22 3 0 1 0 0-2l-17 1Z"/>
 </g>
 </svg>
-<div id="landmark" hidden>
-<svg viewBox="0 0 320 120" aria-hidden="true"><path id="landmark-art"/></svg>
-<p id="landmark-copy"></p>
-</div>
-
 <section id="dungeon" hidden aria-label="Dungeon floor">
 <div id="floor-grid"></div>
 <div id="floor-note"></div>
 </section>
-<div class="combat-xp">
-<strong id="combat-level"></strong>
-<span id="combat-xp"></span>
-<span id="combat-next"></span>
-<progress id="xp-gauge" aria-label="Progress to next level" value="0" max="100"></progress>
-</div>
 <div id="battle-panel">
 <div id="scene-panel" aria-live="polite">
 <p id="activity" hidden></p>
+<div id="centre" role="group" aria-label="Settlement centre" hidden>
+<svg id="streets" viewBox="0 0 480 270" aria-hidden="true" stroke="#68553b" stroke-linejoin="round" fill="none">
+<defs>
+ <pattern id="furrows" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+  <rect width="6" height="6" stroke="none" fill="#debc69"/><path d="M1 0V6" stroke="#b98c49" stroke-width="2"/>
+ </pattern>
+ <g id="cottage">
+  <rect x="-12" y="-8" width="28" height="21" fill="#654b32" stroke="none" opacity=".28"/>
+  <path d="M-14-10H14V10H-14Z" fill="currentColor"/>
+  <path d="M-14-10L-6 0H6L14-10V10H-14Z" fill="#56341d" opacity=".22" stroke="none"/>
+  <path d="M-14-10L-6 0 -14 10M-6 0H6M14-10L6 0 14 10M-8-8H8" stroke-width="1.3"/>
+  <path d="M-8-7h4v4h-4Z" fill="#eee2bf"/>
+ </g>
+ <g id="orchard">
+  <circle cx="2" cy="3" r="8" fill="#526646" stroke="none" opacity=".5"/>
+  <circle r="8" fill="#81985c" stroke="#526443"/>
+  <path d="M-6 1Q-5-7 3-5" stroke="#b6c67e" stroke-width="3"/>
+ </g>
+ <g id="bastion"><circle r="13" fill="#c5bba1" stroke-width="2"/><circle r="9" stroke-width="4" stroke-dasharray="4 3"/><circle r="5" fill="#867d69"/></g>
+</defs>
+<rect y="-55" width="480" height="410" fill="#c4c98d" stroke="none"/>
+<path d="M0 0H94L70 68 0 80ZM349 0H480V58L379 71ZM0 201L98 195 112 270H0ZM350 165L480 171V270H330Z" fill="url(#furrows)" stroke="#928946"/>
+<path d="M-10 252Q66 246 119 224T265 232T490 201" stroke="#748b6c" stroke-width="31"/>
+<path d="M-10 252Q66 246 119 224T265 232T490 201" stroke="#84b5b6" stroke-width="26"/>
+<path d="M-10 248Q66 242 119 220T265 228T490 197" stroke="#cce0ca" stroke-width="2" stroke-dasharray="19 11 5 9"/>
+<g class="cityscape">
+ <path d="M0-54H130L85 12H0ZM480-54H354L412 10H480ZM0 285L67 279 90 351H0ZM480 265L420 257 399 351H480Z" fill="url(#furrows)" stroke="#928946"/>
+ <path d="M30 277L126 255 248 268 351 250 448 263 459 346H20Z" fill="#d7bd91" stroke="#a18a62"/>
+ <path d="M31 259L112 235 158 231M290 255L390 246 453 227" stroke="#886746" stroke-width="9"/>
+ <path d="M47 258l-6-19m46 8-6-19m44 9-2-19m185 36-2-19m59 13-4-19m55 10-5-18" stroke="#886746" stroke-width="8"/>
+ <path d="M49 230q16-17 37-9-13 16-37 9Zm307-5q14-16 31-9-11 15-31 9Z" fill="#b87546"/>
+ <path d="M69 226l-3-18 15 10ZM371 220l-3-17 13 10Z" fill="#fff4ce"/>
+</g>
+<g id="lanes"></g>
+<g id="river-bridge" transform="translate(249 228) rotate(-8)">
+ <path d="M-12-22H12V22H-12Z" fill="#c79158" stroke-width="2"/>
+ <path d="M0-20V20" stroke="#926447" stroke-width="21" stroke-dasharray="1 4"/>
+</g>
+<g id="ridge" stroke="#5b5446" stroke-width="1.5">
+ <path fill="#9b998a" d="M40 20H440V100L401 73 358 65 312 71 264 60 225 74 180 65 123 70 83 81 40 105Z"/>
+ <g id="peaks"></g>
+</g>
+<g id="neighbourhood"></g>
+<g id="town-wall"></g>
+<g transform="translate(240 134)">
+ <circle r="30" fill="#e9d9b1" stroke="#b49f76" stroke-dasharray="3 2" stroke-width="4"/>
+ <path d="M-25 0H25M0-25V25M-18-18L18 18M-18 18L18-18" stroke="#b8a681"/>
+ <circle r="17" fill="#d4c49f" stroke-width="2"/><circle r="13" fill="#6ca3af"/>
+ <circle r="9" stroke="#e1e6cf" stroke-dasharray="10 4"/><circle r="5" fill="#eee2bb"/>
+</g>
+<g class="cityscape">
+ <path id="rampart" d="M226 26H87L26 77V173L65 213 161 192 233 202M265 205L344 216 449 173V74L392 26H254" stroke-width="17" stroke="#756b56"/>
+ <path d="M226 26H87L26 77V173L65 213 161 192 233 202M265 205L344 216 449 173V74L392 26H254" stroke-width="12" stroke="#c6b99b" stroke-dasharray="7 2"/>
+ <g id="wall-towers"></g>
+</g>
+</svg>
+<div id="centre-stops">
+<button id="village-road" aria-label="Return to map" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M5 20l7-7 7 7"/></svg></button>
+<button id="centre-gate" aria-label="Gate"><svg viewBox="0 0 24 24"><path d="M3 21V4h4v4h3V4h4v4h3V4h4v17h-6v-6a3 3 0 0 0-6 0v6Z"/></svg></button>
+<button id="centre-inn" aria-label="Inn"><svg viewBox="0 0 24 24"><path d="M3 5v15m18 0v-9H10v5M3 16h18"/><circle cx="6.5" cy="11.5" r="2"/></svg></button>
+<button id="smith" aria-label="Blacksmith"><svg viewBox="0 0 24 24"><path d="M12 10L3 19l2 2 9-9M6 7l5-5 10 10-5 5-2-2 1-2-6-6-1 2Z"/></svg></button>
+<button id="general" aria-label="General store"><svg viewBox="0 0 24 24"><path d="M9 7L6 3l4 1 2-2 2 2 4-1-3 4c0 2 6 5 6 10q0 5-9 5t-9-5c0-5 6-8 6-10ZM8 8h8m-5 10q-2-4 2-6m-2 5 4-2"/></svg></button>
+<button id="bakery" aria-label="Bakery"><svg viewBox="0 0 24 24"><path d="M3 19C-2 13 14-2 21 5S9 26 3 19ZM6 10l4 4m0-8 4 4m1-6 3 3"/></svg></button>
+<button id="magic-shop" aria-label="Magic shop"><svg viewBox="0 0 24 24"><path d="M3 19L14 8l2 2L5 21ZM11 11l2 2M18 2v5m-2-3h5M5 4v5M3 7h4m12 7v5m-2-2h5"/></svg></button>
+<button id="armourer" aria-label="Armourer"><svg viewBox="0 0 24 24"><path d="M12 2Q8 5 4 5v6q0 7 8 11 8-4 8-11V5q-4 0-8-3ZM12 3v18M4 10h16"/></svg></button>
+<button id="apothecary" aria-label="Apothecary"><svg viewBox="0 0 24 24"><path d="M8 3h8m-7 0v5a7 7 0 1 0 6 0V3M6 13q3-2 6 0t6 0M9 17h1"/></svg></button>
+<button id="produce" aria-label="Greengrocer"><svg viewBox="0 0 24 24"><path d="M12 9C0 2 2 21 9 21l3-1 3 1c7 0 9-19-3-12Zm0 0q0-4-4-6m4 4q1-5 7-5-1 5-7 5Z"/></svg></button>
+<button id="library" aria-label="Library"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1V20M5 9l4 1m6 0 4-1M5 13l4 1m6 0 4-1"/></svg></button>
+</div>
+<span id="centre-tip" role="tooltip" hidden></span>
+</div>
 <p id="scene-text" hidden></p>
 <div id="treasure" hidden>
 <svg viewBox="0 0 140 100" aria-hidden="true">
@@ -884,6 +977,12 @@
 </div>
 <div id="hero-stats"></div>
 <div id="combat-attributes"></div>
+<div class="level-summary">
+<strong id="combat-level"></strong>
+<span id="combat-xp"></span>
+<span id="combat-next"></span>
+</div>
+<div class="resource"><span>XP</span><progress id="xp-gauge" aria-label="Progress to next level" value="0" max="100"></progress><b id="xp-percent"></b></div>
 <div class="resource"><span>HP</span><progress id="hp-bar" aria-label="Health"></progress><b id="hp-text"></b></div>
 <div class="resource"><span>Mana</span><progress id="mana-bar" aria-label="Mana"></progress><b id="mana-text"></b></div>
 <div id="combat-party" class="party-row" role="group" aria-label="Party members and HP"></div>
@@ -908,6 +1007,7 @@
 </div>
 <div id="shop" hidden>
 <svg id="skyline" viewBox="0 0 400 225" aria-hidden="true"></svg>
+<strong id="shop-name" hidden></strong>
 <div class="shop-tools">
 <button id="rest">Rest</button>
 <button id="buy" aria-pressed="true">Buy</button>
@@ -920,7 +1020,7 @@
 </section>
 <section id="rules" hidden>
 <h2>Party</h2>
-<p>Up to three characters travel together and share gold. Each keeps their own gear, skills and XP. Rest in a City to restore everyone’s HP and mana for free.</p>
+<p>Up to three characters travel together and share gold. Each keeps their own gear, skills and XP. Rest for free in any village or in towns and cities in Chapters 2 and 3 to restore party HP and mana.</p>
 <p>Roll 3d6 per stat. The game keeps rolls of 8–18 totalling 50–70, with your archetype’s two priorities highest.</p>
 <h2>Player stats</h2>
 <p>Fighters use STR, Mages use INT and Rogues use DEX as their primary stat. Green totals include bonuses.</p>
@@ -954,16 +1054,16 @@
 <tbody id="levels"></tbody>
 </table>
 <h2>Map key</h2>
-<p>In Chapter 3, ice follows the same crossing rules as water.</p>
+<p>Start in a village in Chapter 1 or a town in later chapters. Chapter 1 has no cities and no monsters stronger than a Wolf. In Chapter 3, ice follows the same crossing rules as water.</p>
 <div id="legend"></div>
-<p>Move to adjacent land or fast travel to muted, visited hexes. Cross water in a straight line to the opposite shore. Open land has a 30% encounter chance by default.</p>
+<p>Grey hexes hide unexplored terrain. Sight extends one hex beyond movement range. Revealed land stays visible. Fast travel to any visited hex. Cross water in a straight line to the opposite shore. Open land has a 30% encounter chance by default.</p>
 <h2>Caves and ruins</h2>
-<p>Move to any outlined square beside explored ground. Each dungeon hides one chest and three enemy groups. Defeat all three for a reward with a 1 in 3 chance of enchanted gear.</p>
-<p>Cleared sites turn grey. You can still collect a missed chest.</p>
+<p>Move and see two squares from explored ground by default. Walls block sight and enemies block movement beyond them. Chapter 1 has 2–3 monsters and 1–2 chests per dungeon. Later chapters have 2–6 monsters and 1–3 chests. Defeat every group to earn a bonus item.</p>
+<p>Cleared sites turn grey. You can return for missed chests. Each dungeon chest has a 20% chance of enchanted gear. Caves with several chests always have at least one lock.</p>
 <h2>Treasure</h2>
 <p>Equip Lockpicks or force the lid with d20 + weapon damage. Forcing destroys one item. Each method gets one try per visit.</p>
 <h2>Trade and magic</h2>
-<p>City merchants pay half price for unequipped items. Towers sell exclusive scrolls and can permanently imbue each piece of gear once.</p>
+<p>Farm food restores HP outside combat. Hover or press a map icon for its name. Tap to visit. Bakeries sell food. City libraries sell stat scrolls. Inns offer free rest except in Chapter 1 towns. Town and city gates return to Map. In villages, tap the north road to return to Map. Merchants pay half price for unequipped items. Towers sell exclusive scrolls and can permanently imbue each piece of gear once.</p>
 <p>Potions and scrolls stack to five. Anyone can use a scroll once without mana. Only Mages can learn it. Each attempt spends the scroll.</p>
 <ul class="formulas">
 <li><b>Learn</b> if d20 + learning bonus reaches the scroll’s difficulty.</li>
@@ -976,25 +1076,20 @@
 <tbody id="monsters"></tbody>
 </table>
 </section>
-<section id="debug" hidden>
-<h2>Party storage</h2>
-<label class="setting check"><input id="remember" type="checkbox" autocomplete="off">Keep party across reloads</label>
-<p>Save the roster, party slots, stats, XP, skills, inventories and shared gold in this browser. Reloading starts a fresh map. Turning this off deletes the browser copy.</p>
-<output id="storage-status" role="status"></output>
-<h2>Wandering monsters</h2>
-<label class="setting">Encounter chance (%)<input id="chance" type="number" inputmode="decimal" min="0" max="100" step="any" required></label>
-<p>Applies on the next move to land without a city, cave or ruin.</p>
-<label class="setting check"><input id="skip-cleared" type="checkbox">Skip checks on cleared hexes</label>
-<p>Defeating wandering monsters clears that hex on this map. Fleeing or passing through quietly allows another roll on your next visit.</p>
-<h2>Combat</h2>
-<label class="setting check"><input id="flee-attacks" type="checkbox" checked>Free monster attack when fleeing</label>
-<h2>Treasure</h2>
-<label class="setting">Chest on quiet land (%)<input id="chestChance" type="number" min="0" max="100" required></label>
-<label class="setting">Unlocked chest (%)<input id="unlockedChance" type="number" min="0" max="100" required></label>
-<label class="setting">Base lockpick chance (%)<input id="pickChance" type="number" min="1" max="100" required></label>
-<h2>World map</h2>
+<section id="debug" aria-labelledby="settings-tab" hidden>
+<h2>Settings</h2>
+<fieldset id="difficulty">
+<legend>Difficulty</legend>
+<label><input type="radio" name="difficulty" id="easy" value="easy">Easy</label>
+<label><input type="radio" name="difficulty" id="normal" value="normal" checked>Normal</label>
+<label><input type="radio" name="difficulty" id="hard" value="hard">Hard</label>
+<label><input type="checkbox" id="hardcore">Hardcore</label>
+</fieldset>
+<output id="mode-hint"></output>
+<h3>World map</h3>
+<label class="setting check"><input id="remove-fog" type="checkbox">Remove fog of war</label>
 <label class="setting">Seed (1–32)<input id="seed" title="World seed (1–32)" type="number" min="1" max="32" step="1" inputmode="numeric" required></label>
-<h2>Map window</h2>
+<h3>Map window</h3>
 <label class="setting check"><input id="auto-view" type="checkbox" checked>Use default map size</label>
 <p>Current view <strong id="view-size"></strong> · Chapter size <strong id="world-size"></strong></p>
 <div class="fields">
@@ -1002,7 +1097,27 @@
 <label>Rows<input id="view-rows" type="number" min="5" max="18" required></label>
 </div>
 <button id="reset-view" type="button">Reset map size</button>
-<h2>Map locations per region</h2>
+<h3>Movement</h3>
+<label class="setting">Maximum hexes per move<input id="move-range" type="number" inputmode="numeric" min="0" max="12" step="1" required></label>
+<p>1 allows adjacent land and the first land hex straight across water. Set 0 for unlimited range. Water cannot be selected.</p>
+<label class="setting">Cave and ruin movement &amp; vision (squares)<input id="dungeon-range" type="number" inputmode="numeric" min="1" max="12" step="1" required></label>
+<h2>Debug</h2>
+<h3>Party storage</h3>
+<label class="setting check"><input id="remember" type="checkbox" autocomplete="off">Keep party across reloads</label>
+<p>Save the roster, party slots, stats, XP, skills, inventories and shared gold in this browser. Reloading starts a fresh map. Turning this off deletes the browser copy.</p>
+<output id="storage-status" role="status"></output>
+<h3>Wandering monsters</h3>
+<label class="setting">Encounter chance (%)<input id="chance" type="number" inputmode="decimal" min="0" max="100" step="any" required></label>
+<p>Applies on the next move to land without a city, cave or ruin.</p>
+<label class="setting check"><input id="skip-cleared" type="checkbox">Skip checks on cleared hexes</label>
+<p>Defeating wandering monsters clears that hex on this map. Fleeing or passing through quietly allows another roll on your next visit.</p>
+<h3>Combat</h3>
+<label class="setting check"><input id="flee-attacks" type="checkbox" checked>Free monster attack when fleeing</label>
+<h3>Treasure</h3>
+<label class="setting">Chest on quiet land (%)<input id="chestChance" type="number" min="0" max="100" required></label>
+<label class="setting">Unlocked chest (%)<input id="unlockedChance" type="number" min="0" max="100" required></label>
+<label class="setting">Base lockpick chance (%)<input id="pickChance" type="number" min="1" max="100" required></label>
+<h3>Map locations per region</h3>
 <form id="sites">
 <div class="site-inputs"><span>Location</span><span>Min</span><span>Max</span><span>Chance %</span>
 <span>Town</span>
@@ -1014,13 +1129,10 @@
 <input aria-label="Maximum farms" id="farmMax" type="number" min="0" max="6" required>
 <input aria-label="Farm chance" id="farmChance" type="number" min="0" max="100" required>
 </div>
-<p>Every 84-hex region has one mage tower. Towns and farms share up to five more sites. Towns take priority. Each chance is rolled once per region. Applying changes returns you to the City.</p>
+<p>Every region has one mage tower. Towns and farms share up to five more sites. In Chapters 2 and 3, every second town becomes a village. Each chance is rolled once per region. Applying changes returns you to the starting settlement.</p>
 <button id="apply-sites" type="submit">Apply locations</button>
 <output id="site-result" role="status"></output>
 </form>
-<h2>Movement</h2>
-<label class="setting">Maximum hexes per move<input id="move-range" type="number" inputmode="numeric" min="0" max="12" step="1" required></label>
-<p>1 allows adjacent land and the first land hex straight across water. Set 0 for unlimited range. Water cannot be selected.</p>
 </section>
 </main>
 </body></html>

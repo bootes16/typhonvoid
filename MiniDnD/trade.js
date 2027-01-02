@@ -1,6 +1,6 @@
 'use strict';
 // Prices are integer bronze pieces. Magic grants a bonus for the next encounter.
-const categories={tool:'Tools',weapon:'Weapons',helm:'Headgear',body:'Armour & clothing',potion:'Potions',scroll:'Scrolls'};
+const categories={food:'Food',tool:'Tools',weapon:'Weapons',helm:'Headgear',body:'Armour & clothing',potion:'Potions',scroll:'Scrolls'};
 const goods=[
  {name:'Lockpicks',type:'tool',price:90},
  ...[['Longsword',440],['Hand axe',230],['War hammer',520],['Ash wand',260],
@@ -56,14 +56,19 @@ const canImbue=it=>['weapon','helm','body'].includes(it?.type)&&it.imbue===undef
 const lootPool=[...goods,...relics];
 const relicFor=item=>item&&relics.find(r=>r.name===item.name&&r.type===item.type);
 const isMagic=item=>item?.type==='scroll'||item?.type==='potion';
+const stackable=item=>isMagic(item)||item?.type==='food';
 // Tower scrolls are usable items but never enter the city or loot pools.
 const magicByName=name=>name===manaPotion.name?manaPotion:goods.find(g=>isMagic(g)&&g.name===name)||places.scrolls().find(g=>g.name===name);
-const definition=item=>item&&(lootPool.find(g=>g.name===item.name&&g.type===item.type)||
+const definition=item=>item?.type==='food'?places.food(item.name):item&&(lootPool.find(g=>g.name===item.name&&g.type===item.type)||
  (isMagic(item)&&magicByName(item.name)?.type===item.type?magicByName(item.name):undefined));
 const gold=n=>(n/1000).toFixed(3);
+function healingAmount(item){
+ return item.heal+(item.type==='food'?0:skillBonus('heal'));
+}
 function magicText(g){
+ if(g.type==='food')return 'Restore '+g.heal+' HP outside combat';
  if(g.mana)return 'Restore '+g.mana+' mana';
- if(g.heal)return 'Restore '+(g.heal+skillBonus('heal'))+' HP';
+ if(g.heal)return 'Restore '+healingAmount(g)+' HP';
  if(g.spell){
   const [dice,flat=0]=g.spell.split('+');
   const bonus=Number(flat)+skillBonus('spell');
@@ -79,12 +84,12 @@ function validItem(it){
  if(it.imbue!==undefined&&(!['weapon','helm','body'].includes(it.type)||
    typeof it.imbue!=='string'||!Object.hasOwn(imbues,it.imbue)))return false;
  if(it.type==='tool')return it.name==='Lockpicks';
- if(!isMagic(it))return ['weapon','helm','body'].includes(it.type);
+ if(!stackable(it))return ['weapon','helm','body'].includes(it.type);
  const n=it.quantity??1;
  return !!definition(it)&&Number.isInteger(n)&&n>=1&&n<=5;
 }
 function validPack(g){
- if(!g.items.every(it=>it===null||(validItem(it)&&(!isMagic(it)||Number.isInteger(it.quantity)))))return false;
+ if(!g.items.every(it=>it===null||(validItem(it)&&(!stackable(it)||Number.isInteger(it.quantity)))))return false;
  const learned=g.learned===undefined?[]:g.learned;
  const quick=g.quick===undefined?Array(4).fill(null):g.quick;
  const effects=g.effects===undefined?{}:g.effects;
@@ -113,20 +118,253 @@ function skyline(seed){
  });
  return art+'<path d="M0 220V175H180V220H220V175H400V220Z"/>';
 }
+// All settlement traders use the same prices and item definitions.
+const villageGoods=goods.filter(g=>[
+ 'Dagger','Hand axe','Short sword','Ash wand','Iron helm','Leather armour',
+ 'Minor healing','Healing potion'
+].includes(g.name));
+// Keep shop rolls independent of terrain generation and combat rolls.
+function townGoods(world){
+ let state=Math.imul(worldMap.areaSeed(world),0x9e3779b1)^Math.imul(world.selected+1,0x85ebca6b);
+ function pick(pool){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  return pool[Math.floor(state/4294967296*pool.length)];
+ }
+ const stock=[goods.find(g=>g.name==='Healing potion')];
+ for(const type of ['weapon','weapon','helm','body','potion','scroll','scroll']){
+  stock.push(pick(goods.filter(g=>g.type===type&&!stock.includes(g))));
+ }
+ return stock;
+}
+// Each plan lists buildings in street order. The inn and gate are services, not shops.
+const centrePlans={
+ Village:[
+  'centre-inn smith general bakery',
+  'general centre-inn smith',
+  'smith general armourer centre-inn',
+  'produce smith centre-inn general',
+  'centre-inn general smith'
+ ],
+ Town:[
+  'centre-inn smith general bakery magic-shop',
+  'magic-shop general smith centre-inn produce armourer',
+  'general centre-inn bakery magic-shop smith apothecary',
+  'smith magic-shop produce general centre-inn',
+  'armourer general centre-inn smith magic-shop bakery'
+ ],
+ City:[
+  'centre-inn smith general bakery magic-shop library armourer',
+  'magic-shop general smith library bakery centre-inn apothecary produce',
+  'library armourer bakery magic-shop general smith centre-inn produce apothecary',
+  'smith general magic-shop library centre-inn bakery produce',
+  'general library centre-inn armourer smith magic-shop apothecary bakery'
+ ]
+};
+// Locations in SVG coordinates. The last three plots are across the river.
+const plots=[
+ [[150,85],[326,85],[167,177],[310,175],[80,132],[402,130],[130,290],[340,286],[236,300]],
+ [[135,108],[312,82],[215,181],[307,175],[101,185],[392,135],[344,300],[155,283],[240,300]],
+ [[173,181],[342,112],[163,84],[306,187],[79,127],[392,201],[113,287],[247,296],[367,282]],
+ [[345,143],[147,89],[271,185],[172,181],[86,163],[390,74],[315,291],[138,300],[233,300]],
+ [[292,178],[162,180],[324,86],[138,91],[76,145],[401,154],[149,299],[338,277],[243,305]]
+];
+const streetPlans=[
+ 'M76 132L150 85 240 77 326 85 402 130 310 175 240 191 167 177Z',
+ 'M80 55L215 181 240 191 307 175 392 135 312 82 244 83M101 185L135 108 240 77',
+ 'M79 127L163 84 240 95 342 112 392 201 306 187 240 183 173 181Z',
+ 'M86 163L147 89 242 91 390 74 345 143 271 185 172 181Z',
+ 'M76 145L138 91 240 84 324 86 401 154 292 178 240 167 162 180Z'
+];
+let activeStores=[];
+function centreVariant(site){
+ const w=game.world;
+ if(site==='Village'&&w.chapter===1)return (w.seed-1)%5;
+ const hash=Math.imul(worldMap.areaSeed(w),0x9e3779b1)^Math.imul(w.selected+1,0x85ebca6b);
+ return ((hash^(hash>>>16))>>>0)%5;
+}
+// The first town backs onto a ridge. Its only approach is the southern bridge.
+function drawTownWall(mountain,stamp){
+ const south='M52 89V176L76 216 165 203 227 213M269 213L332 221 423 212 428 166V89';
+ const north='M52 89L79 43 219 43M261 43H399L428 89M227 213H269';
+ const wall=south+(mountain?'':north);
+ const towers=[[52,89],[52,176],[76,216],[165,203],[332,221],[423,212],[428,89]];
+ if(mountain)towers.push([227,213],[269,213]);
+ else towers.push([79,43],[219,43],[261,43],[399,43]);
+ $('town-wall').innerHTML=`<path d="${wall}" stroke="#735137" stroke-width="11"/>
+  <path d="${wall}" stroke="#dbb47a" stroke-width="7" stroke-dasharray="4 2"/>`+
+  towers.map(([x,y])=>stamp('bastion',x,y,0,.78)).join('');
+ $('peaks').innerHTML=mountain?[[53,35,70],[109,29,51],[163,38,32],[216,25,48],[268,35,28],[325,29,39],[378,33,42],[428,28,68]]
+  .map(([x,y,h])=>`<g transform="translate(${x} ${y}) scale(1 ${h/50})">
+   <path fill="#c3bcb0" d="M-39 48L-21 24 -15 22 0 0 40 47 9 41 -12 50Z"/>
+   <path fill="#858479" d="M0 0L40 47 9 41 1 24 6 29Z"/>
+   <path fill="#fff9ea" d="M-15 22L0 0 19 22 7 17 2 22 -5 14Z"/>
+  </g>`).join(''):'';
+}
+function drawCentre(site){
+ const city=site==='City',village=site==='Village',variant=centreVariant(site);
+ const ids=centrePlans[site][variant].split(' ');
+ activeStores=ids.filter(id=>id!=='centre-inn');
+ const town=site==='Town',mountain=town&&variant===0;
+ $('centre-gate').hidden=village;
+ $('village-road').hidden=!village;
+ const locations={};
+ if(village)locations['village-road']=[240,67];
+ else locations['centre-gate']=city?[240,25]:mountain?[248,213]:[240,45];
+ $('ridge').style.display=mountain?'':'none';
+ $('river-bridge').style.display=town&&!mountain?'none':'';
+ ids.forEach((id,i)=>locations[id]=plots[variant][i]);
+ if(town&&variant===2)locations.apothecary=[394,181];
+ for(const id of Object.keys(businesses))$(id).hidden=!activeStores.includes(id);
+ const width=city?480:village?320:400,height=city?405:width*9/16;
+ const left=240-width/2,top=city?-54:135-height/2;
+ $('streets').setAttribute('viewBox',[left,top,width,height].join(' '));
+ const mainRoad=town?'M78 140Q154 114 240 134T406 130'+
+  (mountain?'M240 82V134L249 230 252 255':'M240 20V134L244 191'):
+  'M-5 154Q121 109 240 134T485 114M240 -60V134L249 230 252 355';
+ const sideRoads=town&&variant===2?'M79 127L163 84 240 95 342 112 394 181 306 187 240 183 173 181Z':streetPlans[variant];
+ const roads=mainRoad+sideRoads+(city?'M0 310L110 286 247 296 351 283 490 325M86 26L143 -19 240 -12 340 -22 392 26M121 282L84 355M344 283L385 355':'');
+ $('lanes').innerHTML=[['#b99d68',15],['#f4dfad',12],['#d2b881',1]].map(([stroke,size])=>
+  `<path d="${roads}" stroke="${stroke}" stroke-width="${size}" stroke-dasharray="${size===1?'3 5':'none'}"/>`).join('');
+ const stamp=(ref,x,y,angle=0,scale=1,colour='#c77c55')=>
+  `<use href="#${ref}" transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" color="${colour}"/>`;
+ if(town)drawTownWall(mountain,stamp);
+ else $('town-wall').innerHTML='';
+ const houses=[[102,75,-10],[196,62,-8],[205,101,75],[272,76,10],[377,75,18],
+  [117,160,70],[208,190,16],[273,167,-15],[362,179,-18]];
+ if(!village)houses.push([136,46,-15],[94,60,-28],[180,106,8],[275,105,14],[353,114,10],
+  [385,111,-16],[74,185,12],[117,191,16],[301,61,6],[340,197,-10],[397,176,-20]);
+ if(city)houses.push([52,89,-30],[47,160,20],[81,88,-58],[115,111,-14],[142,150,4],
+  [171,44,0],[209,41,0],[276,43,0],[363,47,12],[398,55,18],[423,78,36],
+  [291,121,5],[280,195,7],[201,151,26],[370,154,-20],[101,169,-27],[414,165,-16]);
+ if(city){
+  // Workshops beyond the bridge, then a northern row of villas.
+  for(let x=18;x<480;x+=32){
+   houses.push([x,325+7*Math.sin(x),-9],[x,265+9*Math.cos(x),10]);
+   if(Math.abs(x-240)>32)houses.push([x,-33+7*Math.cos(x),-5]);
+  }
+  for(const x of [55,92,176,205,275,307,388,425])houses.push([x,-3,8]);
+ }
+ const clearPlot=([x,y])=>(!town||y>=(mountain?84:60))&&Object.values(locations).every(([a,b])=>Math.abs(x-a)>38||Math.abs(y-b)>29);
+ let art=houses.filter(clearPlot).map(([x,y,r],i)=>stamp('cottage',x,y,r,.82,['#b8724e','#c79b65','#89918a','#cf8960'][i%4])).join('');
+ const groves=[[95,106],[112,55],[137,193],[182,143],[283,61],[348,110],[365,154],[206,166],
+  [277,198],[225,91],[67,41],[34,53],[453,33],[420,210],[47,228],[135,252],[322,248],[388,94]];
+ if(city)for(const x of [12,68,125,189,314,370,457])groves.push([x,-14],[x,307]);
+ for(const [x,y] of groves.filter(clearPlot))art+=stamp('orchard',x,y)+stamp('orchard',x+10,y-8,0,.8)+stamp('orchard',x-9,y-9,0,.7);
+
+ for(const [id,[x,y]] of Object.entries(locations)){
+  const button=$(id);
+  button.hidden=false;
+  const px=100*(x-left)/width,py=100*(y-top)/height;
+  button.style.left=px+'%';
+  button.style.top=py+'%';
+  if(id!=='centre-gate'&&id!=='village-road')art+=stamp('cottage',x,y,x<240?-8:9,1.95,
+   ({smith:'#777f83',general:'#63957f',library:'#527992','magic-shop':'#9277a6'})[id]);
+  const tip=$('centre-tip');
+  const show=()=>{
+   tip.textContent=button.getAttribute('aria-label');
+   tip.style.left=Math.min(79,Math.max(21,px))+'%';
+   tip.style.top=py+'%';
+   tip.setAttribute('data-below',String(py<40));
+   tip.hidden=false;
+  };
+  const hide=()=>{tip.hidden=true;};
+  button.onpointerenter=button.onpointerdown=show;
+  button.onfocus=()=>{if(button.matches(':focus-visible'))show();};
+  button.onpointerleave=button.onpointercancel=button.onblur=hide;
+  button.onpointerup=e=>{if(e.pointerType==='touch')hide();};
+ }
+ $('centre-tip').hidden=true;
+ $('neighbourhood').innerHTML=art;
+ $('wall-towers').innerHTML=[[87,26],[26,77],[26,173],[65,213],[161,192],[344,216],[449,173],[449,74],[392,26],[214,26],[266,26]]
+  .map(([x,y])=>stamp('bastion',x,y)).join('');
+}
+function isArmour(g){return g.type==='body'||g.type==='helm';}
+function isRemedy(g){return g.type==='potion'&&g.name!=='Healing potion';}
+const businesses={
+ smith:{name:'Blacksmith',accept:g=>g.type==='weapon'||(!activeStores.includes('armourer')&&isArmour(g))},
+ armourer:{name:'Armourer',accept:isArmour},
+ apothecary:{name:'Apothecary',accept:isRemedy},
+ produce:{name:'Greengrocer',accept:g=>g.type==='food'&&!g.bakery},
+ 'magic-shop':{name:'Magic shop',accept:g=>g.type==='scroll'&&(worldMap.currentSite()!=='City'||g.spell)},
+ library:{name:'Library',accept:g=>g.type==='scroll'&&g.stat},
+ bakery:{name:'Bakery',accept:g=>g.type==='food'&&g.bakery},
+ general:{name:'General store',accept:g=>g.type==='tool'||(g.type==='potion'&&(!activeStores.includes('apothecary')||!isRemedy(g)))}
+};
+let settlementGoods=[],marketGoods=[];
+function openBusiness(key){
+ if(!activeStores.includes(key))return;
+ const shop=businesses[key];
+ marketGoods=settlementGoods.filter(shop.accept);
+ for(const id of Object.keys(businesses))buttonState(id,id===key);
+ $('shop-name').textContent=shop.name;
+ selling=false;
+ $('receipt').textContent='';
+ $('stock').scrollTop=0;
+ renderShop();
+}
+function setupCentre(){
+ drawCentre(worldMap.currentSite());
+ $('village-road').onclick=$('centre-gate').onclick=()=>{
+  $('centre-tip').hidden=true;
+  tabs[2].click();
+ };
+
+ for(const id of ['centre-inn',...Object.keys(businesses)]){
+  const button=$(id);
+  button.removeAttribute('aria-pressed');
+  button.onclick=()=>{
+   if(id==='centre-inn'){
+    if($('rest').hidden){
+     $('receipt').textContent='The inn has no rooms. The village welcomes travellers.';
+     $('receipt').scrollIntoView({block:'nearest'});
+     return;
+    }
+    if($('rest').disabled)$('receipt').textContent='The party is already rested.';
+    else $('rest').click();
+    $('receipt').scrollIntoView({block:'nearest'});
+   }else{
+    openBusiness(id);
+    $('stock').scrollIntoView({block:'nearest'});
+   }
+  };
+ }
+}
 let selling=false;
-function showCity(seed){
- $('skyline').innerHTML=skyline(seed);
+function showShop(seed){
+ const site=worldMap.currentSite();
+ const farm=site==='Farm';
+ $('rest').hidden=farm||(site==='Town'&&game.world.chapter===1);
+ $('sell').hidden=$('buy').hidden=farm;
+ settlementGoods=farm?[places.farmFood(worldMap.areaSeed(game.world),game.world.selected)]:
+  site==='Village'?villageGoods:site==='Town'?townGoods(game.world):goods;
+ if(!farm){
+  for(const id of ['bakery','produce']){
+   if(!activeStores.includes(id))continue;
+   const foods=id==='bakery'?places.bakedGoods():places.produce();
+   if(!foods.length){$(id).hidden=true;continue;}
+   const count=id==='produce'?3:site==='Village'?2:site==='Town'?3:foods.length;
+   const offset=(worldMap.areaSeed(game.world)+game.world.selected)%foods.length;
+   settlementGoods=settlementGoods.concat([...foods.slice(offset),...foods.slice(0,offset)].slice(0,count));
+  }
+ }
+ $('skyline').innerHTML=site==='City'?skyline(seed):'';
  selling=false;
  $('receipt').textContent='';
  $('buy').onclick=()=>{selling=false;renderShop();};
  $('sell').onclick=()=>{selling=true;renderShop();};
- renderShop();
+ const centre=!$('centre').hidden;
+ $('shop-name').hidden=!centre;
+ if(centre)openBusiness('general');
+ else{
+  marketGoods=settlementGoods;
+  renderShop();
+ }
 }
 function buttonState(id,active){
  $(id).setAttribute('aria-pressed',String(active));
 }
 function destination(g,items=game.items){
- if(isMagic(g)){
+ if(stackable(g)){
   const stack=items.findIndex(it=>it?.name===g.name&&it.type===g.type&&it.quantity<5);
   if(stack>=0)return stack;
  }
@@ -137,7 +375,7 @@ function putInPack(g){
  const dest=destination(g);
  if(dest<0)return false;
  if(game.items[dest])game.items[dest].quantity++;
- else game.items[dest]={name:g.name,type:g.type,...(isMagic(g)?{quantity:1}:{})};
+ else game.items[dest]={name:g.name,type:g.type,...(stackable(g)?{quantity:1}:{})};
  return true;
 }
 function dungeonLoot(){
@@ -155,14 +393,14 @@ function collectPendingLoot(){
 }
 function removeOne(index){
  const it=game.items[index];
- if(isMagic(it)&&--it.quantity>0)return;
+ if(stackable(it)&&--it.quantity>0)return;
  game.items[index]=null;
  if(isMagic(it)&&!available(it.name)&&!game.learned.includes(it.name)){
   game.quick=game.quick.map(q=>q===it.name?null:q);
  }
 }
 function trade(g,index){
- if($('shop').hidden)return;
+ if($('shop').hidden||(selling&&worldMap.currentSite()==='Farm'))return;
  const price=selling?Math.floor(g.price/2):g.price;
  if(selling){
   if(Object.values(game.equipped).includes(index)||definition(game.items[index])!==g)return;
@@ -170,7 +408,7 @@ function trade(g,index){
   removeOne(index);
   game.bronze+=price;
  }else{
-  if(!goods.includes(g)||game.bronze<price||!putInPack(g))return;
+  if(!marketGoods.includes(g)||game.bronze<price||!putInPack(g))return;
   game.bronze-=price;
  }
  $('receipt').textContent=(selling?'Sold ':'Bought ')+g.name+' · '+gold(price)+' gold';
@@ -252,7 +490,7 @@ function renderShop(){
  buttonState('sell',selling);
  $('purse').textContent=gold(game.bronze)+' gold';
  for(const [type,title] of Object.entries(categories)){
-  const rows=(selling?game.items:goods).map((it,i)=>({it,i})).filter(({it})=>it?.type===type);
+  const rows=(selling?game.items:marketGoods).map((it,i)=>({it,i})).filter(({it})=>it?.type===type);
   if(!rows.length)continue;
   const heading=document.createElement('h3');
   heading.textContent=title;
@@ -262,10 +500,10 @@ function renderShop(){
    const row=document.createElement('div'),label=document.createElement('div');
    const action=document.createElement('button');
    row.className='market-row';
-   label.textContent=it.name+(selling&&isMagic(it)?' ×'+it.quantity:'');
+   label.textContent=it.name+(selling&&stackable(it)?' ×'+it.quantity:'');
    if(g){
     const note=document.createElement('small');
-    note.textContent=isMagic(g)?effectText(g):gearText(it);
+    note.textContent=stackable(g)?effectText(g):gearText(it);
     label.append(note);
    }
    const equipped=selling&&Object.values(game.equipped).includes(i);
@@ -302,9 +540,38 @@ function receivingPack(member,item,count){
   const dest=destination(item,items);
   if(dest<0)return null;
   const stack=items[dest];
-  items[dest]=isMagic(item)?{...item,quantity:(stack?.quantity??0)+1}:{...item};
+  items[dest]=stackable(item)?{...item,quantity:(stack?.quantity??0)+1}:{...item};
  }
  return items;
+}
+function renderUseTargets(index,item,g){
+ const owner=inspected();
+ const list=$('use-members');
+ list.replaceChildren();
+ game.lineup.forEach((id,slot)=>{
+  const button=document.createElement('button');
+  const name=document.createElement('strong'),detail=document.createElement('small');
+  name.textContent=id===null?'Slot '+(slot+1):memberName(id);
+  const h=id===null?null:asMember(id,hero);
+  button.disabled=!h||activeEncounter()||inBattle();
+  if(!h)detail.textContent=id===null?'Empty':'Roll stats';
+  else if(g.heal||g.mana){
+   const [label,value,max]=g.heal?['HP',h.hp,h.max]:['Mana',h.mana,h.maxMana];
+   detail.textContent=label+' '+value+'/'+max;
+   if(value>=max)button.disabled=true;
+  }else{
+   const bonus=game.roster[id].effects[g.stat]||0;
+   detail.textContent=bonus>=g.bonus?'Already active':'+'+g.bonus+' '+g.stat;
+   if(bonus>=g.bonus)button.disabled=true;
+  }
+  button.append(name,detail);
+  button.onclick=()=>{
+   if(button.disabled||inspected()!==owner||game.lineup[slot]!==id||
+      picked!==index||game.items[index]!==item)return;
+   useConsumable(g,index,id);
+  };
+  list.append(button);
+ });
 }
 function renderGiving(index,item){
  const owner=inspected(),recipients=members().filter(id=>id!==owner);
@@ -355,7 +622,7 @@ function renderItems(){
    const equipped=Object.keys(slots).find(k=>game.equipped[k]===i);
    const detail=document.createElement('small');
    detail.textContent=equipped?'✓ '+slots[equipped][0]:it.type;
-   if(isMagic(it))detail.textContent=it.type+' ×'+it.quantity;
+   if(stackable(it))detail.textContent=it.type+' ×'+it.quantity;
    cell.setAttribute('aria-pressed',picked===i);
    cell.onclick=()=>{
     const open=picked!==i;
@@ -363,7 +630,7 @@ function renderItems(){
     if(open)picked=i;
     renderItems();
    };
-   const description=isMagic(it)?effectText(definition(it)):gearText(it);
+   const description=stackable(it)?effectText(definition(it)):gearText(it);
    cell.append(it.name,detail,itemStats(description));
    if(relicFor(it)||it.imbue)cell.className+=' relic';
   }
@@ -373,16 +640,21 @@ function renderItems(){
  $('item-tools').hidden=!item;
  if(item){
   $('learn').disabled=$('consume').disabled=inBattle();
-  const magic=isMagic(item),g=definition(item);
+  const consumable=stackable(item),g=definition(item);
   const equipped=Object.values(game.equipped).includes(picked);
-  $('item-info').textContent=item.name+' · '+(magic?effectText(g):gearText(item))+
+  $('item-info').textContent=item.name+' · '+(consumable?effectText(g):gearText(item))+
    (equipped?' · Unequips on transfer':'');
-  $('consume').hidden=!magic||!!g.spell;
-  $('learn').hidden=!magic||game.role!=='Mage'||!g.dc||game.learned.includes(g.name);
+  const targeted=(item.type==='food'||item.type==='potion')&&members().length>1;
+  $('use-tools').hidden=!targeted;
+  if(targeted)renderUseTargets(picked,item,g);
+  $('consume').hidden=targeted||!consumable||!!g.spell;
+  if(item.type==='food')$('consume').disabled=activeEncounter();
+  $('consume').textContent=item.type==='food'?'Eat':'Use';
+  $('learn').hidden=!isMagic(item)||game.role!=='Mage'||!g.dc||game.learned.includes(g.name);
   renderGiving(picked,item);
   $('learn').textContent='Learn · spend 1 scroll';
   $('learn').onclick=()=>learn(picked);
-  $('consume').onclick=()=>useMagic(g,picked);
+  $('consume').onclick=()=>useConsumable(g,picked);
  }
  $('spellbook').textContent=game.learned.length?'Learned spells · '+game.learned.join(', '):'';
  $('quick').replaceChildren();
@@ -426,7 +698,7 @@ function renderItems(){
  $('quick-use').onclick=()=>{
   const g=magicByName(selected);
   const index=game.learned.includes(selected)?null:game.items.findIndex(it=>it&&definition(it)===g);
-  useMagic(g,index);
+  useConsumable(g,index);
  };
 }
 function learn(index){
@@ -451,17 +723,33 @@ function restoreMana(item){
 function restoreHealth(item){
  const h=hero();
  if(!h||!game.wounds)return 0;
- const restored=Math.min(item.heal+skillBonus('heal'),h.max-h.hp);
+ const restored=Math.min(healingAmount(item),h.max-h.hp);
  game.wounds=h.max-h.hp-restored;
  return restored;
 }
-function useMagic(g,index){
- if(inBattle()||g.spell)return;
+function useConsumable(g,index,recipient=inspected()){
+ if(!members().includes(recipient))return;
+ if(recipient!==inspected()&&(index===null||!['food','potion'].includes(g.type)||activeEncounter()))return;
+ if(index!==null&&definition(game.items[index])!==g)return;
+ if(inBattle()||g.spell||(g.type==='food'&&activeEncounter()))return;
  if(index===null&&!game.learned.includes(g.name))return;
  if(index===null&&(!hero()||hero().mana<manaCost(g))){
-  $('pack-message').textContent='Not enough mana. Rest in the City.';
+  $('pack-message').textContent='Not enough mana. Rest at the village, a town or a city.';
   return;
  }
+ // Calculate healing and buffs on the recipient, then spend from the owner's pack.
+ const result=asMember(recipient,()=>applyConsumable(g));
+ if(!result)return;
+ const message=recipient===inspected()?result:memberName(recipient)+' · '+result;
+ if(index!==null)removeOne(index);
+ else game.manaSpent+=manaCost(g);
+ resetTools();
+ $('pack-message').textContent=message;
+ renderStats();
+ renderPack();
+ return message;
+}
+function applyConsumable(g){
  let message;
  if(g.mana){
   const amount=restoreMana(g);
@@ -484,11 +772,5 @@ function useMagic(g,index){
   game.effects[g.stat]=g.bonus;
   message=g.name+' · '+magicText(g)+' for the next encounter.';
  }
- if(index!==null)removeOne(index);
- else game.manaSpent+=manaCost(g);
- resetTools();
- $('pack-message').textContent=message;
- renderStats();
- renderPack();
  return message;
 }

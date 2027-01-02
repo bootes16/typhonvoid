@@ -74,7 +74,6 @@ function refreshMember(){
  resetTools();
  $('player').value=game.name;
  $('role').value=game.role;
- renderXP();
  renderStats();
  renderSkills();
  renderPack();

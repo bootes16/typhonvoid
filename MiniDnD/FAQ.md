@@ -2,16 +2,16 @@
 
 Mini DnD is a single-player, turn-based exploration game. Open [index.html](index.html) in a browser with JavaScript enabled. Keep the game files together. You can play directly from disk without a server, account, build step or Node.js.
 
-**Looking for a specific rule?** [First game](#first-game) · [Tabs](#tabs) · [Saving](#saving-and-restoring) · [Characters](#character-generation) · [Stats](#computed-attributes) · [Skills](#levels-and-skills) · [Travel](#travel-and-locations) · [Combat](#combat) · [Dungeons](#caves-and-ruins) · [Chests](#treasure-chests) · [Inventory](#inventory-and-trade) · [Equipment](#equipment-catalogue) · [Magic](#magic-and-consumables) · [Tower scrolls](#tower-scrolls) · [Bestiary](#bestiary) · [Debug](#debug-settings) · [Customisation](#customisation-and-troubleshooting)
+**Looking for a specific rule?** [First game](#first-game) · [Tabs](#tabs) · [Saving](#saving-and-restoring) · [Characters](#character-generation) · [Stats](#computed-attributes) · [Skills](#levels-and-skills) · [Travel](#travel-and-locations) · [Combat](#combat) · [Dungeons](#caves-and-ruins) · [Chests](#treasure-chests) · [Inventory](#inventory-and-trade) · [Equipment](#equipment-catalogue) · [Magic](#magic-and-consumables) · [Tower scrolls](#tower-scrolls) · [Bestiary](#bestiary) · [Settings and Debug](#settings-and-debug) · [Customisation](#customisation-and-troubleshooting)
 
 ## First game
 
-1. On **Party**, enter a name, choose a human archetype and press **Roll stats**. Normal is the default difficulty. Leave Hardcore off for a first game.
+1. On **Party**, enter a name, choose a human archetype and press **Roll stats**. Change difficulty under **Wrench → Settings**. Normal is the default. Leave Hardcore off for a first game.
 2. Spend your first skill point on the top skill. Your starter equipment is already fitted.
 3. Open **City**. Buy a healing potion and, if you want to pick locks, Lockpicks.
 4. On **Pack**, select a quick slot and choose the potion. Equip Lockpicks in Tools.
 5. On **Map**, choose nearby land. Locations, monsters and treasure open the Action tab automatically. On a quiet hex you can open it yourself to read the travel description.
-6. Fight, explore or trade. Return to the City to rest for free. Use **Party → Export** to keep the whole adventure.
+6. Fight, explore or trade. Rest for free in any village or at towns and cities in later chapters. Use **Party → Export** to keep the whole adventure.
 
 ### How do I build a party?
 
@@ -19,7 +19,7 @@ The first slot starts with one unrolled character. Tap **+ Add** on an empty slo
 
 On Party, press **Change slot** to see available characters and assign a replacement. Choosing someone already in another slot swaps the occupants. Choose **Remove from party** to bench a member without deleting them. At least one slot must stay occupied. You may keep reserves beyond the three travelling members. The lineup cannot change during combat.
 
-The party shares one position, world, purse, difficulty and Hardcore setting. There is no separate movement for reserves. Each character has individual HP, mana, XP, skills, gear, inventory and quick slots. New recruits bring starter equipment but no extra gold. City rest restores all three active slots. A dungeon completion item goes to the member who lands the last blow. Chest items go to the inspected member.
+The party shares one position, world, purse, difficulty and Hardcore setting. There is no separate movement for reserves. Each character has individual HP, mana, XP, skills, gear, inventory and quick slots. New recruits bring starter equipment but no extra gold. Rest at the village or a Chapter 2 or 3 town or city restores all three active slots. A dungeon completion item goes to the member who lands the last blow. Chest items go to the inspected member.
 
 ### What is the goal?
 
@@ -33,12 +33,12 @@ Explore, earn XP, develop a character and clear caves and ruins. Each dungeon is
 
 | Tab | What you can do |
 | --- | --- |
-| Party | Select members, enter a name of up to 60 characters, select archetype and mode, roll stats, inspect HP, mana, AC and XP, spend skill points, import or export JSON. |
+| Party | Select members, enter a name of up to 60 characters, select an archetype, roll stats, inspect HP, mana, AC and XP, spend skill points, import or export JSON. |
 | Pack (Inventory) | Inspect item effects, equip gear, select consumables, learn scrolls, manage four quick slots and check gold or waiting loot. |
 | Map | Choose a chapter, drag the map, find the party, move to reachable land or fast travel to visited land. |
 | Action | Trade, rest, explore, open a chest or take a combat turn. Its tab label changes to the site or terrain, such as **City**, **Ruin** or **Forest**. The heading gives the individual place name where available. |
 | Rules | Read the map key, in-game mechanics, XP thresholds and bestiary. |
-| Debug | Change the world seed, browser storage, movement, encounter, fleeing, treasure and location generation settings. |
+| Wrench | **Settings** covers difficulty, Hardcore, world seed, fog, map window and movement. **Debug** covers party storage, encounters, fleeing, treasure and location generation. |
 
 Switching tabs does not spend a combat turn. Import and Export are on Party only.
 
@@ -48,7 +48,7 @@ Switching tabs does not spend a combat turn. Import and Export are on Party only
 
 **Export before closing the game if you want to return to the same position or fight.** Browser storage is a convenient way to bring a character into a fresh world.
 
-| Data | Party → Export | Debug → Keep party across reloads |
+| Data | Party → Export | Wrench → Debug → Keep party across reloads |
 | --- | --- | --- |
 | Entire roster, lineup, selected slot, names, archetypes, base stats, XP and skills | Yes | Yes |
 | Inventory, equipped slots, quick slots and gold | Yes | Yes |
@@ -81,7 +81,7 @@ Each roster entry contains name, role, stats, xp, skills, items,
 equipped, quick, learned and pendingLoot
 ```
 
-Gold is stored as an integer number of bronze pieces. Level comes from XP. On reload the game checks the cookie first, then local storage if there is no cookie, and validates the roster. A restored party starts in the City on Map 1 with fresh HP and mana, Normal difficulty, Hardcore off and default gameplay settings.
+Gold is stored as an integer number of bronze pieces. Level comes from XP. On reload the game checks the cookie first, then local storage if there is no cookie, and validates the roster. A restored party starts in the village on Map 1 with fresh HP and mana, Normal difficulty, Hardcore off and default gameplay settings.
 
 - The cookie holds URL-encoded JSON, uses `SameSite=Strict` and requests a lifetime of 31,536,000 seconds (365 days) on each write.
 - If the encoded value is 4,000 characters or longer, or the browser refuses the cookie, the game tries local storage under the same key. This is common when opening a local HTML file. Check the status beneath the switch.
@@ -208,42 +208,41 @@ Rogues can also learn **Lockpicking** after Agility. It adds 20 percentage point
 
 ### What stays the same when I return to a map?
 
-Choose a **Seed** from 1 to 32 under **Debug → World map**. One seed determines all three chapters. Select any chapter freely outside combat. With the same seed and settings, geography, locations, names, tower offerings, dungeon layouts and dungeon groups repeat. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
+Choose a **Seed** from 1 to 32 under **Wrench → Settings → World map**. One seed determines all three chapters. Select any chapter freely outside combat. With the same seed and settings, geography, locations, names, tower offerings, dungeon layouts and dungeon groups repeat. Weather, wandering encounters, chest contents and rewards use fresh rolls when generated.
 
 ### How many locations should I expect per chapter?
 
-These are the generator’s default placement targets and limits. Each region covers 84 hexes, regardless of the window size selected in Debug.
+These are the ranges across all 32 seeds for fresh maps with default settings. The window size in Settings does not affect world size.
 
 | Map feature | Chapter 1 | Chapter 2 | Chapter 3 |
 | --- | ---: | ---: | ---: |
-| World dimensions | 14 × 18 | 21 × 24 | 21 × 24 |
-| Default windows wide × high | 2 × 1½ | 3 × 2 | 3 × 2 |
-| Total hexes | 252 | 504 | 504 |
-| Regions | 3 | 6 | 6 |
-| Cities | 3 | 6 | 6 |
-| Mage towers | 3 | 6 | 6 |
-| Towns | 6–9 | 12–18 | 12–18 |
-| Farms | 3–9 | 6–18 | 6–18 |
-| Caves | 0–15 | 0–30 | 0–30 |
-| Ruins | 9–24 | 18–48 | 18–48 |
-| **Caves and ruins combined** | **24** | **48** | **48** |
-| **Total locations targeted** | **39–45** | **78–90** | **78–90** |
+| World dimensions | 12 × 16 | 21 × 24 | 21 × 24 |
+| Total hexes | 192 | 504 | 504 |
+| Regions | 1 | 6 | 6 |
+| Starting site | Village | Town | Town |
+| Villages | 1 | 6–8 | 6–8 |
+| Cities | 0 | 6 | 6 |
+| Mage towers | 1 | 6 | 6 |
+| Towns | 2–3 | 6–9 | 7–8 |
+| Farms | 1–3 | 7–14 | 8–15 |
+| Caves | 4 | 14–20 | 14–19 |
+| Ruins | 4 | 14–20 | 15–20 |
+| **Caves and ruins combined** | **8** | **34** | **34** |
+| **Total locations** | **13–15** | **68–74** | **69–76** |
+
+Chapter 1 is a single beginner region. Wandering and dungeon encounters use only creatures worth up to 25 XP each, the value of a Wolf. The starting village offers free rest and basic supplies.
 
 Chapter 3 uses Chapter 2’s size and location rules. Forests and plains have patchy snow, mountains are fully snow-covered and water is frozen. Ice follows normal water crossing rules. There are no swamps or deserts, so caves occur only in mountains.
 
-- **Dungeons.** Each region has eight dungeons. Up to five can be caves on Mountain or Desert hexes. The rest are ruins. Every additional cave replaces one ruin.
-- **Settlements.** Each region has one City and one mage tower. The tower, towns and farms share a six-site cap. Two towns leave room for up to three farms, while three towns leave room for two. A shortage of open Plains or Mountain hexes can reduce farms and total locations below the target.
-- **Totals.** The generator targets 13–15 locations per region. Count each dungeon once. Wandering monsters and treasure chests are encounters, not additional map locations.
+Chapters 2 and 3 each have two rows of three 84-hex regions. Each region has one city and one mage tower. The first town remains the starting point. Every second town becomes a village, so the counts differ by at most one. Older saves retain any previously entered dungeons, even if this puts the map above the new total.
 
-Each 84-hex region uses the original terrain and location rules. Chapter 1 keeps the original map in its upper left, adds a second region beside it and a 14 × 6 strip below both. Chapters 2 and 3 each have two rows of three regions. You can walk across boundaries without loading another map.
-
-Changing seed or chapter starts the party at the destination’s first City. The current visit ends, but visited land, cleared encounters, chests and dungeon progress stay separate for each seed and chapter. Export saves your current position and progress. Older saves without a chapter open in Chapter 1.
+Changing seed or chapter starts the party in a village in Chapter 1 or a town in Chapters 2 and 3. Even if Debug disables towns, the later chapters retain a starting town. The current visit ends, but visited land, cleared encounters, chests and dungeon progress stay separate for each seed and chapter. Export saves your current position and progress. Saves from before the smaller Chapter 1 map retain party data and later chapters. The old Chapter 1 map progress resets because the hexes have changed.
 
 ### How do I move the view without moving the party?
 
 Drag with a finger or mouse. The view stops at the world boundary. **Find party** brings your position back into view. The map follows the party near an edge whenever there is more terrain to show. Dragging alone never triggers encounters.
 
-**Debug → Map window** shows the current window and chapter dimensions. The desktop default is 7 columns and 12 rows, with the same page width as the other tabs. Portrait phones fit the space below the controls. The Columns and Rows fields show the fitted dimensions. Editing either switches to a fixed window and preserves the other dimension. Choose **Reset map size** to return to the default. This changes only the visible area. World size, encounters, site density and progress stay the same.
+**Wrench → Settings → Map window** shows the current window and chapter dimensions. The desktop default is 7 columns and 12 rows, with the same page width as the other tabs. Portrait phones fit the space below the controls. The Columns and Rows fields show the fitted dimensions. Editing either switches to a fixed window and preserves the other dimension. Choose **Reset map size** to return to the default. This changes only the visible area. World size, encounters, site density and progress stay the same.
 
 ### How do I save an image of the whole map?
 
@@ -251,7 +250,8 @@ On Map, choose **Export PNG**. The image includes every hex of the current chapt
 
 ### Which hexes can I reach?
 
-- On **Map**, tap outlined land within range. Default range is one hex. Any previously visited land hex on this map is also available for fast travel. Muted colours mark visited land.
+- On **Map**, tap outlined land within range. Default range is one hex. Any previously visited land hex on this map is also available for fast travel. Grey hexes are unexplored. You see one hex beyond movement range, normally two hexes. Sight follows straight water crossings. Unlimited movement reveals the whole map.
+- Revealed terrain stays visible even if movement range decreases. Only hexes you have visited unlock fast travel. Export saves visibility separately by seed and chapter.
 - All world travel happens on **Map**. Water cannot be selected. If water borders you, select the first land hex straight across it.
 - With an extended range, the main map allows land within that hex distance. Straight crossings over adjacent water count land steps and skip water. Unlimited range applies to the main map.
 - Entering a location, wandering encounter or chest from Map opens Action. Tapping the current location again can reopen Action. Changing tabs alone does not move you or roll another encounter.
@@ -260,11 +260,12 @@ On Map, choose **Export PNG**. The image includes every hex of the current chapt
 
 | Site | Eligible terrain | Activity |
 | --- | --- | --- |
+| Village | Plains in Chapter 1, any land later | Buy basic supplies, sell items and rest for free. |
 | City | Plains | Read the arrival text, buy or sell, rest for free. |
-| Town | Any land | Read what the town is known for. No shop or rest service. |
-| Farm | Plains, Mountain | Discover local produce. No harvesting or trading. |
+| Town | Any land | Read local lore and trade. Free rest is available in Chapters 2 and 3. |
+| Farm | Plains, Mountain | Buy local food for healing outside combat. |
 | Mage tower | Forest, Swamp, Mountain | Buy a signature scroll and potions or imbue gear. |
-| Cave | Mountain, Desert | Explore a single floor with three fights and a chest. |
+| Cave | Mountain, Desert | Explore a single floor of winding passages, enemies and chests. |
 | Ruin | Any land | Explore a ruined structure with the same dungeon rules. |
 | Open land | Plains, Forest, Swamp, Desert, Mountain | Risk a wandering group, find a chest or get a quiet travel description. |
 
@@ -311,29 +312,44 @@ Hit chances stay between 5% and 95%. Difficulty does not scale damage, spell acc
 
 Each creature’s XP is shared equally by members who damaged that individual, including in earlier rounds. Leftover whole points go in first-hit order. For example, two contributors to a 25 XP wolf get 13 and 12 XP. A member who only passed, missed, healed or used a buff gets zero. Each new creature starts a fresh list. A chain spell can earn credit on several targets. **Victory** grants two bronze per point of XP represented by the group at the start of that fight. Three rats give 15 XP and 30 bronze (0.030 gold). No coins are paid for a retreat or defeat. A dungeon retry pays victory coins for the survivors in that retry.
 
-Outside Hardcore, battle continues until every eligible member falls. Defeat preserves progress. Fast travel to the City and choose **Rest** to clear wounds and mana expenditure. Rest costs nothing. In Hardcore a single death resets the party. Temporary bonuses end on victory, escape or defeat.
+Outside Hardcore, battle continues until every eligible member falls. Defeat preserves progress. Fast travel to the village or a visited town or city in Chapters 2 and 3 and choose **Rest** to clear wounds and mana expenditure. Rest costs nothing. In Hardcore a single death resets the party. Temporary bonuses end on victory, escape or defeat.
 
 ## Caves and ruins
 
 ### How do I explore a floor?
 
-The square dungeon map on Action is a single level drawn from six 8 × 4 layouts. The floor shape is visible from the start. Dark gaps are walls. Blank floor squares conceal their contents. You need rolled stats and positive HP to move.
+Each cave or ruin has one floor. Caves have irregular rock passages and crystal pockets. Ruins have stone chambers, columns and connecting halls. Chapter 3 uses a winter palette. The seed, chapter and hex fix the layout, entrance, monster groups and chest squares. Chest contents roll when the party first steps onto the chest square.
+
+| Chapter | Floor size | Monsters in total | Chests |
+| --- | --- | --- | --- |
+| 1 | 6 × 4 or 7 × 5 | 2–3 | 1–2 |
+| 2 and 3 | 6 × 4 to 10 × 7 | 2–6 | 1–3 |
+
+Larger floors have more encounters. The smallest floors have one chest and the two largest sizes have two or three. Previously entered floors from older saves retain their original layouts and progress.
+
+The floor shape is visible from the start. Ink outlines mark passage walls. Dotted lines divide the floor into squares. Distant squares conceal their contents until scouted. You need rolled stats and positive HP to move.
 
 | Mark | Meaning |
 | --- | --- |
-| Dark green square | Current position |
+| Fighter with drawn sword | Party position. A small badge shows any foe or chest on the same square. |
 | Green outline | Reachable destination |
-| ↥ | Entrance |
-| · | Explored floor |
-| ⚔ | Discovered monster group |
-| ✓ | Defeated group |
-| ◆ / □ | Discovered chest / looted chest |
+| Arch | Entrance |
+| Footprints | Walked floor |
+| Red creature drawing | Living monster group |
+| Skull and crossbones | Defeated group |
+| Closed, open or smashed chest | Unlooted, opened or forced chest |
 
-Fast travel to any floor square sharing an edge with **any** explored square. Diagonals do not count. Only the destination triggers its contents. You can leave between encounters and return to your saved position. There is no Next encounter button.
+Under **Wrench → Settings → Movement**, cave and ruin movement and vision share a range of 1–12 squares, default 2. Count steps along connected floor squares, never diagonally or through walls. Fast travel lets the party start from any previously walked safe square. A living monster blocks movement beyond its square but can be seen before combat.
+
+Squares you scout stay revealed, even if you lower the range. Only walked squares extend travel. Crossing empty ground marks it explored. Land on a monster to fight or on a chest to interact with it. You can leave between encounters and return to your saved position.
 
 ### Which groups can appear?
 
-Each floor has one group from each row. The letters distinguish groups internally and do not prescribe a fighting order. Group sizes follow the bestiary.
+Encounter sites are ranked by walking distance from the entrance. The nearest sites use group A, the furthest uses C and the remaining sites use B. A two-group floor skips B. You may fight them in any order. The nearest group can have two creatures if the chapter limit allows it. All others are single creatures.
+
+Chapter 1 caves draw from bats or rats (A), goblins or bats (B) and wolves or goblins (C). Ruins use rats or crows (A), goblins or rats (B) and wolves or goblins (C).
+
+Chapters 2 and 3 use these groups, with winter names in Chapter 3.
 
 | Group | Cave | Ruin |
 | --- | --- | --- |
@@ -345,13 +361,13 @@ If you flee or fall, you retreat to the square you came from. Killed creatures s
 
 ### What counts as clearing a dungeon?
 
-Defeat all three groups. The site turns grey and awards one extra item exactly once. There is a one-in-three chance of a relic. Otherwise the reward comes from ordinary city stock. The floor’s **one guaranteed chest** is separate. If missed, it remains accessible after the third victory. After clearing and looting, leaving closes the site to further runs on that map.
+Defeat every group. The site turns grey and awards one extra item exactly once. There is a one-in-three chance of a relic. Otherwise the reward comes from ordinary city stock. You can return to collect any missed chests. After clearing and looting, leaving closes the site to further runs on that map.
 
 ## Treasure chests
 
 ### How do I open each chest?
 
-By default 40% of new chests are unlocked. Of the locked chests, 65% are ironbound and 35% are runed. This gives the following overall odds.
+In a cave with multiple chests, one randomly placed chest is always locked, even at 100% unlocked in Debug. For all other chests, 40% are unlocked by default. Of the locked chests, 65% are ironbound and 35% are runed. This gives the following overall odds.
 
 | Chest | Default frequency | Lockpick modifier | Force DC |
 | --- | --- | --- | --- |
@@ -367,7 +383,7 @@ Each method gets one attempt per visit. After a failed pick you can still force 
 
 ### What is inside?
 
-Each chest contains **41–160 bronze** and two independently selected ordinary city items. They may be identical. Forcing it keeps all coins and the first item. Relics and tower scrolls never appear in chests. If an item will not fit, it waits until the pack has room.
+Each chest contains **41–160 bronze** and two items. Items come from ordinary city stock and may be identical. In dungeon chests, the first item has a 20% chance to be enchanted equipment instead. Forcing it keeps all coins and the first item. Outdoor chests never contain relics. Tower-exclusive scrolls never appear in chests. If an item will not fit, it waits until the pack has room.
 
 ## Inventory and trade
 
@@ -381,7 +397,7 @@ The game accounts in bronze and displays three decimal places. **1 gold = 10 sil
 - Equip one helm or hood, one body item, one weapon per hand and one tool. To move a weapon between hands, unequip it first.
 - The right-hand weapon supplies your attack die. With only the left hand equipped, use its die. Empty hands deal 1d3 before modifiers.
 - Two weapons grant +1 damage plus any dual-wield skill. You still roll one attack. Equipped relic bonuses from either hand apply.
-- Identical potions and physical scrolls stack to five. Purchases fill a partial stack before taking an empty slot. Equipment and tools take one slot each.
+- Identical foods, potions and physical scrolls stack to five. Purchases fill a partial stack before taking an empty slot. Equipment and tools take one slot each.
 - The four quick slots point to items or learned spells. They do not create extra storage. When the last physical copy is spent or sold, its quick slots clear unless the spell is learned.
 
 ### How do I give an item to someone else?
@@ -390,11 +406,43 @@ On Inventory, tap the giver’s slot, select an item, then tap another active me
 
 Equipped gear automatically comes off the giver and arrives unequipped with its imbue intact. Giving away the last consumable clears its quick slots unless the giver knows the spell. Learned spells stay with their owner. Transfers are unavailable during combat.
 
+### How do I use farm food?
+
+At a farm, select a party member and buy the local food. Each farm sells one product based on its description, such as goat cheese, applewood ham or rye bread. A serving restores 3–8 HP and costs 0.004 gold per HP. Farms offer no rest or resale.
+
+Outside combat, select food in **Inventory** and tap a party member under **Use on**. With one member, tap **Eat**. At full HP you keep the food. Food stacks to five, can be transferred and cannot go in quick slots. Potion bonuses do not apply.
+
 ### How do I buy or sell?
 
-Tap a member’s slot button directly in the City or mage tower. Empty slots are disabled. This also selects that character on Party and Inventory. Purchases use the shared purse and go into the selected pack.
+Tap a member’s slot button directly at the village, a town market, a city or a mage tower. Empty slots are disabled. This also selects that character on Party and Inventory. Purchases use the shared purse and go into the selected pack.
 
-Open **City → Buy** or **Sell**. The market groups items by category. Each press trades one copy. City merchants pay half the base price rounded down to whole bronze. Unequip gear first. You can sell relics and signature scrolls in town, but they never enter the city’s purchase list. Learned spells cannot be sold.
+Each settlement type has five layouts. The seed fixes the starting village name and layout. The chapter, seed and hex determine other settlement layouts. The 32 village names are listed in seed order in `villages` in places.json.
+
+| Settlement | Shops | Stock |
+| --- | --- | --- |
+| Village | 2–3 | Dagger, Hand axe, Short sword, Ash wand, Iron helm, Leather armour, Minor healing and Healing potion |
+| Town | 4–5 | Two weapons, headgear, body armour or clothing, Healing potion, one other potion and two scrolls |
+| City | 6–8 | Full city catalogue split across the local shops |
+
+Food shops add their own stock. The inn and gate are separate from the shop count. Villages are open and unwalled. Towns have a main gate and defensive walls. In one layout a mountain ridge protects the north, with a single gate at the southern bridge. Hover over an icon or press and hold it to see its name. Tap to visit. The general store opens first.
+
+| Icon | Business | Goods or service |
+| --- | --- | --- |
+| Hammer | Blacksmith | Weapons, plus armour where there is no armourer |
+| Shield | Armourer | Headgear and body armour |
+| Sack | General store | Healing potion, tools where stocked and any potions without a separate apothecary |
+| Flask | Apothecary | Other local potions |
+| Loaf | Bakery | Two baked foods in villages, three in towns, all nine in cities |
+| Apple | Greengrocer | Three local foods |
+| Wand | Magic shop | The town’s two scrolls or the city’s damage scrolls |
+| Book | Library | City stat-boosting scrolls |
+| Bed | Inn | Free party rest except in Chapter 1 towns. Rest at the village there. |
+| Gate | Gate | Return to the world map from towns and cities. |
+| Double chevron | Village road | Tap the road north of the fountain to return to the world map. |
+
+Shop food works like farm food. To change what bakers can sell, set `"bakery": true` on the relevant entries in `farmFood` in places.json. Greengrocers sell items without this flag.
+
+At any settlement market, choose **Buy** or **Sell**. The market groups items by category. Each press trades one copy. Merchants pay half the base price rounded down to whole bronze. Unequip gear first. You can sell relics and signature scrolls to settlement merchants, but they never stock them. Learned spells cannot be sold.
 
 At a mage tower, the resident sells one signature scroll and four potions. The shop shows your balance and carried quantity. Buying needs gold and either space in a matching stack or a free pack slot. Purchases cannot go into the waiting loot queue.
 
@@ -461,11 +509,13 @@ The following table covers ordinary equipment. [Potions and scrolls](#magic-and-
 
 ### How do I use an item or learn a spell?
 
+Select food or a potion in Inventory and tap a member under **Use on** to apply one serving or dose directly. The owner keeps the rest of the stack. The recipient’s healing skills apply to potions. Full HP, full mana or an equal or stronger active bonus disables the corresponding choice. **Give to** transfers the item without using it.
+
 Select a potion or scroll in Inventory for its details. Use healing and stat effects outside combat from Inventory or a quick slot. Assign damage spells before a fight. To change a quick slot, tap it, then select an available item, spell or Empty.
 
 Any archetype can cast a physical scroll once for no mana. Only a Mage can select **Learn**. Roll d20 plus learning bonuses against the base DC. Success adds the spell to the permanent spellbook. Either outcome consumes one scroll. A known spell cannot be learned twice.
 
-A learned spell in a quick slot takes priority over spare scrolls of the same name. It costs mana, even when you carry another copy. The displayed learning threshold reflects skill bonuses. The mana cost always uses the original DC. Rest at the City to refill mana.
+A learned spell in a quick slot takes priority over spare scrolls of the same name. It costs mana, even when you carry another copy. The displayed learning threshold reflects skill bonuses. The mana cost always uses the original DC. Rest at the village or a town or city in later chapters to refill mana.
 
 ### Can effects stack?
 
@@ -497,7 +547,7 @@ All effects and learning DCs below are before skill bonuses. Mana applies only t
 
 ### Where can I buy each signature spell?
 
-Each mage has one exclusive scroll. Each 84-hex region has one tower. The seed column identifies the starting region in Chapter 1. Other regions have their own assigned mages. The table uses the shipped [places.json](places.json) assignments.
+Each mage has one exclusive scroll. Each region has one tower. The seed column identifies the starting region in Chapter 1. Other regions have their own assigned mages. The table uses the shipped [places.json](places.json) assignments.
 
 | Mage | Chapter 1 starting seed | Signature scroll | Base effect | DC | Mana | Buy | Sell |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -549,9 +599,21 @@ Group size is the number encountered. All other numbers are per creature on Norm
 | Cave troll | 1 | 15 | 38 | +5 | 2d6+2 | 160 | Mountain |
 | Fire drake | 1 | 18 | 52 | +6 | 2d8+3 | 250 | Desert, Mountain |
 
-## Debug settings
+## Settings and Debug
 
-### What do the controls change?
+### What do the wrench tab controls change?
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| Difficulty | Normal | Easy, Normal or Hard. See [combat](#combat) for hit chances. |
+| Hardcore | Off | Switching this on or off resets the party and world. |
+| Seed | 1 | 1–32. Sets the world for all three chapters. |
+| Remove fog of war | Off | Shows the whole world map without marking hexes visited or changing movement. Turn it off to see only terrain revealed by travel. |
+| Map window | Device default | 4–14 columns and 5–18 rows. |
+| Cave and ruin movement & vision | 2 | 1–12 squares along open paths. Independent of world movement. |
+| Maximum hexes per move | 1 | 0 for unlimited main-map range, otherwise 1–12. Water stays inaccessible. |
+
+### Debug
 
 | Setting | Default | Effect |
 | --- | --- | --- |
@@ -559,19 +621,16 @@ Group size is the number encountered. All other numbers are per creature on Norm
 | Encounter chance | 30% | 0–100%. Applies to eligible open land on a new visit. |
 | Skip checks on cleared hexes | Off | Prevents repeat wandering groups after outdoor victories. |
 | Free monster attack when fleeing | On | Turn off for a safe retreat. |
-| Chest on quiet land | 10% | 0–100%. Does not remove the guaranteed dungeon chest. |
-| Unlocked chest | 40% | 0–100%. Affects newly created chests. |
+| Chest on quiet land | 10% | 0–100%. Does not affect dungeon chests. |
+| Unlocked chest | 40% | 0–100%. Applies to new chests except the guaranteed lock in multi-chest caves. |
 | Base lockpick chance | 25% | 1–100% before training and penalties. |
-| Town | 2–3, 100% | Minimum and maximum each 0–6. |
+| Town | 2–3, 100% | Minimum and maximum each 0–6, before converting half the towns to villages in Chapters 2 and 3. |
 | Farm | 1–4, 100% | Minimum and maximum each 0–6, subject to available land and the combined site limit. |
-| Mage tower | 1 | Guaranteed in every 84-hex region. |
-| Seed | 1 | 1–32. Sets the world for all three chapters. |
-| Map window | Device default | 4–14 columns and 5–18 rows. |
-| Maximum hexes per move | 1 | 0 for unlimited main-map range, otherwise 1–12. Water stays inaccessible. |
+| Mage tower | 1 | Guaranteed in every region. |
 
-Location chances are rolled once per 84-hex region using the seed and chapter. They apply to the entire category. Six slots are shared among towers, towns and farms. The tower and towns have priority. The generator tries to reach at least four combined sites with farms when allowed. Terrain and configured limits can reduce that number.
+Location chances are rolled once per region using the seed and chapter. They apply to the entire category. Six slots are shared among towers, towns and farms. The tower and towns have priority. The generator tries to reach at least four combined sites with farms when allowed. Terrain and configured limits can reduce that number.
 
-Select **Apply locations** outside combat to regenerate the extra sites and return to the City. Minimum counts cannot exceed maximums. Changing site settings can move locations relative to previously explored hexes. Export first if you wish to preserve the old configuration.
+Select **Apply locations** outside combat to regenerate the extra sites and return to the starting settlement. Minimum counts cannot exceed maximums. Changing site settings can move locations relative to previously explored hexes. Export first if you wish to preserve the old configuration.
 
 ## Customisation and troubleshooting
 
@@ -579,7 +638,7 @@ Select **Apply locations** outside combat to regenerate the extra sites and retu
 
 | File | Contents |
 | --- | --- |
-| [places.json](places.json) | City and town names and descriptions, map assignments, farm produce, tower residents and scrolls, cave and ruin naming lists and sayings. |
+| [places.json](places.json) | City and town names and descriptions, map assignments, farm produce and matching food (pair entries in `farmLore` and `farmFood` by position), tower residents and scrolls, cave and ruin naming lists and sayings. |
 | [Archetype guide](archetypes/README.md) | Format and import instructions for [Fighter](archetypes/fighter.json), [Mage](archetypes/mage.json) and [Rogue](archetypes/rogue.json). |
 | [index.html](index.html) | Page layout, Rules, embedded offline definitions, XP and monster data in the `balance` JSON block. |
 | [party.js](party.js) | Roster, party slots, active member, turn order, snapshot fields and party save validation. |
@@ -608,4 +667,4 @@ Check that you selected a game export, loaded the required archetype and kept co
 
 ### Why is a control unavailable?
 
-Check for an active fight first. Then check HP, mana, a missing stat roll, remaining gold, stack space, equipped items and skill prerequisites. A physical healing item needs wounds, a damage spell needs a target and a locked chest allows only one attempt per method on a visit. At zero HP outside Hardcore, use the main map to return to the City and rest.
+Check for an active fight first. Then check HP, mana, a missing stat roll, remaining gold, stack space, equipped items and skill prerequisites. A physical healing item needs wounds, a damage spell needs a target and a locked chest allows only one attempt per method on a visit. At zero HP outside Hardcore, use the main map to return to the village or a town or city in later chapters and rest.

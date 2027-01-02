@@ -11,6 +11,19 @@ const places=(()=>{
    if(!Array.isArray(data[field])||!data[field].length||!data[field].every(filled))
     throw Error('Check the name list for '+field+'.');
   }
+  data.villages??=defaults.villages;
+  if(!Array.isArray(data.villages)||data.villages.length!==32||!data.villages.every(filled)||new Set(data.villages).size!==32)
+   throw Error('Provide a distinct village name for each of the 32 seeds.');
+  data.farmFood??=defaults.farmFood;
+  if(!Array.isArray(data.farmFood)||data.farmFood.length!==data.farmLore.length||
+     new Set(data.farmFood.map(f=>f?.name)).size!==data.farmFood.length||
+     !data.farmFood.every(f=>filled(f?.name)&&f.name.length<=60&&Number.isSafeInteger(f.price)&&
+      f.price>0&&Number.isInteger(f.heal)&&f.heal>0&&f.heal<=100))
+   throw Error('Provide one distinct food with a price and healing amount per farm description.');
+  // Older food lists have no bakery flags. Match their goods by name.
+  const marked=data.farmFood.some(f=>f.bakery===true);
+  data.farmFood=data.farmFood.map(({name,price,heal,bakery})=>({name,price,heal,type:'food',
+   bakery:marked?bakery===true:defaults.farmFood.some(f=>f.name===name&&f.bakery)}));
   data.caveLore??=defaults.caveLore;
   for(const omen of data.omens){
    const lines=data.caveLore[omen];
@@ -87,7 +100,7 @@ const places=(()=>{
   data=config;
   if(!game.roster.every(validPack)){
    data=old;
-   throw Error('The new file removes a spell this character uses.');
+   throw Error('The new file removes a spell or food this party uses.');
   }
   worldMap.refreshNames();
   renderPack();
@@ -144,6 +157,11 @@ const places=(()=>{
   return lines[((hash^(hash>>>15))>>>0)%lines.length];
  }
  return {validNumber,load,install,dungeon,saying,
+  village:seed=>data.villages[seed-1],
+  produce:()=>data.farmFood.filter(f=>!f.bakery),
+  bakedGoods:()=>data.farmFood.filter(f=>f.bakery),
+  food:name=>data.farmFood.find(f=>f.name===name),
+  farmFood:(seed,id)=>localLine(seed,id,data.farmFood),
   farmLore:(seed,id)=>localLine(seed,id,data.farmLore),
   scrolls:()=>Object.values(data.mages).map(m=>m.scroll),
   mage:n=>data.mages[data.maps[n].mage],

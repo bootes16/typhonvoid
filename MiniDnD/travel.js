@@ -87,7 +87,8 @@ const travel=(()=>{
   }
 
   // Reuse the Bestiary for habitats, group sizes and combat stats.
-  const pool=monsters.filter(m=>m.terrain.includes(type));
+  const maxXP=(world.chapter??1)===1?monsters.find(m=>m.name==='Wolf').xp:Infinity;
+  const pool=monsters.filter(m=>m.terrain.includes(type)&&m.xp<=maxXP);
   const monster=pool.find(m=>m.name===visit.monster) || pool[roll(pool)];
   const [min,max=min]=monster.count.split(/[–-]/).map(Number);
   if(visit.monster!==monster.name || !Number.isInteger(visit.count) ||

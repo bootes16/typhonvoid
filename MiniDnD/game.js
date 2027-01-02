@@ -64,7 +64,7 @@ function startingPack(role){
  const items=Array(12).fill(null);
  const equipped={head:null,body:null,left:null,right:null,tool:null};
  archetypes.get(role).inventory.forEach(({name,type,equip},i)=>{
-  items[i]=isMagic({type})?{name,type,quantity:1}:{name,type};
+  items[i]=stackable({type})?{name,type,quantity:1}:{name,type};
   if(equip) equipped[equip]=i;
  });
  return {items,equipped,skills:[],quick:Array(4).fill(null),learned:[],effects:{}};
@@ -208,7 +208,7 @@ $('role').onchange=e=>{
   else e.target.value=game.role;
   return;
  }
- if((game.skills.some(Boolean) || game.learned.length || game.items.some(it=>isMagic(it)||relicFor(it))) && !window.confirm('Changing archetype resets your inventory, skills, spells and effects. Continue?')){
+ if((game.skills.some(Boolean) || game.learned.length || game.items.some(it=>stackable(it)||relicFor(it))) && !window.confirm('Changing archetype resets your inventory, skills, spells and effects. Continue?')){
   e.target.value=game.role;
   return;
  }
@@ -230,11 +230,11 @@ $('roll').onclick=()=>{
  characterCache.save();
  $('message').textContent='';
 };
-const debugDefaults={autoView:true,viewColumns:7,viewRows:12,...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:30,skipCleared:false,range:1};
+const debugDefaults={autoView:true,viewColumns:7,viewRows:12,...siteDefaults,...treasureDefaults,fleeAttacks:true,chance:30,skipCleared:false,removeFog:false,range:1,dungeonRange:2};
 function validDebug(d){
  const sizeOK=(n,min,max)=>n===undefined||(Number.isInteger(n)&&n>=min&&n<=max);
- return (d?.autoView===undefined||typeof d.autoView==='boolean')&&sizeOK(d?.viewColumns,4,14)&&sizeOK(d?.viewRows,5,18)&&validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
-  typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
+ return (d?.autoView===undefined||typeof d.autoView==='boolean')&&sizeOK(d?.viewColumns,4,14)&&sizeOK(d?.viewRows,5,18)&&sizeOK(d?.dungeonRange,1,12)&&validExplorationSettings(d)&&(d?.fleeAttacks===undefined||typeof d.fleeAttacks==='boolean')&&Number.isFinite(d?.chance)&&d.chance>=0&&d.chance<=100&&
+  (d.removeFog===undefined||typeof d.removeFog==='boolean')&&typeof d.skipCleared==='boolean'&&Number.isInteger(d.range)&&d.range>=0&&d.range<=12;
 }
 function showWindowSettings(){
  $('auto-view').checked=game.debug.autoView;
@@ -247,7 +247,9 @@ function showDebug(){
  $('flee-attacks').checked=game.debug.fleeAttacks;
  $('chance').value=game.debug.chance;
  $('skip-cleared').checked=game.debug.skipCleared;
+ $('remove-fog').checked=game.debug.removeFog;
  $('move-range').value=game.debug.range;
+ $('dungeon-range').value=game.debug.dungeonRange;
 }
 $('auto-view').onchange=()=>{
  game.debug.autoView=$('auto-view').checked;
@@ -258,12 +260,13 @@ $('reset-view').onclick=()=>{
  game.debug.autoView=true;
  worldMap.resize();
 };
-for(const [id,key] of [['view-columns','viewColumns'],['view-rows','viewRows'],['chance','chance'],['move-range','range']]){
+for(const [id,key] of [['view-columns','viewColumns'],['view-rows','viewRows'],['chance','chance'],['move-range','range'],['dungeon-range','dungeonRange']]){
  const input=$(id);
  input.oninput=()=>{
   if(!input.validity.valid)return;
   game.debug[key]=input.valueAsNumber;
   if(key==='range')worldMap.refreshRange();
+  if(key==='dungeonRange'&&!$('dungeon').hidden)dungeons.draw(game.world);
   if(key==='viewColumns'||key==='viewRows'){
    game.debug.autoView=$('auto-view').checked=false;
    worldMap.resize();
@@ -296,6 +299,10 @@ $('sites').onsubmit=e=>{
  $('site-result').textContent='Locations updated.';
 };
 $('flee-attacks').onchange=e=>game.debug.fleeAttacks=e.target.checked;
+$('remove-fog').onchange=e=>{
+ game.debug.removeFog=e.target.checked;
+ worldMap.refreshRange();
+};
 $('skip-cleared').onchange=e=>game.debug.skipCleared=e.target.checked;
 function valid(g){
  if(g?.debug!==undefined&&!validDebug(g.debug))return false;
@@ -381,7 +388,7 @@ $('file').onchange=async e=>{
    game=partyGame(incoming);
    render();
    $('message').textContent=retrain?'Game loaded. Your previous skill points are available in the new tree.':'Game loaded.';
-   if(relocated)$('message').textContent+=' Previous map unavailable. Moved to Map 1.';
+   if(relocated)$('message').textContent+=' Previous map unavailable. Moved to the starting settlement.';
    return;
   }
 
@@ -425,22 +432,19 @@ function renderBestiary(chapter){
  ).join('');
 }
 
-function renderXP(sheet=true){
+function renderXP(prefix){
+ const label=prefix||'combat-';
  const next=levelXP.findIndex(total=>total>game.xp);
  const level=next===-1?levelXP.length:next;
- $('combat-level').textContent='Level '+level;
- $('combat-xp').textContent=numberText(game.xp)+' XP';
+ $(label+'level').textContent='Level '+level;
+ $(label+'xp').textContent=numberText(game.xp)+' XP';
  const remaining=next===-1?'Maximum level':numberText(levelXP[next]-game.xp)+' XP to next level';
- if(sheet){
-  $('level').textContent='Level '+level;
-  $('xp').textContent=numberText(game.xp)+' XP';
-  $('remaining').textContent=remaining;
- }
- const gauge=$('xp-gauge');
+ const gauge=$(prefix+'xp-gauge');
  const start=levelXP[level-1];
  gauge.max=next===-1?1:levelXP[next]-start;
  gauge.value=next===-1?1:game.xp-start;
- $('combat-next').textContent=next===-1?'Max level':numberText(levelXP[next]-game.xp)+' XP to level '+(level+1);
+ $(prefix+'xp-percent').textContent=Math.floor(100*gauge.value/gauge.max)+'%';
+ $(label+'next').textContent=next===-1?'Max level':numberText(levelXP[next]-game.xp)+' XP to next';
  gauge.setAttribute('aria-valuetext',remaining);
 }
 
